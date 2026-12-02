@@ -233,7 +233,7 @@ jobs:
           if [ "$found" -eq 0 ]; then
             echo "::error::no androidTest XML found"
             if [ -f instrumentation.log ]; then
-              grep -E "FAILED|Exception|Error|What went wrong|INSTRUMENTATION" instrumentation.log | head -60 | while IFS= read -r line; do
+              grep -E "FAILED|Exception|Error|What went wrong|INSTRUMENTATION|e: file|Unresolved" instrumentation.log | head -60 | while IFS= read -r line; do
                 echo "::error::$line"
               done
             fi

@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -164,6 +165,7 @@ fun Composer(
                 keyboardActions = KeyboardActions.Default,
                 modifier = Modifier
                     .weight(1f)
+                    .testTag("composer_input")
                     .padding(horizontal = AnoxSpacing.xs)
                     .heightIn(min = 36.dp, max = 160.dp),
                 decorationBox = { inner ->

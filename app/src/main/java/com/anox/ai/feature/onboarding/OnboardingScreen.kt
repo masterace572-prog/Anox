@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -203,6 +204,7 @@ fun OnboardingScreen(
             },
             contentDescription = stringResource(R.string.onboarding_key_hint),
             modifier = Modifier.fillMaxWidth(),
+            fieldModifier = Modifier.testTag("onboarding_key"),
         )
 
         if (state.error) {

@@ -57,6 +57,7 @@ fun AnoxTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
     contentDescription: String? = null,
+    fieldModifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
     val container = if (enabled) palette.surfaceContainer else palette.surfaceSunken
@@ -105,6 +106,7 @@ fun AnoxTextField(
                 keyboardActions = keyboardActions,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(fieldModifier)
                     .onFocusChanged { focused = it.isFocused },
             )
             if (value.isEmpty() && placeholder != null) {

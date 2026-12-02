@@ -4,10 +4,11 @@ import androidx.compose.ui.semantics.EditableText
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,17 +32,20 @@ class OnboardingToChatSmokeTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     /**
-     * Waits for exactly one editable field and, if the count is off,
-     * fails with the identity of every matched node (text, editable
-     * text, content description) so CI annotations pinpoint the culprit.
+     * Waits for exactly one editable field scoped by [tag], and if the
+     * count is off, fails with the identity of every matched node (text,
+     * editable text, content description) so CI annotations pinpoint the
+     * culprit. Scoping matters: ModalNavigationDrawer composes its search
+     * field alongside the composer.
      */
-    private fun waitForSingleField(description: String) {
-        val fields = composeRule.onAllNodes(hasSetTextAction())
+    private fun fieldNode(tag: String, description: String): SemanticsNodeInteraction {
+        val matcher = hasSetTextAction() and hasTestTag(tag)
+        val matched = composeRule.onAllNodes(matcher)
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            fields.fetchSemanticsNodes().isNotEmpty()
+            matched.fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
-        val nodes = fields.fetchSemanticsNodes()
+        val nodes = matched.fetchSemanticsNodes()
         if (nodes.size != 1) {
             val identities = nodes.joinToString(" || ") { node ->
                 val text = node.config.getOrNull(SemanticsProperties.Text)
@@ -52,10 +56,12 @@ class OnboardingToChatSmokeTest {
                 "text=[$text] editable=[$editable] desc=[$desc]"
             }
             throw AssertionError(
-                "$description: expected exactly 1 editable field, found ${nodes.size}: $identities",
+                "$description: expected exactly 1 editable field tagged '$tag', " +
+                    "found ${nodes.size}: $identities",
             )
         }
-        fields.onFirst()
+        // Exactly one match is proven above; onNode enforces it again.
+        return composeRule.onNode(matcher)
     }
 
     @Test
@@ -70,7 +76,7 @@ class OnboardingToChatSmokeTest {
         composeRule.onNodeWithText("Connect to Arena").assertIsDisplayed()
 
         // Dummy key — M1 must accept it without any Arena request.
-        waitForSingleField("onboarding").performTextInput("anox-test-key")
+        fieldNode("onboarding_key", "onboarding").performTextInput("anox-test-key")
         composeRule.onNodeWithText("Connect").performClick()
 
         // The chat screen must compose: any uncaught exception on this
@@ -84,7 +90,7 @@ class OnboardingToChatSmokeTest {
         composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
 
         // Composer on the empty state is usable.
-        waitForSingleField("chat composer").performTextInput("hello")
+        fieldNode("composer_input", "chat composer").performTextInput("hello")
         composeRule.waitForIdle()
         assertTrue(composeRule.onAllNodesWithText("hello").fetchSemanticsNodes().isNotEmpty())
     }
