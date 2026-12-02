@@ -208,12 +208,35 @@ jobs:
       - name: Surface instrumentation failures
         if: failure()
         run: |
-          if [ -f instrumentation.log ]; then
-            grep -E "FAILED|SecurityException|Exception|What went wrong" instrumentation.log | head -40 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-          else
-            echo "::error::instrumentation.log missing - emulator run did not start"
+          set -uo pipefail
+          # Exact assertion / crash text lives in the androidTest XML reports;
+          # emit them as annotations (log downloads are not always available).
+          found=0
+          while IFS= read -r f; do
+            found=1
+            echo "::group::${f}"
+            python3 - "$f" <<'PY'
+          import sys
+          n = 0
+          with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
+              for line in fh:
+                  line = line.rstrip("\n")
+                  if not line.strip():
+                      continue
+                  print(f"::error::{line[:800]}")
+                  n += 1
+                  if n >= 120:
+                      break
+          PY
+            echo "::endgroup::"
+          done < <(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
+          if [ "$found" -eq 0 ]; then
+            echo "::error::no androidTest XML found"
+            if [ -f instrumentation.log ]; then
+              grep -E "FAILED|Exception|Error|What went wrong|INSTRUMENTATION" instrumentation.log | head -60 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+            fi
           fi
 
       - name: Upload instrumentation reports
