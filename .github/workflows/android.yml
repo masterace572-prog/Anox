@@ -38,9 +38,25 @@ jobs:
       - name: Install Android SDK components
         run: |
           set -e
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          sdkmanager --list_installed | head -40
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-unset}"
+          SDKMANAGER=""
+          for candidate in \
+            "${ANDROID_HOME:-/nonexistent}/cmdline-tools/latest/bin/sdkmanager" \
+            "${ANDROID_SDK_ROOT:-/nonexistent}/cmdline-tools/latest/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then SDKMANAGER="$candidate"; break; fi
+          done
+          if [ -z "$SDKMANAGER" ] && [ -d "${ANDROID_HOME:-/nonexistent}/cmdline-tools" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under ANDROID_HOME=${ANDROID_HOME:-unset}"
+            ls -la "${ANDROID_HOME:-/nonexistent}" 2>/dev/null || true
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --list_installed | head -40
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace --console=plain
