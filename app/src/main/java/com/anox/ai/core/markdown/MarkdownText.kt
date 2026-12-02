@@ -1,0 +1,462 @@
+package com.anox.ai.core.markdown
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.anox.ai.R
+import com.anox.ai.core.designsystem.components.AnoxIcon
+import com.anox.ai.core.designsystem.components.rememberTickHaptic
+import com.anox.ai.core.designsystem.theme.AnoxFonts
+import com.anox.ai.core.designsystem.theme.AnoxPalette
+import com.anox.ai.core.designsystem.theme.AnoxTypography
+import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxBorder
+import com.anox.ai.core.designsystem.tokens.AnoxShape
+import com.anox.ai.core.designsystem.tokens.AnoxSpacing
+import com.anox.ai.core.designsystem.tokens.AnoxTypeScale
+
+/**
+ * AI response renderer (PRD 9.2, DESIGN_SYSTEM §5): markdown straight on
+ * the conversation background — no cards, no bubbles, no avatars.
+ * Typography: Inter for prose, JetBrains Mono for code, consistent
+ * paragraph rhythm and 20dp gutters.
+ */
+@Composable
+fun MarkdownText(
+    content: String,
+    modifier: Modifier = Modifier,
+    copyCode: Boolean = true,
+    onLinkClick: ((String) -> Unit)? = null,
+) {
+    val blocks = remember(content) { MarkdownParser.parse(content) }
+    Column(modifier) {
+        blocks.forEach { block -> MarkdownBlock(block, copyCode, onLinkClick) }
+    }
+}
+
+@Composable
+private fun MarkdownBlock(
+    block: MdBlock,
+    copyCode: Boolean,
+    onLinkClick: ((String) -> Unit)?,
+) {
+    when (block) {
+        is MdBlock.Heading -> HeadingBlock(block)
+        is MdBlock.Paragraph -> ParagraphBlock(block)
+        is MdBlock.BulletItem -> ListItemBlock(block)
+        is MdBlock.NumberedItem -> ListItemBlock(block)
+        is MdBlock.CodeBlock -> CodeBlockView(block, copyCode)
+        is MdBlock.Table -> TableView(block)
+        is MdBlock.ThematicBreak -> ThematicBreakView()
+        is MdBlock.Image -> ImageBlock(block, onLinkClick)
+    }
+}
+
+// -----------------------------------------------------------------------------
+
+@Composable
+private fun HeadingBlock(block: MdBlock.Heading) {
+    val palette = LocalAnoxPalette.current
+    val style = when (block.level) {
+        1 -> AnoxTypography.titleLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+            lineHeight = 28.sp,
+        )
+        2 -> AnoxTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+        else -> AnoxTypography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+    }
+    val topPad = if (block.level <= 2) AnoxSpacing.md else AnoxSpacing.sm
+    Text(
+        text = buildSpans(block.spans, palette.inkPrimary, style),
+        style = style,
+        color = palette.inkPrimary,
+        modifier = Modifier.padding(top = topPad, bottom = AnoxSpacing.xs),
+    )
+}
+
+@Composable
+private fun ParagraphBlock(block: MdBlock.Paragraph) {
+    val palette = LocalAnoxPalette.current
+    val base = AnoxTypography.bodyLarge
+    if (block.quoteDepth > 0) {
+        QuoteRow(depth = block.quoteDepth) {
+            Text(
+                text = buildSpans(block.spans, palette.inkPrimary, base),
+                style = base,
+                color = palette.inkPrimary,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = AnoxSpacing.xs),
+            )
+        }
+    } else {
+        Text(
+            text = buildSpans(block.spans, palette.inkPrimary, base),
+            style = base,
+            color = palette.inkPrimary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = AnoxSpacing.xs),
+        )
+    }
+}
+
+@Composable
+private fun ListItemBlock(block: MdBlock) {
+    val palette = LocalAnoxPalette.current
+    val base = AnoxTypography.bodyLarge
+
+    val marker: String
+    val spans: List<MdSpan>
+    val depth: Int
+    val quoteDepth: Int
+    when (block) {
+        is MdBlock.BulletItem -> {
+            marker = if (block.marker in listOf("-", "*", "+")) "•" else block.marker
+            spans = block.spans
+            depth = block.depth
+            quoteDepth = block.quoteDepth
+        }
+        is MdBlock.NumberedItem -> {
+            marker = "${block.number}."
+            spans = block.spans
+            depth = block.depth
+            quoteDepth = block.quoteDepth
+        }
+        else -> return
+    }
+
+    val row = @Composable {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 3.dp),
+        ) {
+            Text(
+                text = marker,
+                style = base,
+                color = palette.inkSecondary,
+                modifier = Modifier.padding(
+                    start = AnoxSpacing.sm + depth * AnoxSpacing.md,
+                    end = AnoxSpacing.xs,
+                ),
+            )
+            Text(
+                text = buildSpans(spans, palette.inkPrimary, base),
+                style = base,
+                color = palette.inkPrimary,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
+    if (quoteDepth > 0) QuoteRow(depth = quoteDepth) { row() } else row()
+}
+
+/** Left hairline rail for block-quote depth (no background cards). */
+@Composable
+private fun QuoteRow(depth: Int, content: @Composable () -> Unit) {
+    val palette = LocalAnoxPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = AnoxSpacing.sm * depth),
+    ) {
+        Box(
+            Modifier
+                .width(2.dp)
+                .height(20.dp)
+                .padding(vertical = 4.dp)
+                .background(palette.inkMuted),
+        )
+        Box(Modifier.padding(start = 10.dp)) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ThematicBreakView() {
+    val palette = LocalAnoxPalette.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = AnoxSpacing.md)
+            .height(1.dp)
+            .background(palette.border),
+    )
+}
+
+@Composable
+private fun ImageBlock(block: MdBlock.Image, onLinkClick: ((String) -> Unit)?) {
+    val palette = LocalAnoxPalette.current
+    val click = rememberUpdatedState(onLinkClick)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(vertical = AnoxSpacing.xs)
+            .then(
+                if (block.url.startsWith("http")) {
+                    Modifier.clickable { click.value?.invoke(block.url) }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        AnoxIcon(R.drawable.ic_file, Modifier.size(16.dp), tint = palette.inkMuted)
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(
+                block.alt.ifBlank { "Image" },
+                style = AnoxTypography.labelMedium,
+                color = palette.inkSecondary,
+            )
+            if (block.url.isNotEmpty()) {
+                Text(
+                    block.url,
+                    style = AnoxTypography.labelSmall,
+                    color = palette.inkMuted,
+                    textDecoration = TextDecoration.Underline,
+                )
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Tables
+// -----------------------------------------------------------------------------
+
+@Composable
+private fun TableView(block: MdBlock.Table) {
+    val palette = LocalAnoxPalette.current
+    val cellStyle = AnoxTypography.labelMedium.copy(lineHeight = 18.sp)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = AnoxSpacing.sm),
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            block.header.forEach { cell ->
+                Text(
+                    text = buildSpans(cell, palette.inkPrimary, cellStyle),
+                    style = cellStyle,
+                    color = palette.inkPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                )
+            }
+        }
+        TableRule()
+        block.rows.forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { cell ->
+                    Text(
+                        text = buildSpans(cell, palette.inkSecondary, cellStyle),
+                        style = cellStyle,
+                        color = palette.inkSecondary,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            TableRule()
+        }
+    }
+}
+
+@Composable
+private fun TableRule() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(LocalAnoxPalette.current.border),
+    )
+}
+
+// -----------------------------------------------------------------------------
+// Code blocks
+// -----------------------------------------------------------------------------
+
+@Composable
+private fun CodeBlockView(block: MdBlock.CodeBlock, copyCode: Boolean) {
+    val palette = LocalAnoxPalette.current
+    val clipboard = LocalClipboardManager.current
+    val tick = rememberTickHaptic()
+    var copied by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(AnoxShape.radiusXs)
+    val mono = AnoxTypography.labelLarge
+
+    val codeAnnotated = remember(block.code, block.language, palette) {
+        buildTokenizedAnnotatedString(block, palette)
+    }
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = AnoxSpacing.sm)
+            .clip(shape)
+            .background(palette.surfaceElevated)
+            .border(AnoxBorder.thin, palette.border, shape),
+    ) {
+        if (block.language != null || copyCode) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = block.language ?: "code",
+                    style = AnoxTypography.labelSmall,
+                    color = palette.inkMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                if (copyCode) {
+                    val source = rememberUpdatedState(block.code)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(AnoxShape.radiusXs))
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {
+                                    tick()
+                                    clipboard.setText(AnnotatedString(source.value))
+                                    copied = true
+                                },
+                            )
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                    ) {
+                        AnoxIcon(
+                            resId = if (copied) R.drawable.ic_check else R.drawable.ic_copy,
+                            size = 14.dp,
+                            tint = if (copied) palette.inkPrimary else palette.inkSecondary,
+                            contentDescription = "Copy code",
+                        )
+                        Text(
+                            text = if (copied) "Copied" else "Copy",
+                            style = AnoxTypography.labelSmall,
+                            color = palette.inkSecondary,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = codeAnnotated,
+                style = mono,
+                color = palette.inkPrimary,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+private fun buildTokenizedAnnotatedString(
+    block: MdBlock.CodeBlock,
+    palette: AnoxPalette,
+): AnnotatedString = buildAnnotatedString {
+    val lines = CodeTokenizer.tokenize(block.code, block.language)
+    lines.forEachIndexed { index, tokens ->
+        if (index > 0) append('\n')
+        tokens.forEach { token ->
+            val style = when (token.kind) {
+                CodeTokenizer.TokenKind.PLAIN ->
+                    SpanStyle(color = palette.inkPrimary)
+                CodeTokenizer.TokenKind.KEYWORD ->
+                    SpanStyle(color = palette.inkPrimary, fontWeight = FontWeight.Medium)
+                CodeTokenizer.TokenKind.FUNCTION ->
+                    SpanStyle(color = palette.inkPrimary, fontWeight = FontWeight.Medium)
+                CodeTokenizer.TokenKind.STRING ->
+                    SpanStyle(color = palette.inkSecondary)
+                CodeTokenizer.TokenKind.NUMBER ->
+                    SpanStyle(color = palette.inkSecondary)
+                CodeTokenizer.TokenKind.COMMENT ->
+                    SpanStyle(color = palette.inkMuted, fontStyle = FontStyle.Italic)
+            }
+            withStyle(style) { append(token.text) }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Inline spans
+// -----------------------------------------------------------------------------
+
+/**
+ * Builds the annotated string for inline spans using the live palette —
+ * code spans switch to JetBrains Mono on a matte chip; links underline.
+ */
+@Composable
+fun buildSpans(
+    spans: List<MdSpan>,
+    baseColor: Color,
+    baseStyle: androidx.compose.ui.text.TextStyle,
+): AnnotatedString {
+    val palette = LocalAnoxPalette.current
+    return buildAnnotatedString {
+        spans.forEach { span ->
+            val style = SpanStyle(
+                color = if (span.code || span.link != null) palette.inkPrimary else baseColor,
+                fontWeight = if (span.bold) FontWeight.SemiBold else null,
+                fontStyle = if (span.italic) FontStyle.Italic else null,
+                textDecoration = when {
+                    span.link != null -> TextDecoration.Underline
+                    span.strike -> TextDecoration.LineThrough
+                    else -> null
+                },
+                fontFamily = if (span.code) AnoxFonts.Mono else null,
+                fontSize = if (span.code) AnoxTypeScale.code else null,
+                background = if (span.code) palette.surfaceElevated else null,
+            )
+            withStyle(style) { append(span.text) }
+        }
+    }
+}

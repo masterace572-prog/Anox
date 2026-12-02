@@ -12,6 +12,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
+import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import com.anox.ai.core.designsystem.animation.LocalMotionSettings
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 
@@ -45,7 +46,6 @@ fun AnoxLottie(
         composition = composition,
         iterations = if (loop) LottieConstants.IterateForever else 1,
         ignoreSystemAnimatorScale = false,
-        label = "anoxLottie",
     )
     val dynamicProperties = rememberLottieDynamicProperties(
         rememberLottieDynamicProperty(LottieProperty.STROKE_COLOR, tint.toArgb(), "**"),
