@@ -26,7 +26,23 @@ data class AnoxPalette(
     val border: Color,
     val primaryAction: Color,
     val onPrimaryAction: Color,
+    // --- M1 semantic extensions (DESIGN_SYSTEM §4) ---
+    /** Dimmest text: disabled controls, timestamps, chevrons. */
+    val inkTertiary: Color,
+    /** Inset/disabled field fill (quieter than [surface]). */
+    val surfaceSunken: Color,
+    /** Pressed/highlighted matte fill. */
+    val surfaceContainerHighest: Color,
+    /** Stronger border for focus rings and outline buttons. */
+    val borderStrong: Color,
 ) {
+    // --- Semantic ink aliases used by the component library ---
+    val inkPrimary: Color get() = onBackground
+    val inkSecondary: Color get() = textSecondary
+    val inkMuted: Color get() = textMuted
+    val inkOnPrimary: Color get() = onPrimaryAction
+    val surfaceContainer: Color get() = surface
+
     companion object {
         val Dark = AnoxPalette(
             background = AnoxDark.Background,
@@ -39,6 +55,10 @@ data class AnoxPalette(
             border = AnoxDark.Border,
             primaryAction = AnoxDark.PrimaryAction,
             onPrimaryAction = AnoxDark.OnPrimaryAction,
+            inkTertiary = AnoxDark.InkTertiary,
+            surfaceSunken = AnoxDark.SurfaceSunken,
+            surfaceContainerHighest = AnoxDark.SurfaceContainerHighest,
+            borderStrong = AnoxDark.BorderStrong,
         )
 
         val Light = AnoxPalette(
@@ -52,6 +72,10 @@ data class AnoxPalette(
             border = AnoxLight.Border,
             primaryAction = AnoxLight.PrimaryAction,
             onPrimaryAction = AnoxLight.OnPrimaryAction,
+            inkTertiary = AnoxLight.InkTertiary,
+            surfaceSunken = AnoxLight.SurfaceSunken,
+            surfaceContainerHighest = AnoxLight.SurfaceContainerHighest,
+            borderStrong = AnoxLight.BorderStrong,
         )
 
         val Amoled = AnoxPalette(
@@ -65,6 +89,10 @@ data class AnoxPalette(
             border = AnoxAmoled.Border,
             primaryAction = AnoxAmoled.PrimaryAction,
             onPrimaryAction = AnoxAmoled.OnPrimaryAction,
+            inkTertiary = AnoxAmoled.InkTertiary,
+            surfaceSunken = AnoxAmoled.SurfaceSunken,
+            surfaceContainerHighest = AnoxAmoled.SurfaceContainerHighest,
+            borderStrong = AnoxAmoled.BorderStrong,
         )
     }
 }

@@ -24,6 +24,11 @@ object AnoxDark {
     val Border = Color(0xFF303030)
     val PrimaryAction = Color(0xFFF2F2F2)
     val OnPrimaryAction = Color(0xFF101010)
+    // M1 semantic extensions (DESIGN_SYSTEM §4)
+    val InkTertiary = Color(0xFF6E6E6E)
+    val SurfaceSunken = Color(0xFF141414)
+    val SurfaceContainerHighest = Color(0xFF2A2A2A)
+    val BorderStrong = Color(0xFF4A4A4A)
 }
 
 // ---------------------------------------------------------------------------
@@ -40,6 +45,11 @@ object AnoxLight {
     val Border = Color(0xFFDDDDD9)
     val PrimaryAction = Color(0xFF151515)
     val OnPrimaryAction = Color(0xFFFFFFFF)
+    // M1 semantic extensions (DESIGN_SYSTEM §4)
+    val InkTertiary = Color(0xFF9A9A96)
+    val SurfaceSunken = Color(0xFFF1F1EE)
+    val SurfaceContainerHighest = Color(0xFFE4E4E0)
+    val BorderStrong = Color(0xFFC4C4C0)
 }
 
 // ---------------------------------------------------------------------------
@@ -57,4 +67,9 @@ object AnoxAmoled {
     val Border = Color(0xFF2A2A2A)
     val PrimaryAction = Color(0xFFF2F2F2)
     val OnPrimaryAction = Color(0xFF000000)
+    // M1 semantic extensions (DESIGN_SYSTEM §4)
+    val InkTertiary = Color(0xFF6E6E6E)
+    val SurfaceSunken = Color(0xFF050505)
+    val SurfaceContainerHighest = Color(0xFF1F1F1F)
+    val BorderStrong = Color(0xFF3A3A3A)
 }
