@@ -12,11 +12,13 @@ import com.anox.ai.feature.chat.EngineMessage
 import com.anox.ai.feature.chat.GenerationState
 import com.anox.ai.feature.chat.MessageStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -112,9 +114,7 @@ class ChatViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun kotlinx.coroutines.TestScope.collect(
-        viewModel: ChatViewModel,
-    ): kotlinx.coroutines.Job =
+    private fun TestScope.collect(viewModel: ChatViewModel): Job =
         launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect { } }
 
     @Test
