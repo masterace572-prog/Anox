@@ -238,6 +238,7 @@ fun Composer(
 }
 
 /** ime + navigation insets, unioned so they never stack. */
+@Composable
 private fun Modifier.windowInsetsPaddingSafe(): Modifier =
     this.then(
         Modifier.windowInsetsPadding(

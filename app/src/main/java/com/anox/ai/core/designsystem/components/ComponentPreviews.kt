@@ -19,7 +19,7 @@ import com.anox.ai.domain.model.ThemeMode
  * contract reviewers check without running the app.
  */
 
-private const val PREVIEW_PADDING = 16
+private val PREVIEW_PADDING = 16.dp
 
 @Preview(name = "Buttons — Dark", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Buttons — Light", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_NO)
