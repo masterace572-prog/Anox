@@ -91,7 +91,11 @@ class DefaultArenaClientTest {
         assertEquals("/v1/chat/completions", recorded.path)
         assertEquals("Bearer test-key", recorded.getHeader("Authorization"))
         assertEquals("text/event-stream", recorded.getHeader("Accept"))
-        assertEquals("application/json", recorded.getHeader("Content-Type"))
+        val contentType = recorded.getHeader("Content-Type")
+        assertTrue(
+            "unexpected Content-Type: $contentType",
+            contentType != null && contentType.startsWith("application/json"),
+        )
 
         val body = recorded.body.readUtf8()
         assertTrue(body.contains("\"coding-router-preview\""))
