@@ -9,7 +9,7 @@
     -->
     <style name="Theme.Anox" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/anox_window_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/anox_mark</item>
         <item name="postSplashScreenTheme">@style/Theme.Anox.Main</item>
     </style>
 

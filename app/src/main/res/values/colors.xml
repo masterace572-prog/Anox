@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="anox_window_background">#101010</color>
+    <!-- Adaptive icon background: matte dark tile (Anox Mono). -->
+    <color name="ic_launcher_background">#101010</color>
 </resources>
