@@ -43,6 +43,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.DEBUG gates the in-app UI preview gallery (M1).
+        buildConfig = true
     }
 
     packaging {

@@ -73,6 +73,7 @@ fun MessageList(
     listState: LazyListState,
     onRegenerate: () -> Unit,
     onRetry: () -> Unit,
+    onOpenAttachment: (EngineAttachment) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
@@ -109,6 +110,7 @@ fun MessageList(
                         .lastOrNull { m -> m.role == ChatRole.ASSISTANT }?.id,
                     onRegenerate = onRegenerate,
                     onRetry = onRetry,
+                    onOpenAttachment = onOpenAttachment,
                 )
             }
         }
@@ -123,15 +125,19 @@ private fun MessageRow(
     isLastAssistant: Boolean,
     onRegenerate: () -> Unit,
     onRetry: () -> Unit,
+    onOpenAttachment: (EngineAttachment) -> Unit,
 ) {
     when (message.role) {
-        ChatRole.USER -> UserBubble(message)
+        ChatRole.USER -> UserBubble(message, onOpenAttachment)
         ChatRole.ASSISTANT -> AssistantBlock(message, isLastAssistant, onRegenerate, onRetry)
     }
 }
 
 @Composable
-private fun UserBubble(message: UiMessage) {
+private fun UserBubble(
+    message: UiMessage,
+    onOpenAttachment: (EngineAttachment) -> Unit,
+) {
     val palette = LocalAnoxPalette.current
     Column(
         Modifier.fillMaxWidth(),
@@ -140,7 +146,7 @@ private fun UserBubble(message: UiMessage) {
         if (message.attachments.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xxs)) {
                 message.attachments.forEach { attachment ->
-                    AttachmentChipStatic(attachment)
+                    AttachmentChipStatic(attachment, onOpenAttachment)
                 }
             }
             Spacer(Modifier.height(AnoxSpacing.xxs))
@@ -162,12 +168,21 @@ private fun UserBubble(message: UiMessage) {
 }
 
 @Composable
-private fun AttachmentChipStatic(attachment: EngineAttachment) {
+private fun AttachmentChipStatic(
+    attachment: EngineAttachment,
+    onOpenAttachment: (EngineAttachment) -> Unit,
+) {
     val palette = LocalAnoxPalette.current
     Row(
         Modifier
             .clip(RoundedCornerShape(AnoxShape.radiusXs))
             .background(palette.surfaceContainer)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = attachment.uri != null,
+                onClick = { onOpenAttachment(attachment) },
+            )
             .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

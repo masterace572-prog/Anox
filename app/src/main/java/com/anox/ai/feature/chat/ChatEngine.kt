@@ -23,6 +23,8 @@ data class EngineAttachment(
     val name: String,
     val sizeLabel: String,
     val kind: AttachmentKind,
+    /** Content URI for locally picked files; null for pasted text/seeds. */
+    val uri: String? = null,
 )
 
 data class EngineMessage(

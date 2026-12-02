@@ -86,6 +86,7 @@ fun AttachmentSheet(
                         name = name,
                         sizeLabel = size?.let(::formatSize).orEmpty(),
                         kind = kind,
+                        uri = uri.toString(),
                     ),
                 )
             }

@@ -66,6 +66,7 @@ fun ChatScreen(
     viewModel: ChatViewModel,
     onOpenSettings: () -> Unit,
     onOpenPreview: (() -> Unit)?,
+    onOpenAttachment: (EngineAttachment) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -109,6 +110,7 @@ fun ChatScreen(
             state = state,
             viewModel = viewModel,
             onOpenMenu = { scope.launchOpen(drawerState) },
+            onOpenAttachment = onOpenAttachment,
         )
     }
 }
@@ -128,6 +130,7 @@ private fun ChatBody(
     state: ChatUiState,
     viewModel: ChatViewModel,
     onOpenMenu: () -> Unit,
+    onOpenAttachment: (EngineAttachment) -> Unit,
 ) {
     val palette = LocalAnoxPalette.current
     val listState = rememberLazyListState()
@@ -151,6 +154,7 @@ private fun ChatBody(
                     listState = listState,
                     onRegenerate = viewModel::regenerate,
                     onRetry = viewModel::regenerate,
+                    onOpenAttachment = onOpenAttachment,
                 )
             }
 
