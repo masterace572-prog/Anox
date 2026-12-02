@@ -119,7 +119,7 @@ private fun ParagraphBlock(block: MdBlock.Paragraph) {
                 style = base,
                 color = palette.inkPrimary,
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .padding(vertical = AnoxSpacing.xs),
             )
         }

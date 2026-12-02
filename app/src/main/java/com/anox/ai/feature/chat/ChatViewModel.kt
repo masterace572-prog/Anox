@@ -1,0 +1,133 @@
+package com.anox.ai.feature.chat
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.anox.ai.core.connectivity.ConnectivityObserver
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** UI-facing message row. */
+data class UiMessage(
+    val id: String,
+    val role: ChatRole,
+    val content: String,
+    val status: MessageStatus,
+    val attachments: List<EngineAttachment> = emptyList(),
+)
+
+/**
+ * Complete chat screen state (PRD 9): conversation, messages, composer
+ * draft + pending attachments, generation phase and connectivity.
+ */
+data class ChatUiState(
+    val conversations: List<EngineConversation> = emptyList(),
+    val activeId: String? = null,
+    val messages: List<UiMessage> = emptyList(),
+    val generation: GenerationState = GenerationState.IDLE,
+    val draft: String = "",
+    val pendingAttachments: List<EngineAttachment> = emptyList(),
+    val online: Boolean = true,
+    val isEmptyConversation: Boolean = true,
+)
+
+/**
+ * Chat presentation layer. Talks only to [ChatEngine] (mock in M1) and
+ * [ConnectivityObserver] — no network, no production repositories.
+ */
+@HiltViewModel
+class ChatViewModel @Inject constructor(
+    private val engine: ChatEngine,
+    connectivity: ConnectivityObserver,
+) : ViewModel() {
+
+    private val pendingAttachments = MutableStateFlow<List<EngineAttachment>>(emptyList())
+
+    val uiState: StateFlow<ChatUiState> = combine(
+        engine.state,
+        connectivity.isOnline,
+        pendingAttachments,
+    ) { state, online, attachments ->
+        val messages = state.activeMessages.map { m ->
+            UiMessage(
+                id = m.id,
+                role = m.role,
+                content = m.content,
+                status = m.status,
+                attachments = m.attachments,
+            )
+        }
+        ChatUiState(
+            conversations = state.conversations,
+            activeId = state.activeId,
+            messages = messages,
+            generation = state.generation,
+            draft = state.activeId?.let { state.drafts[it] }.orEmpty(),
+            pendingAttachments = attachments,
+            online = online,
+            isEmptyConversation = state.activeId == null || messages.isEmpty(),
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ChatUiState(),
+    )
+
+    // --- conversations -----------------------------------------------------
+
+    fun newChat(): String = engine.createConversation()
+
+    fun openConversation(id: String) = engine.openConversation(id)
+
+    fun deleteConversation(id: String) = engine.deleteConversation(id)
+
+    fun renameConversation(id: String, title: String) = engine.renameConversation(id, title)
+
+    // --- composer ----------------------------------------------------------
+
+    fun onDraftChange(text: String) {
+        val id = uiState.value.activeId ?: return
+        engine.setDraft(id, text)
+    }
+
+    fun addAttachment(attachment: EngineAttachment) {
+        pendingAttachments.update { current ->
+            if (current.any { it.name == attachment.name }) current
+            else current + attachment
+        }
+    }
+
+    fun removeAttachment(name: String) {
+        pendingAttachments.update { current -> current.filterNot { it.name == name } }
+    }
+
+    fun send() {
+        val state = uiState.value
+        if (state.draft.isBlank() && state.pendingAttachments.isEmpty()) return
+        if (state.generation != GenerationState.IDLE) return
+        engine.send(state.draft, state.pendingAttachments)
+        pendingAttachments.value = emptyList()
+    }
+
+    fun sendSuggestion(prompt: String) {
+        if (uiState.value.generation != GenerationState.IDLE) return
+        engine.send(prompt, emptyList())
+    }
+
+    fun stopGeneration() = engine.stop()
+
+    fun regenerate() = engine.regenerate()
+
+    fun clearAll() {
+        pendingAttachments.value = emptyList()
+        engine.clearAll()
+    }
+
+    private fun <T> MutableStateFlow<List<T>>.update(transform: (List<T>) -> List<T>) {
+        value = transform(value)
+    }
+}

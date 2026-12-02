@@ -44,10 +44,23 @@ class SettingsDataStore @Inject constructor(
         dataStore.edit { it[KEY_HAPTICS] = enabled }
     }
 
+    /**
+     * First-launch flag: false until onboarding completes. Returning users
+     * skip the animated splash and the connect screen (PRD 8.4).
+     */
+    val onboardingComplete: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_ONBOARDED] ?: false
+    }
+
+    suspend fun setOnboardingComplete(complete: Boolean) {
+        dataStore.edit { it[KEY_ONBOARDED] = complete }
+    }
+
     companion object {
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_TEXT_SCALE = floatPreferencesKey("text_scale")
         private val KEY_HAPTICS = booleanPreferencesKey("haptics_enabled")
+        private val KEY_ONBOARDED = booleanPreferencesKey("onboarding_complete")
         const val MIN_TEXT_SCALE = 0.85f
         const val MAX_TEXT_SCALE = 1.4f
     }

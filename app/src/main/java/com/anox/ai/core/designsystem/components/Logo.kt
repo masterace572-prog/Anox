@@ -35,7 +35,7 @@ fun AnoxMark(
     color: Color = Color.White,
     contentDescription: String? = null,
 ) {
-    val strokePx = with(LocalDensity.current) { (2.4f / 24f * size).toPx() }
+    val strokePx = with(LocalDensity.current) { size.toPx() } * (2.4f / 24f)
     val stroke = Stroke(width = strokePx)
     Box(
         modifier = modifier

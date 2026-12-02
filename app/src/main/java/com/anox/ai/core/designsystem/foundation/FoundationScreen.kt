@@ -37,7 +37,7 @@ fun FoundationScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher),
+            painter = painterResource(id = R.drawable.anox_mark),
             contentDescription = stringResource(id = R.string.app_name),
             modifier = Modifier.size(72.dp),
         )
