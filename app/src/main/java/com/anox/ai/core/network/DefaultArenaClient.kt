@@ -20,6 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.Buffer
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * OkHttp-backed [ArenaClient].
