@@ -71,8 +71,12 @@ fun PreviewGalleryScreen(onBack: () -> Unit) {
 
             SectionLabel("Suggestion chips")
             Row(horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xs)) {
-                SuggestionChip("Explain an error", R.drawable.ic_lightbulb) {}
-                SuggestionChip("Write code", R.drawable.ic_code) {}
+                SuggestionChip(
+                    text = "Explain an error",
+                    iconRes = R.drawable.ic_lightbulb,
+                    onClick = {},
+                )
+                SuggestionChip(text = "Write code", iconRes = R.drawable.ic_code, onClick = {})
             }
 
             SectionLabel("Buttons")

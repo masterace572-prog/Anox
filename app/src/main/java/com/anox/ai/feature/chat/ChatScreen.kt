@@ -1,10 +1,6 @@
 package com.anox.ai.feature.chat
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +26,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -159,21 +156,26 @@ private fun ChatBody(
             }
 
             // Scroll-to-bottom control (PRD 8.2)
-            AnimatedVisibility(
-                visible = !state.isEmptyConversation && listState.firstVisibleItemIndex > 0,
-                enter = fadeIn(tween(180)),
-                exit = fadeOut(tween(150)),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
-            ) {
-                FloatingIconButton(
-                    onClick = { scope.launch { listState.animateScrollToItem(0) } },
-                    contentDescription = "Scroll to latest",
-                    icon = {
-                        AnoxIcon(R.drawable.ic_arrow_down, size = 20.dp, tint = palette.inkPrimary)
-                    },
-                )
+            val fabVisible =
+                !state.isEmptyConversation && listState.firstVisibleItemIndex > 0
+            if (fabVisible) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
+                ) {
+                    FloatingIconButton(
+                        onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                        contentDescription = "Scroll to latest",
+                        icon = {
+                            AnoxIcon(
+                                R.drawable.ic_arrow_down,
+                                size = 20.dp,
+                                tint = palette.inkPrimary,
+                            )
+                        },
+                    )
+                }
             }
         }
 
