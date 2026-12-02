@@ -20,3 +20,4 @@ class AnoxApplication : Application() {
             com.anox.ai.core.debug.CrashReporter.install(this)
         }
     }
+}
