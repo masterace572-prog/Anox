@@ -60,6 +60,10 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val keyLabel by viewModel.keyLabel.collectAsStateWithLifecycle()
 
+    // Re-read the masked key whenever this screen (re)appears, e.g. after
+    // returning from the API key editor.
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshKeyLabel() }
+
     var showThemeDialog by remember { mutableStateOf(false) }
     var showTextDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }

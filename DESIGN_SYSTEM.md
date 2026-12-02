@@ -173,10 +173,66 @@ Fonts (bundled locally, licensed for redistribution — bundled in M1):
   reduced-motion support, edge-to-edge with proper insets, gesture and
   3-button navigation compatible.
 
-## 10. M0 status
+## 10. M1 status (shipped)
 
-Implemented: token palettes (dark/light/AMOLED), typography scale skeleton,
-Material 3 mapping with dynamic color disabled, foundation shell screen.
-**Not yet** (by design — dedicated design milestone M1): bundled fonts, Lucide
-icon set, splash animation, composer, header, message components, drawer,
-loading/error states, Lottie assets.
+Everything above is now implemented in Compose. This section records what
+actually landed and where, so the spec and the code stay comparable.
+
+### Branding
+- **Logomark** `drawable/anox_mark.xml`: original chevron + crossbar "A"
+  (stroke 2.4/24, round caps, white) — same vertex math rendered natively in
+  `components/Logo.kt` (`AnoxMark`) for pixel parity. Adaptive launcher icon
+  `mipmap-anydpi-v26/ic_launcher(_round).xml`: `@color/ic_launcher_background`
+  (#101010) + mark foreground + `monochrome` layer for themed icons.
+- **Wordmark** `AnoxWordmark`: "ANOX", Inter Medium, +0.14em tracking.
+
+### Fonts (bundled, OFL)
+- `res/font/inter_{regular,medium,semibold}.ttf` (family "Inter") and
+  `res/font/jetbrainsmono_{regular,medium,bold}.ttf` — wired in
+  `theme/Type.kt` (`AnoxFonts`), no network font loading, no synthetic
+  weights. License texts: `licenses/` + in-app `res/raw/license_*.txt`.
+
+### Palette additions (M1 semantic tokens)
+`AnoxPalette` now also exposes `inkPrimary/inkSecondary/inkTertiary/inkMuted/
+inkOnPrimary`, `surfaceContainer/Highest/Sunken`, `borderStrong` with explicit
+dark/light/AMOLED values in `theme/Color.kt`.
+
+### Icons
+49 rounded-outline vectors in `res/drawable/ic_*.xml` (24dp viewport,
+stroke 1.8, round caps) rendered only through `components/AnoxIcon.kt` —
+single family, token sizes, monochrome tint. No emoji anywhere.
+
+### Components (`core/designsystem/components/`)
+`FloatingIconButton`, `AnoxButton`/`AnoxBlockButton`/`AnoxTextButton`,
+`AnoxTextField`, `AnoxSwitch`, `SuggestionChip`, `AttachmentChip`,
+`SettingsRow`/`SectionHeader`/`AnoxDivider`, `InlineBanner`,
+`ErrorStateFull`/`ErrorStateCompact` (+ `AnoxErrorKind` taxonomy),
+`WaitingIndicator`/`DocumentProcessingIndicator`, `AnoxDialog`,
+`AnoxLottie` (runtime stroke/fill recolor via `LottieProperty`), haptics
+gateway `rememberAnoxHaptics`.
+
+### Motion
+Token table §7 implemented in `tokens/Tokens.kt` (`AnoxMotion`); reduced
+motion resolved once from `Settings.Global.ANIMATOR_DURATION_SCALE` and
+exposed via `LocalMotionSettings` (Lottie falls back to static glyphs,
+caret stops blinking, splash skips its delay).
+
+### Bundled Lottie assets (`res/raw/`, original, monochrome)
+| File | Use | Spec |
+|---|---|---|
+| `anox_splash.json` | first-launch intro | chevron trim-draw + crossbar settle, 700 ms |
+| `anox_waiting.json` | waiting-for-response | 3-dot orbit with fading trail, seamless loop |
+| `anox_doc_processing.json` | attachment/document working | breathing document, seamless loop |
+| `anox_connection_lost.json` | interrupted / connection lost | ring retract + slash draw-in |
+| `anox_server_error.json` | server error | triangle draw-in + exclamation fade |
+
+All authored for this project (no third-party animation files); white strokes
+recolored at runtime for light theme.
+
+### Screens
+Splash (native + Lottie), onboarding/connect, chat (floating header, empty
+state, reversed message list, markdown AI rendering, message actions,
+interrupted banner), composer, attachment sheet + paste dialog, local text
+document preview, drawer (search, grouped history, contextual actions),
+settings (appearance/connection/data/about), API key editor, licenses,
+debug-only preview gallery.

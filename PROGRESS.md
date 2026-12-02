@@ -5,6 +5,131 @@ Update at the end of every session/milestone.
 
 ---
 
+## Session 2026-12-02 — M1: Premium UI & Design System
+
+### Completed
+
+1. **Design planning & Figma limitation** — the connected Figma app is
+   read-only (view/comment); it cannot create or edit designs. Documented
+   per instructions: all design work done directly in Compose; no Figma
+   designs are claimed to exist. Visual specs for every PRD screen
+   (empty/active/streaming/drawer/composer/attachments/doc preview/API key/
+   settings/offline/errors/splash, dark + light) live in `DESIGN_SYSTEM.md`
+   §6–§8 and the shipped composables.
+2. **Branding** — original monochrome geometric "A" logomark
+   (`drawable/anox_mark.xml` + native `AnoxMark`), adaptive launcher icon
+   (background/foreground/monochrome layers), wordmark "ANOX" (Inter
+   Medium, +0.14em).
+3. **Fonts** — Inter (400/500/600) and JetBrains Mono (400/500/700) bundled
+   as TTF in `res/font/` (Inter converted from the official `inter-ui` npm
+   woff2 via fontTools; JetBrains Mono fetched from its official repo).
+   Both OFL texts in `licenses/` and in-app `res/raw/`.
+4. **Icon set** — 49 rounded-outline vectors (24dp, stroke 1.8) generated
+   from Lucide geometry, single `AnoxIcon` entry point, no emoji.
+5. **Design system** — semantic palette extensions, `AnoxTypeScale` +
+   `AnoxMotion` tokens (unit-guarded), full component library (buttons,
+   field, switch, chips, rows, banners, dialog, error states, waiting
+   indicators, Lottie host with runtime recolor, haptics gateway).
+6. **Original Lottie assets** — five monochrome JSONs in `res/raw/`
+   (splash, waiting, doc processing, connection lost, server error),
+   reduced-motion fallbacks, light-theme tinting.
+7. **Chat UI** — floating circular header (menu/title-or-wordmark/new chat),
+   empty state (mark + "What can I help with?" + 4 compact suggestions),
+   reversed message list (user matte bubbles right, AI markdown directly on
+   background, no avatars/labels/timestamps), copy/regenerate/share/more
+   actions with content descriptions, streaming caret, interrupted state.
+8. **Composer** — floating matte container (radius 24, 1px border),
+   multiline input (grows to 160dp, internal scroll), attachment sheet
+   (SAF picker + paste text, 30 MB validation), chips with remove,
+   circular send↔stop morph (180 ms), haptic tick, disabled states,
+   ime/navigation inset union.
+9. **Drawer** — wordmark, new chat, live search, Today/Yesterday/Last 7
+   days/Older grouping, selected state, long-press rename/delete, settings
+   (+ debug preview) at bottom, back/swipe close.
+10. **Mock interaction engine** — `ChatEngine` interface + isolated
+    `MockChatEngine` (seeded realistic conversations, WAITING→STREAMING
+    cadence, stop/regenerate/drafts/rename/delete/clear), bound in
+    `ChatEngineModule`; no imports from network/production repositories,
+    no Arena calls, no credits. Debug-only preview gallery gated by
+    `BuildConfig.DEBUG`.
+11. **Settings & key** — appearance (theme dialog incl. AMOLED, text-size
+    steps 85–140 %, haptics switch), connection (masked key, endpoint),
+    data (clear history with confirm, caches), about/privacy/licenses
+    (full bundled OFL texts), API key editor (paste/visibility/save),
+    onboarding connect screen.
+12. **Errors** — all nine PRD error kinds as `AnoxErrorKind` with exact
+    offline copy ("You're offline" / "Connect to Wi-Fi or mobile data to
+    continue." / "Try again"), compact + full variants, inline-over-chat
+    preference, rate-limit countdown support.
+13. **Markdown engine** — dependency-free parser (headings, lists with
+    depth, fences with language, pipe tables with alignment, quotes, rules,
+    inline marks/links/escapes), monochrome code tokenizer (JetBrains
+    Medium keywords, italic muted comments, copy action), Compose renderer.
+14. **Infrastructure** — connectivity observer (live offline banner),
+    onboarding flag in DataStore, nav graph (splash→onboarding→chat;
+    settings/key/licenses/doc-preview/preview above), MainActivity wiring
+    (edge-to-edge, persisted theme, text-scale density override, reduced
+    motion + haptics composition locals), BuildConfig enabled for the debug
+    gate.
+15. **Tests** — 40 new cases (markdown parser, code tokenizer, conversation
+    grouper, mock engine, design tokens) → **110 total, all green**; the
+    original 70 M0 tests unchanged and passing.
+
+### Build & test results (GitHub Actions)
+
+- Run `46979672956` (commit `14d2096`): **success**, 0 annotations.
+- `testDebugUnitTest` → **110/110** (70 M0 + 40 M1), `assembleDebug` OK.
+- Artifact `anox-debug-apk`: **13,201,993 B** (~12.6 MB), 30-day retention,
+  per push + `workflow_dispatch`.
+- Commits this session: `600056a` … `14d2096` on `arena/d617dc84-anox`.
+
+### Key decisions
+
+- **Figma is read-only** → documented limitation; designs authored in
+  Compose (never claimed Figma artifacts).
+- Inter sourced by converting the official `inter-ui` npm woff2 → TTF
+  (fonttools) because neither GitHub repo ships TTFs; JetBrains Mono from
+  its official repository. Both OFL — redistribution compliant.
+- Icons generated as plain Android vector XML from Lucide path geometry
+  (round caps/joins), one stroke weight, no icon library dependency.
+- Lottie assets authored in-repo (bodymovin JSON) instead of bundled
+  third-party files: original, monochrome, tiny (~1.5 KB each), recolored
+  at runtime through `LottieProperty.STROKE_COLOR`/`COLOR` so light theme
+  needs no duplicate assets.
+- Chat persistence in M1 flows through the mock engine (PRD 12 isolation);
+  Room/network layers remain untouched and green.
+- Header implemented as a solid in-flow strip with floating circular
+  buttons (PRD permits either scroll-beneath or solid masking) — avoids
+  overlay overlap issues while keeping the floating look.
+- Reversed `LazyColumn` for the conversation: bottom-pinned streaming with
+  no manual scroll bookkeeping.
+
+### Pending / next steps
+
+- **M1 requires the user's visual approval**: install `anox-debug-apk` on
+  the Samsung Galaxy S24 (portrait, One UI, gesture + 3-button, keyboard
+  insets, font scaling) and review every screen — dark/light/AMOLED
+  switching, streaming, stop, attachments, drawer, settings, errors.
+  Do **not** start M2 until that approval.
+- After approval: M2 = real Arena wiring (replace `ChatEngineModule`
+  binding), live key validation, persisted conversation storage via Room.
+
+### Known issues / limitations
+
+- **No emulator/device screenshots** — this environment has no Android
+  SDK/emulator; nothing is claimed as device-tested. Previews
+  (`ComponentPreviews.kt`) and the on-device gallery cover visual QA.
+- Document preview reads text-like files (txt/md/json/code/…); PDF/DOCX
+  show the canonical "Unsupported document" state (renderer deferred).
+- Drawer "Delete from here" on the last AI message menu is intentionally
+  inert in M1 (per-message destructive persistence lands with M2 storage).
+- Fonts are converted woff2→TTF (Inter) — glyph coverage verified (2937
+  glyphs) but hinting differs from rsms's official TTF builds.
+- Live Arena behaviour still unverified (unchanged from M0 — by design,
+  no key in the repo).
+
+---
+
 ## Session 2026-12-02 — M0: Project Foundation
 
 ### Completed
