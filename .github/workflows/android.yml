@@ -59,10 +59,40 @@ jobs:
           "$SDKMANAGER" --list_installed | head -40
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace --console=plain 2>&1 | tee gradle-test.log
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee gradle-assemble.log
+
+      # Surface the essential failure lines as annotations so they are readable
+      # through the checks API even when raw logs are inconvenient to fetch.
+      - name: Surface Gradle errors as annotations
+        if: failure()
+        run: |
+          for f in gradle-test.log gradle-assemble.log; do
+            [ -f "$f" ] || continue
+            echo "::group::Errors from $f"
+            grep -E "^e: |error: |What went wrong|FAILED|Execution failed for task|Caused by:" "$f" | head -60 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            awk '/What went wrong/{show=1; n=0} show{print; n++} show && n>12{show=0}' "$f" | head -40
+            echo "::endgroup::"
+          done
+
+      - name: Upload Gradle logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-logs
+          path: |
+            gradle-test.log
+            gradle-assemble.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
