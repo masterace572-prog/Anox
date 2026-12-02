@@ -8,7 +8,7 @@ Status key: ✅ done · 🟡 in progress · ⬜ not started
 
 ---
 
-## M0 — Project foundation & Arena integration validation ⬜ → see PROGRESS.md
+## M0 — Project foundation & Arena integration validation ✅ (see PROGRESS.md)
 
 - [x] Full PRD analysis and official Arena API documentation review
 - [x] Native Android project initialized (Kotlin, Compose, M3, Room,

@@ -35,4 +35,5 @@ Locally (JDK 17 + Android SDK 35 required):
 
 ## Status
 
-M0 (project foundation) complete — see `PROGRESS.md`.
+M0 (project foundation) complete: CI green — 70/70 unit tests, debug APK
+artifact published on every push. Details in `PROGRESS.md`.

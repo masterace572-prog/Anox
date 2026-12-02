@@ -48,11 +48,30 @@ Update at the end of every session/milestone.
 8. **UI foundation** — Anox Mono palettes (dark/light/AMOLED), typography
    scale, `AnoxTheme` (dynamic color disabled), foundation shell screen with
    dark/light previews, SplashScreen-API launch theme, edge-to-edge.
-9. **Tests (67 cases across 7 suites)** — UTF-8 splits at every byte
+9. **Tests (70 cases across 7 suites)** — UTF-8 splits at every byte
    boundary, SSE protocol cases, chunk parsing, full error-status table,
    request serialization, key masking, MockWebServer client tests (happy
    path, headers, 401/429, interrupted, malformed, mid-stream error, missing
    key, models endpoint).
+
+### Build & test results (GitHub Actions)
+
+| Run | Commit | Result |
+| --- | --- | --- |
+| 46955351114 | `600a7b8` | ❌ `sdkmanager` not on PATH (exit 127) |
+| 46955837174 | `2000fbf` | ❌ wrong Maven coordinates for `hilt-navigation-compose` |
+| 46956420697 | `69c6b97` | ❌ same resolution error (diagnostics instrumentation added) |
+| 46956935805 | `a6c6f35` | ❌ missing `resumeWithException` import |
+| 46957490373 | `d4e9fcd` | ❌ 3 test failures (UTF-8 bounds bug ×2, Content-Type assertion) |
+| 46958757514 | `cc2acf9` | ❌ UTF-8 fixed; Content-Type assertion pinpointed via XML annotations |
+| 46959352775 | `cb6cc12` | ✅ **green** — 70/70 tests, debug APK artifact |
+| 46960218745 | `547c504` | ✅ green — actions upgraded to Node 24 v5 releases |
+| 46961158505 | `e9dac77` | ✅ **green — 0 annotations/warnings**, artifact `anox-debug-apk` ≈ 11.3 MB |
+
+All defects found were fixed at the source; CI diagnostics now surface
+Gradle/Kotlin errors and failing test assertions as check annotations and
+upload `gradle-logs` / `test-reports` artifacts on failure (raw log downloads
+are not reachable from this dev sandbox).
 
 ### Key decisions
 
@@ -76,12 +95,14 @@ Update at the end of every session/milestone.
 
 ### Pending / next steps
 
-- ⏳ First GitHub Actions run; fix any compile/test failures; confirm APK
-  artifact downloads.
-- Then: M0 review → authenticated validation path (user enters key in the
-  installed app during M2; PRD §24 M0 live smoke tests + integration report
-  are deferred accordingly and tracked in `ROADMAP.md`).
-- M1 (design foundation) only after M0 sign-off.
+- **M0 review/sign-off** (this session's deliverable) → then M1 (design
+  foundation).
+- Authenticated validation path: the user enters their key in the installed
+  app during M2; PRD §24 M0 live smoke tests + integration report are
+  deferred accordingly and tracked in `ROADMAP.md`.
+- Optional CI hygiene: newer action majors exist (checkout v6/v7,
+  setup-java v6, gradle/actions v6) — current v5/v7 set is green and
+  warning-free; upgrade only when needed.
 
 ### Known issues / blockers
 
@@ -93,4 +114,5 @@ Update at the end of every session/milestone.
 - Fonts (Inter, JetBrains Mono) and Lucide icons not yet bundled — M1.
 - Lottie assets not yet created — M1 (dependency is wired).
 - Local `./gradlew` runs are impossible in this sandbox; all builds go
-  through CI.
+  through CI. CI is green as of run 46961158505 (`e9dac77`); check-run
+  annotations: 0.
