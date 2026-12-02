@@ -82,6 +82,22 @@ jobs:
             awk '/What went wrong/{show=1; n=0} show{print; n++} show && n>12{show=0}' "$f" | head -40
             echo "::endgroup::"
           done
+          echo "::group::Failing test assertions"
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          for path in glob.glob('app/build/test-results/**/*.xml', recursive=True):
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception:
+                  continue
+              for case in root.iter('testcase'):
+                  for node in list(case.iter('failure')) + list(case.iter('error')):
+                      msg = (node.get('message') or '')[:500]
+                      text = ' | '.join((node.text or '').splitlines())[:500]
+                      print(f"::error::{case.get('classname')} > {case.get('name')}: {msg} || {text}")
+          PY
+          echo "::endgroup::"
 
       - name: Upload Gradle logs on failure
         if: failure()

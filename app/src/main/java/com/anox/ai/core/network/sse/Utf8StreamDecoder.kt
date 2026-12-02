@@ -61,9 +61,19 @@ internal class Utf8StreamDecoder {
             return
         }
 
-        // Tighten the first-continuation bounds for this lead byte before checking.
-        if (bytesSeen == 0) tightenBounds()
-        if (value < minSecondByte || value > maxSecondByte) {
+        // Tightened bounds (overlong/surrogate checks) apply only to the FIRST
+        // continuation byte; later bytes of the sequence use 0x80..0xBF.
+        val lower: Int
+        val upper: Int
+        if (bytesSeen == 0) {
+            tightenBounds()
+            lower = minSecondByte
+            upper = maxSecondByte
+        } else {
+            lower = MIN_CONT
+            upper = MAX_CONT
+        }
+        if (value < lower || value > upper) {
             // Broken sequence: one replacement for the maximal subpart consumed
             // so far, then reprocess this byte as a potential new lead byte.
             reset()
