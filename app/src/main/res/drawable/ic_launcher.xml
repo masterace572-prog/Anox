@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Monochrome Anox logomark placeholder for M0 (branding refinement in M1).
+    Two geometric strokes forming an abstract letter A on a rounded matte tile.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Matte tile -->
+    <path
+        android:fillColor="#101010"
+        android:pathData="M24,4 h60 a20,20 0 0 1 20,20 v60 a20,20 0 0 1 -20,20 h-60 a20,20 0 0 1 -20,-20 v-60 a20,20 0 0 1 20,-20 z" />
+
+    <!-- Left stroke of the A -->
+    <path
+        android:fillColor="#F2F2F2"
+        android:pathData="M50.5,28 L30.5,80 L38.5,80 L54.5,38.5 L70.5,80 L78.5,80 L58.5,28 Z" />
+
+    <!-- Crossbar of the A -->
+    <path
+        android:fillColor="#F2F2F2"
+        android:pathData="M43,62 L66,62 L66,69 L43,69 Z" />
+</vector>

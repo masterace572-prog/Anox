@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Launch theme based on the SplashScreen API (androidx core-splashscreen).
+        Dark window background matches the Anox Mono dark identity (#101010),
+        which is the default visual identity on first launch (PRD 14.2).
+        The Compose theme takes over after Activity creation (milestone M1 adds
+        the animated splash transition).
+    -->
+    <style name="Theme.Anox" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/anox_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Anox.Main</item>
+    </style>
+
+    <style name="Theme.Anox.Main" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/anox_window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
