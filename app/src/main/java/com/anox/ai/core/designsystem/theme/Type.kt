@@ -2,87 +2,118 @@ package com.anox.ai.core.designsystem.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.anox.ai.R
+import com.anox.ai.core.designsystem.tokens.AnoxTypeScale
 
 /**
- * Anox Mono typography scale (PRD 14.5).
+ * Locally bundled fonts (DESIGN_SYSTEM §3):
+ * - Inter (OFL 1.1) for UI and conversation text.
+ * - JetBrains Mono (OFL 2.1) for code.
  *
- * M0 ships the scale structure with the platform default family so the build is
- * self-contained; milestone M1 bundles the licensed Inter (UI) and JetBrains
- * Mono (code) font files locally and wires them in here. Sizes follow the PRD
- * scale and support Android system font scaling through sp units.
+ * No network font fetching; weights are exactly the bundled instances
+ * (400/500/600 Inter, 400/500/700 JetBrains Mono) — no synthetic weights.
+ */
+object AnoxFonts {
+    val Inter: FontFamily = FontFamily(
+        Font(R.font.inter_regular, FontWeight.Normal),
+        Font(R.font.inter_medium, FontWeight.Medium),
+        Font(R.font.inter_semibold, FontWeight.SemiBold),
+    )
+
+    val Mono: FontFamily = FontFamily(
+        Font(R.font.jetbrainsmono_regular, FontWeight.Normal),
+        Font(R.font.jetbrainsmono_medium, FontWeight.Medium),
+        Font(R.font.jetbrainsmono_bold, FontWeight.Bold),
+    )
+}
+
+/**
+ * Anox type scale. Sizes come from [AnoxTypeScale]; line heights follow the
+ * PRD (AI body ≈1.5–1.6× font size). Inter is the default family for every
+ * role; code styles switch to JetBrains Mono.
  */
 val AnoxTypography = Typography(
     // Empty-state heading: 26sp
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Medium,
-        fontSize = 26.sp,
+        fontSize = AnoxTypeScale.emptyHeading,
         lineHeight = 34.sp,
+        letterSpacing = (-0.3).sp,
     ),
     // Screen heading: 22sp
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Medium,
-        fontSize = 22.sp,
+        fontSize = AnoxTypeScale.screenHeading,
         lineHeight = 30.sp,
+        letterSpacing = (-0.2).sp,
     ),
-    // Header title: 17sp
+    // Header title / wordmark base: 17sp
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Medium,
-        fontSize = 17.sp,
+        fontSize = AnoxTypeScale.headerTitle,
         lineHeight = 24.sp,
     ),
-    // AI response body: 16sp with ~1.5-1.6 line height (PRD: 15-16sp)
+    // AI response body: 16sp, ~1.55 line height
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = AnoxTypeScale.aiBody,
         lineHeight = 25.sp,
     ),
     // User message: 15sp
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
+        fontSize = AnoxTypeScale.userMessage,
         lineHeight = 23.sp,
     ),
     // Composer input: 16sp
     titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = AnoxTypeScale.composerInput,
         lineHeight = 24.sp,
     ),
-    // Settings title: 15sp
+    // Settings row title: 15sp
     titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
+        fontSize = AnoxTypeScale.settingsTitle,
         lineHeight = 20.sp,
     ),
     // Secondary labels: 13sp
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
+        fontSize = AnoxTypeScale.bodySecondary,
         lineHeight = 18.sp,
     ),
-    // Secondary labels: 12sp
+    // Small labels: 12sp
     labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = AnoxFonts.Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
+        fontSize = AnoxTypeScale.label,
         lineHeight = 16.sp,
     ),
-    // Code: 13sp monospaced (JetBrains Mono bundled in M1)
+    // Code: 13sp JetBrains Mono
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = AnoxFonts.Mono,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
+        fontSize = AnoxTypeScale.code,
         lineHeight = 20.sp,
     ),
+)
+
+/** Inline monospace style used by markdown code spans. */
+val InlineCodeStyle: TextStyle = TextStyle(
+    fontFamily = AnoxFonts.Mono,
+    fontWeight = FontWeight.Normal,
+    fontSize = AnoxTypeScale.code,
 )
