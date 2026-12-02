@@ -1,6 +1,5 @@
 package com.anox.ai
 
-import androidx.compose.ui.semantics.EditableText
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
@@ -48,11 +47,19 @@ class OnboardingToChatSmokeTest {
         val nodes = matched.fetchSemanticsNodes()
         if (nodes.size != 1) {
             val identities = nodes.joinToString(" || ") { node ->
-                val text = node.config.getOrNull(SemanticsProperties.Text)
-                    ?.joinToString("/") ?: "-"
-                val editable = node.config.getOrNull(SemanticsProperties.EditableText)
-                    ?.text ?: "-"
-                val desc = node.config.getOrNull(SemanticsProperties.ContentDescription) ?: "-"
+                val cfg = node.config
+                val text = if (cfg.contains(SemanticsProperties.Text)) {
+                    cfg[SemanticsProperties.Text].joinToString("/")
+                } else {
+                    "-"
+                }
+                val editable =
+                    if (cfg.contains(SemanticsProperties.EditableText)) "yes" else "-"
+                val desc = if (cfg.contains(SemanticsProperties.ContentDescription)) {
+                    cfg[SemanticsProperties.ContentDescription]
+                } else {
+                    "-"
+                }
                 "text=[$text] editable=[$editable] desc=[$desc]"
             }
             throw AssertionError(
