@@ -1,9 +1,12 @@
 package com.anox.ai
 
+import androidx.compose.ui.semantics.EditableText
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -27,6 +30,34 @@ class OnboardingToChatSmokeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /**
+     * Waits for exactly one editable field and, if the count is off,
+     * fails with the identity of every matched node (text, editable
+     * text, content description) so CI annotations pinpoint the culprit.
+     */
+    private fun waitForSingleField(description: String) {
+        val fields = composeRule.onAllNodes(hasSetTextAction())
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            fields.fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        val nodes = fields.fetchSemanticsNodes()
+        if (nodes.size != 1) {
+            val identities = nodes.joinToString(" || ") { node ->
+                val text = node.config.getOrNull(SemanticsProperties.Text)
+                    ?.joinToString("/") ?: "-"
+                val editable = node.config.getOrNull(SemanticsProperties.EditableText)
+                    ?.text ?: "-"
+                val desc = node.config.getOrNull(SemanticsProperties.ContentDescription) ?: "-"
+                "text=[$text] editable=[$editable] desc=[$desc]"
+            }
+            throw AssertionError(
+                "$description: expected exactly 1 editable field, found ${nodes.size}: $identities",
+            )
+        }
+        fields.onFirst()
+    }
+
     @Test
     fun dummyKeyConnectReachesChatWithoutCrashing() {
         // First launch: animated splash (~1s) then onboarding.
@@ -39,7 +70,7 @@ class OnboardingToChatSmokeTest {
         composeRule.onNodeWithText("Connect to Arena").assertIsDisplayed()
 
         // Dummy key — M1 must accept it without any Arena request.
-        composeRule.onNode(hasSetTextAction()).performTextInput("anox-test-key")
+        waitForSingleField("onboarding").performTextInput("anox-test-key")
         composeRule.onNodeWithText("Connect").performClick()
 
         // The chat screen must compose: any uncaught exception on this
@@ -53,7 +84,7 @@ class OnboardingToChatSmokeTest {
         composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
 
         // Composer on the empty state is usable.
-        composeRule.onNode(hasSetTextAction()).performTextInput("hello")
+        waitForSingleField("chat composer").performTextInput("hello")
         composeRule.waitForIdle()
         assertTrue(composeRule.onAllNodesWithText("hello").fetchSemanticsNodes().isNotEmpty())
     }
