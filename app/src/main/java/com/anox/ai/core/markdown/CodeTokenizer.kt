@@ -26,7 +26,7 @@ object CodeTokenizer {
         "as", "package", "export", "default", "switch", "case", "do", "yield",
         "async", "await", "void", "int", "string", "bool", "boolean", "float",
         "double", "long", "char", "self", "lambda", "pass", "raise", "with",
-        "assert", "global", "elif", "unless", "end", "then", "func", "struct",
+        "assert", "global", "elif", "func", "struct",
         "impl", "pub", "mut", "use", "match", "loop", "fn",
     )
 

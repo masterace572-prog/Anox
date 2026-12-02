@@ -47,11 +47,18 @@ class ChatViewModel @Inject constructor(
 
     private val pendingAttachments = MutableStateFlow<List<EngineAttachment>>(emptyList())
 
+    /**
+     * Draft before any conversation exists (empty state). Once a
+     * conversation is active the engine owns the draft per id.
+     */
+    private val bootstrapDraft = MutableStateFlow("")
+
     val uiState: StateFlow<ChatUiState> = combine(
         engine.state,
         connectivity.isOnline,
         pendingAttachments,
-    ) { state, online, attachments ->
+        bootstrapDraft,
+    ) { state, online, attachments, bootstrap ->
         val messages = state.activeMessages.map { m ->
             UiMessage(
                 id = m.id,
@@ -66,7 +73,7 @@ class ChatViewModel @Inject constructor(
             activeId = state.activeId,
             messages = messages,
             generation = state.generation,
-            draft = state.activeId?.let { state.drafts[it] }.orEmpty(),
+            draft = state.activeId?.let { state.drafts[it] } ?: bootstrap,
             pendingAttachments = attachments,
             online = online,
             isEmptyConversation = state.activeId == null || messages.isEmpty(),
@@ -90,8 +97,12 @@ class ChatViewModel @Inject constructor(
     // --- composer ----------------------------------------------------------
 
     fun onDraftChange(text: String) {
-        val id = uiState.value.activeId ?: return
-        engine.setDraft(id, text)
+        val id = uiState.value.activeId
+        if (id == null) {
+            bootstrapDraft.value = text
+        } else {
+            engine.setDraft(id, text)
+        }
     }
 
     fun addAttachment(attachment: EngineAttachment) {
@@ -110,6 +121,7 @@ class ChatViewModel @Inject constructor(
         if (state.draft.isBlank() && state.pendingAttachments.isEmpty()) return
         if (state.generation != GenerationState.IDLE) return
         engine.send(state.draft, state.pendingAttachments)
+        bootstrapDraft.value = ""
         pendingAttachments.value = emptyList()
     }
 
@@ -124,6 +136,7 @@ class ChatViewModel @Inject constructor(
 
     fun clearAll() {
         pendingAttachments.value = emptyList()
+        bootstrapDraft.value = ""
         engine.clearAll()
     }
 

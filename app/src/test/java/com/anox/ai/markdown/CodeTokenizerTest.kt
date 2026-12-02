@@ -22,7 +22,8 @@ class CodeTokenizerTest {
 
     @Test
     fun `string literals stay intact including spaces`() {
-        val tokens = CodeTokenizer.tokenize("""msg = "hello world 42"""", "kotlin").single()
+        val source = "msg = \"hello world 42\""
+        val tokens = CodeTokenizer.tokenize(source, "kotlin").single()
         val stringToken = tokens.first { it.kind == TokenKind.STRING }
         assertEquals("\"hello world 42\"", stringToken.text)
     }
