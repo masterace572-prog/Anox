@@ -10,7 +10,6 @@ import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.conflated
 
 /**
  * Live internet connectivity (PRD 10 offline state, PRD 11 errors).
@@ -54,5 +53,5 @@ class ConnectivityObserver @Inject constructor(
         trySend(currentOnline())
         manager.registerDefaultNetworkCallback(callback)
         awaitClose { runCatching { manager.unregisterNetworkCallback(callback) } }
-    }.conflated()
+    }
 }

@@ -22,15 +22,13 @@ object ConversationGrouper {
         conversations: List<EngineConversation>,
         nowMillis: Long = System.currentTimeMillis(),
     ): List<Pair<HistoryGroup, List<EngineConversation>>> {
-        val today = LocalDate.now(Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault()))
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.ofInstant(Instant.ofEpochMilli(nowMillis), zone)
         val buckets = LinkedHashMap<HistoryGroup, MutableList<EngineConversation>>()
 
         val sorted = conversations.sortedByDescending { it.updatedAt }
         for (conversation in sorted) {
-            val date = LocalDate.ofInstant(
-                Instant.ofEpochMilli(conversation.updatedAt),
-                ZoneId.systemDefault(),
-            )
+            val date = LocalDate.ofInstant(Instant.ofEpochMilli(conversation.updatedAt), zone)
             val group = when {
                 date == today -> HistoryGroup.TODAY
                 date == today.minusDays(1) -> HistoryGroup.YESTERDAY

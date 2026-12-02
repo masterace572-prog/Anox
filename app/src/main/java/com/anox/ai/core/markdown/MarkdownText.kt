@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anox.ai.R
@@ -171,7 +172,7 @@ private fun ListItemBlock(block: MdBlock) {
                 style = base,
                 color = palette.inkSecondary,
                 modifier = Modifier.padding(
-                    start = AnoxSpacing.sm + depth * AnoxSpacing.md,
+                    start = AnoxSpacing.sm + AnoxSpacing.md * depth.toFloat(),
                     end = AnoxSpacing.xs,
                 ),
             )
@@ -453,8 +454,8 @@ fun buildSpans(
                     else -> null
                 },
                 fontFamily = if (span.code) AnoxFonts.Mono else null,
-                fontSize = if (span.code) AnoxTypeScale.code else null,
-                background = if (span.code) palette.surfaceElevated else null,
+                fontSize = if (span.code) AnoxTypeScale.code else TextUnit.Unspecified,
+                background = if (span.code) palette.surfaceElevated else Color.Unspecified,
             )
             withStyle(style) { append(span.text) }
         }
