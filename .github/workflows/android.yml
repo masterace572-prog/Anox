@@ -79,9 +79,19 @@ jobs:
             grep -E "^e: |error: |What went wrong|FAILED|Execution failed for task|Caused by:" "$f" | head -60 | while IFS= read -r line; do
               echo "::error::$line"
             done
-            awk '/What went wrong/{show=1; n=0} show{print; n++} show && n>12{show=0}' "$f" | head -40
+            awk '/What went wrong/{show=1; n=0} show{print; n++} show && n>14{show=0}' "$f" | head -40 | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=gradle::$line"
+            done
             echo "::endgroup::"
           done
+          echo "::group::Log tails"
+          for f in gradle-test.log gradle-assemble.log; do
+            [ -f "$f" ] || continue
+            tail -50 "$f" | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=tail::$line"
+            done
+          done
+          echo "::endgroup::"
           echo "::group::Failing test assertions"
           python3 - <<'PY'
           import glob
