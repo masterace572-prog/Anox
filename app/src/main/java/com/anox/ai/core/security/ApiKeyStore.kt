@@ -29,9 +29,11 @@ class ApiKeyStore @Inject constructor(
     suspend fun save(plainKey: String) {
         val normalized = plainKey.trim()
         require(normalized.isNotEmpty()) { "API key must not be blank" }
+        com.anox.ai.core.debug.CrashReporter.note("keystore.encrypt.begin")
         dataStore.edit { prefs ->
             prefs[BLOB] = keyCipher.encrypt(normalized)
         }
+        com.anox.ai.core.debug.CrashReporter.note("keystore.encrypt.done")
     }
 
     suspend fun read(): String? {

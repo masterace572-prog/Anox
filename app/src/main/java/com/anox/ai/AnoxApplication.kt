@@ -11,4 +11,12 @@ import dagger.hilt.android.HiltAndroidApp
  * at startup: returning users reach their last conversation immediately.
  */
 @HiltAndroidApp
-class AnoxApplication : Application()
+class AnoxApplication : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        // Debug-only: release builds never install the crash reporter.
+        if (BuildConfig.DEBUG) {
+            com.anox.ai.core.debug.CrashReporter.install(this)
+        }
+    }

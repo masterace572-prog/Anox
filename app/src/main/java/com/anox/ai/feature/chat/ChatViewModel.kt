@@ -2,7 +2,8 @@ package com.anox.ai.feature.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.anox.ai.core.connectivity.ConnectivityObserver
+import com.anox.ai.core.connectivity.ConnectivityMonitor
+import com.anox.ai.core.debug.CrashReporter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,8 +43,12 @@ data class ChatUiState(
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val engine: ChatEngine,
-    connectivity: ConnectivityObserver,
+    connectivity: ConnectivityMonitor,
 ) : ViewModel() {
+
+    init {
+        CrashReporter.note("chat.viewmodel.init")
+    }
 
     private val pendingAttachments = MutableStateFlow<List<EngineAttachment>>(emptyList())
 

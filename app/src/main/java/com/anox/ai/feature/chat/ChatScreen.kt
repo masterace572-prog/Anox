@@ -134,6 +134,10 @@ private fun ChatBody(
     val scope = rememberCoroutineScope()
     var showAttachmentSheet by rememberSaveable { mutableStateOf(false) }
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.anox.ai.core.debug.CrashReporter.note("chat.first_frame")
+    }
+
     Column(Modifier.fillMaxSize().background(palette.background)) {
         ChatHeader(
             title = state.conversations.find { it.id == state.activeId }?.title,

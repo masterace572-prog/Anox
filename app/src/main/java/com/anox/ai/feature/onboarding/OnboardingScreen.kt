@@ -53,6 +53,7 @@ import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
+import com.anox.ai.core.debug.CrashReporter
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.repository.ApiKeyRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -90,12 +91,16 @@ class OnboardingViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(error = true)
             return
         }
+        CrashReporter.note("onboarding.connect.start")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(saving = true, error = false)
             // Real local persistence (encrypted at rest); no network calls in M1.
+            CrashReporter.note("onboarding.connect.save_key")
             apiKeyRepository.saveKey(trimmed)
+            CrashReporter.note("onboarding.connect.persist_flag")
             settingsDataStore.setOnboardingComplete(true)
             _uiState.value = _uiState.value.copy(saving = false)
+            CrashReporter.note("onboarding.connect.navigate_chat")
             onConnected()
         }
     }

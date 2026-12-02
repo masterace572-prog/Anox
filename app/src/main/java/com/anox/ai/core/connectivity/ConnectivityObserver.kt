@@ -21,15 +21,20 @@ import kotlinx.coroutines.flow.callbackFlow
 @Singleton
 class ConnectivityObserver @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
-    val isOnline: Flow<Boolean> = callbackFlow {
+) : ConnectivityMonitor {
+
+    override val isOnline: Flow<Boolean> = callbackFlow {
+        com.anox.ai.core.debug.CrashReporter.note("connectivity.collect.start")
         val manager = context.getSystemService(ConnectivityManager::class.java)
 
-        fun currentOnline(): Boolean {
-            val network = manager.activeNetwork ?: return false
-            val caps = manager.getNetworkCapabilities(network) ?: return false
-            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        }
+        // A connectivity monitor must never crash the UI: any SecurityException
+        // (missing ACCESS_NETWORK_STATE on odd builds) or service failure
+        // degrades to "assume online" so the chat stays usable (M1.1).
+        fun currentOnline(): Boolean = runCatching {
+            val network = manager?.activeNetwork ?: return@runCatching false
+            val caps = manager.getNetworkCapabilities(network) ?: return@runCatching false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }.getOrDefault(true)
 
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
@@ -51,7 +56,13 @@ class ConnectivityObserver @Inject constructor(
         }
 
         trySend(currentOnline())
-        manager.registerDefaultNetworkCallback(callback)
-        awaitClose { runCatching { manager.unregisterNetworkCallback(callback) } }
+        if (manager != null) {
+            runCatching { manager.registerDefaultNetworkCallback(callback) }
+        }
+        awaitClose {
+            if (manager != null) {
+                runCatching { manager.unregisterNetworkCallback(callback) }
+            }
+        }
     }
 }
