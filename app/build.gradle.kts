@@ -47,6 +47,16 @@ android {
         buildConfig = true
     }
 
+    sourceSets {
+        // Debug builds use DebugChatEngineModule instead of the production
+        // ArenaChatEngine, so instrumentation tests can exercise the UI without
+        // a real Arena credential. FileContentReader binding lives in
+        // DocumentsModule (not excluded here) so it survives the swap.
+        debug {
+            java.exclude("com/anox/ai/di/ChatEngineModule.kt")
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

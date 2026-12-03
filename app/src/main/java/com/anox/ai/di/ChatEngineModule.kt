@@ -1,7 +1,5 @@
 package com.anox.ai.di
 
-import com.anox.ai.core.documents.ContentResolverFileReader
-import com.anox.ai.core.documents.FileContentReader
 import com.anox.ai.feature.chat.ChatEngine
 import com.anox.ai.feature.chat.arena.ArenaChatEngine
 import dagger.Binds
@@ -17,9 +15,12 @@ import javax.inject.Singleton
  * real error handling. The UI layer talks only to the [ChatEngine] interface,
  * so swapping engines never touches screen code.
  *
- * Also binds [FileContentReader] → [ContentResolverFileReader] so the engine
- * can read attachments via ContentResolver in production while unit tests
- * inject fakes.
+ * Excluded from the debug build (see build.gradle.kts sourceSets) and replaced
+ * by a debug module that provides [com.anox.ai.feature.chat.DebugChatEngine]
+ * so instrumentation tests can exercise the UI without a real Arena credential.
+ *
+ * The [com.anox.ai.core.documents.FileContentReader] binding lives in
+ * [DocumentsModule] so it survives the debug exclusion.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,8 +29,4 @@ abstract class ChatEngineModule {
     @Binds
     @Singleton
     abstract fun bindChatEngine(impl: ArenaChatEngine): ChatEngine
-
-    @Binds
-    @Singleton
-    abstract fun bindFileContentReader(impl: ContentResolverFileReader): FileContentReader
 }
