@@ -66,7 +66,7 @@ fun rememberErrorSpec(kind: AnoxErrorKind, rateLimitSeconds: Int = 0): AnoxError
             title = stringResource(R.string.error_invalid_key_title),
             description = stringResource(R.string.error_invalid_key_desc),
             iconRes = R.drawable.ic_key,
-            primaryAction = stringResource(R.string.state_action_try_again),
+            primaryAction = stringResource(R.string.error_update_key),
         )
         AnoxErrorKind.INSUFFICIENT_CREDITS -> AnoxErrorSpec(
             title = stringResource(R.string.error_credits_title),
@@ -139,21 +139,21 @@ fun ErrorStateFull(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            modifier = Modifier.size(96.dp),
+            modifier = Modifier.size(80.dp),
             contentAlignment = Alignment.Center,
         ) {
             val lottie = spec.lottieRes
             if (lottie != null) {
                 AnoxLottie(
                     resId = lottie,
-                    modifier = Modifier.size(72.dp),
+                    modifier = Modifier.size(64.dp),
                     tint = palette.inkPrimary,
                     fallback = {
-                        AnoxIcon(spec.iconRes, Modifier.size(48.dp), tint = palette.inkMuted)
+                        AnoxIcon(spec.iconRes, Modifier.size(40.dp), tint = palette.inkMuted)
                     },
                 )
             } else {
-                AnoxIcon(spec.iconRes, Modifier.size(44.dp), tint = palette.inkMuted)
+                AnoxIcon(spec.iconRes, Modifier.size(38.dp), tint = palette.inkMuted)
             }
         }
         Text(
@@ -161,7 +161,7 @@ fun ErrorStateFull(
             style = AnoxTypography.headlineSmall,
             color = palette.inkPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 24.dp),
+            modifier = Modifier.padding(top = 20.dp),
         )
         Text(
             text = spec.description,
@@ -174,7 +174,7 @@ fun ErrorStateFull(
             AnoxButton(
                 text = spec.primaryAction,
                 onClick = onPrimaryAction,
-                modifier = Modifier.padding(top = 28.dp),
+                modifier = Modifier.padding(top = 24.dp),
             )
         }
         secondaryAction?.invoke()
@@ -191,6 +191,8 @@ fun ErrorStateCompact(
     rateLimitSeconds: Int = 0,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
     val spec = rememberErrorSpec(kind, rateLimitSeconds)
@@ -202,6 +204,8 @@ fun ErrorStateCompact(
         actionLabel = actionLabel ?: spec.primaryAction,
         onAction = onAction,
         onDismiss = onDismiss,
+        secondaryActionLabel = secondaryActionLabel,
+        onSecondaryAction = onSecondaryAction,
     )
 }
 

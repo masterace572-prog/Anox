@@ -203,7 +203,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -c "set -o pipefail; ./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log"
+          script: bash -c "set -o pipefail; ./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out run-as com.anox.ai cat files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; ls -la screenshots 2>/dev/null; exit $status"
 
       - name: Surface instrumentation failures
         if: failure()
@@ -238,6 +238,15 @@ jobs:
               done
             fi
           fi
+
+      - name: Upload emulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload instrumentation reports
         if: always()

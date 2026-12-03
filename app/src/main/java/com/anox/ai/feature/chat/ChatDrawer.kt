@@ -102,6 +102,14 @@ fun ChatDrawer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = AnoxSpacing.md, vertical = AnoxSpacing.xs),
+                leadingIcon = {
+                    AnoxIcon(
+                        R.drawable.ic_search,
+                        size = 18.dp,
+                        tint = palette.inkMuted,
+                        contentDescription = "Search conversations",
+                    )
+                },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         Box(
@@ -252,7 +260,7 @@ private fun ConversationRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AnoxSpacing.sm, vertical = 2.dp)
+                .padding(horizontal = AnoxSpacing.sm, vertical = 1.dp)
                 .clip(shape)
                 .background(
                     if (selected) palette.surfaceContainerHighest
@@ -262,7 +270,7 @@ private fun ConversationRow(
                     onClick = onClick,
                     onLongClick = onOpenMenu,
                 )
-                .padding(horizontal = AnoxSpacing.md, vertical = 11.dp),
+                .padding(horizontal = AnoxSpacing.md, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -276,7 +284,7 @@ private fun ConversationRow(
             if (selected) {
                 Box(
                     Modifier
-                        .size(6.dp)
+                        .size(5.dp)
                         .clip(RoundedCornerShape(AnoxShape.radiusFull))
                         .background(palette.inkPrimary),
                 )

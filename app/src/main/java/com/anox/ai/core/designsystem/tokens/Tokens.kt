@@ -59,8 +59,31 @@ object AnoxIconSize {
     /** Minimum interactive touch target (PRD 14.7 / 23). */
     val touchTarget = 48.dp
 
-    /** Visual size of the floating circular header buttons. */
-    val floatingControl = 24.dp
+    /** Visible disc size of the floating circular controls. */
+    val floatingControl = 40.dp
+
+    /** Icon size inside a floating circular control. */
+    val floatingControlIcon = 20.dp
+}
+
+/**
+ * Shared button geometry (M1.2 button spec). Every button in the app is
+ * built from these values so padding, height and loading behaviour stay
+ * identical across primary, outline, tick and retry actions.
+ */
+object AnoxButtonSpec {
+    /** Minimum button height (M1.2: 44–48dp). */
+    val minHeight = 48.dp
+
+    /** Horizontal content padding (M1.2: 20–24dp). */
+    val contentPaddingH = 20.dp
+
+    /** Gap between an icon and the label (or the loading spinner). */
+    val iconGap = 8.dp
+
+    /** Loading spinner diameter — matches the icon slot so the width
+     *  never changes when the label is swapped for the indicator. */
+    val loadingSize = 18.dp
 }
 
 object AnoxElevation {

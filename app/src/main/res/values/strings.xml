@@ -13,10 +13,10 @@
 
     <!-- Empty state -->
     <string name="empty_heading">What can I help with?</string>
-    <string name="empty_suggestion_error">Explain an error</string>
-    <string name="empty_suggestion_draft">Draft a message</string>
-    <string name="empty_suggestion_code">Write some code</string>
-    <string name="empty_suggestion_review">Review this file</string>
+    <string name="empty_suggestion_summarize">Summarize</string>
+    <string name="empty_suggestion_draft">Draft</string>
+    <string name="empty_suggestion_code">Write code</string>
+    <string name="empty_suggestion_explain">Explain</string>
 
     <!-- Composer -->
     <string name="composer_placeholder">Message Anox</string>
@@ -60,8 +60,10 @@
     <string name="error_interrupted_desc">The response stopped before it finished. Your messages are still here.</string>
     <string name="error_invalid_key_title">Invalid API key</string>
     <string name="error_invalid_key_desc">Check your Arena API key and try again.</string>
+    <string name="error_update_key">Update key</string>
     <string name="error_credits_title">Insufficient credits</string>
     <string name="error_credits_desc">Your Arena balance is too low for this request.</string>
+    <string name="error_manage_credits">Manage credits</string>
     <string name="error_rate_title">Rate limited</string>
     <string name="error_rate_desc">Too many requests. Try again in %1$d s.</string>
     <string name="error_rate_now">Try again now</string>
@@ -78,14 +80,14 @@
 
     <!-- Onboarding / API key -->
     <string name="onboarding_title">Connect to Arena</string>
-    <string name="onboarding_subtitle">Anox talks to your Arena account. Your key stays on this device.</string>
-    <string name="onboarding_key_hint">Arena API key</string>
+    <string name="onboarding_subtitle">Enter your API key to get started.</string>
+    <string name="onboarding_key_hint">API key</string>
     <string name="onboarding_paste">Paste</string>
     <string name="onboarding_show_key">Show key</string>
     <string name="onboarding_hide_key">Hide key</string>
     <string name="onboarding_connect">Connect</string>
     <string name="onboarding_get_key">Get an Arena key</string>
-    <string name="onboarding_disclosure">Your API key is stored encrypted on this device. Anox has no servers, no account, and never sends your key anywhere except Arena.</string>
+    <string name="onboarding_disclosure">Your key is encrypted on this device. Messages and documents are sent to Arena for processing.</string>
     <string name="onboarding_key_required">Enter your Arena API key to continue.</string>
 
     <!-- Settings -->
@@ -94,6 +96,7 @@
     <string name="settings_section_connection">Connection</string>
     <string name="settings_section_data">Data &amp; storage</string>
     <string name="settings_section_about">About</string>
+    <string name="settings_section_advanced">Advanced</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>

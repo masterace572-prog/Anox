@@ -8,8 +8,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.minWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,7 +96,7 @@ private fun HeadingBlock(block: MdBlock.Heading) {
     val style = when (block.level) {
         1 -> AnoxTypography.titleLarge.copy(
             fontWeight = FontWeight.SemiBold,
-            fontSize = 20.sp,
+            fontSize = 21.sp,
             lineHeight = 28.sp,
         )
         2 -> AnoxTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
@@ -121,7 +123,7 @@ private fun ParagraphBlock(block: MdBlock.Paragraph) {
                 color = palette.inkPrimary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = AnoxSpacing.xs),
+                    .padding(vertical = AnoxSpacing.sm),
             )
         }
     } else {
@@ -131,7 +133,7 @@ private fun ParagraphBlock(block: MdBlock.Paragraph) {
             color = palette.inkPrimary,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = AnoxSpacing.xs),
+                .padding(vertical = AnoxSpacing.sm),
         )
     }
 }
@@ -188,7 +190,8 @@ private fun ListItemBlock(block: MdBlock) {
     if (quoteDepth > 0) QuoteRow(depth = quoteDepth) { row() } else row()
 }
 
-/** Left hairline rail for block-quote depth (no background cards). */
+/** Left hairline rail for block-quote depth (no background cards). The
+ * rail stretches over the complete quoted block, not just its first line. */
 @Composable
 private fun QuoteRow(depth: Int, content: @Composable () -> Unit) {
     val palette = LocalAnoxPalette.current
@@ -200,8 +203,8 @@ private fun QuoteRow(depth: Int, content: @Composable () -> Unit) {
         Box(
             Modifier
                 .width(2.dp)
-                .height(20.dp)
                 .padding(vertical = 4.dp)
+                .fillMaxHeight()
                 .background(palette.inkMuted),
         )
         Box(Modifier.padding(start = 10.dp)) {
@@ -269,6 +272,7 @@ private fun TableView(block: MdBlock.Table) {
     Column(
         Modifier
             .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
             .padding(vertical = AnoxSpacing.sm),
     ) {
         Row(Modifier.fillMaxWidth()) {
@@ -280,6 +284,7 @@ private fun TableView(block: MdBlock.Table) {
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .weight(1f)
+                        .minWidth(96.dp)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
@@ -294,6 +299,7 @@ private fun TableView(block: MdBlock.Table) {
                         color = palette.inkSecondary,
                         modifier = Modifier
                             .weight(1f)
+                            .minWidth(96.dp)
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                     )
                 }

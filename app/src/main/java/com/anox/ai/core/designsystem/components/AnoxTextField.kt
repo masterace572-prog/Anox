@@ -55,6 +55,7 @@ fun AnoxTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     contentDescription: String? = null,
     fieldModifier: Modifier = Modifier,
@@ -87,33 +88,51 @@ fun AnoxTextField(
             .background(container)
             .border(AnoxBorder.thin, borderColor, shape)
             .then(fieldSemantics)
-            .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                enabled = enabled,
-                readOnly = readOnly,
-                textStyle = textStyle.copy(color = palette.inkPrimary),
-                cursorBrush = SolidColor(palette.inkPrimary),
-                singleLine = singleLine,
-                maxLines = maxLines,
-                minLines = minLines,
-                visualTransformation = visualTransformation,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(fieldModifier)
-                    .onFocusChanged { focused = it.isFocused },
-            )
-            if (value.isEmpty() && placeholder != null) {
-                Text(
-                    text = placeholder,
-                    style = textStyle,
-                    color = palette.inkSecondary,
+        if (leadingIcon != null) {
+            leadingIcon()
+            Box(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 10.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                FieldContent(
+                    value = value,
+                    placeholder = placeholder,
+                    textStyle = textStyle,
+                    palette = palette,
+                    fieldModifier = fieldModifier,
+                    onValueChange = onValueChange,
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    singleLine = singleLine,
+                    maxLines = maxLines,
+                    minLines = minLines,
+                    visualTransformation = visualTransformation,
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = keyboardActions,
+                )
+            }
+        } else {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                FieldContent(
+                    value = value,
+                    placeholder = placeholder,
+                    textStyle = textStyle,
+                    palette = palette,
+                    fieldModifier = fieldModifier,
+                    onValueChange = onValueChange,
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    singleLine = singleLine,
+                    maxLines = maxLines,
+                    minLines = minLines,
+                    visualTransformation = visualTransformation,
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = keyboardActions,
                 )
             }
         }
@@ -122,5 +141,51 @@ fun AnoxTextField(
                 trailingIcon()
             }
         }
+    }
+}
+
+/** Input + placeholder wiring shared by both field layouts. */
+@Composable
+private fun FieldContent(
+    value: String,
+    placeholder: String?,
+    textStyle: TextStyle,
+    palette: AnoxPalette,
+    fieldModifier: Modifier,
+    onValueChange: (String) -> Unit,
+    enabled: Boolean,
+    readOnly: Boolean,
+    singleLine: Boolean,
+    maxLines: Int,
+    minLines: Int,
+    visualTransformation: VisualTransformation,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions,
+    setFocused: (Boolean) -> Unit,
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = textStyle.copy(color = palette.inkPrimary),
+        cursorBrush = SolidColor(palette.inkPrimary),
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        visualTransformation = visualTransformation,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(fieldModifier)
+            .onFocusChanged { setFocused(it.isFocused) },
+    )
+    if (value.isEmpty() && placeholder != null) {
+        Text(
+            text = placeholder,
+            style = textStyle,
+            color = palette.inkSecondary,
+        )
     }
 }

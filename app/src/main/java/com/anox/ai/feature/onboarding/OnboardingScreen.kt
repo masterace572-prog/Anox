@@ -203,7 +203,7 @@ fun OnboardingScreen(
                 }
             },
             contentDescription = stringResource(R.string.onboarding_key_hint),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
             fieldModifier = Modifier.testTag("onboarding_key"),
         )
 

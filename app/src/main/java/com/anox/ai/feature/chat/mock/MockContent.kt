@@ -297,13 +297,13 @@ object MockContent {
         ),
     )
 
-    /** Empty-state suggestions with matching icons (drawable names). */
-    data class Suggestion(val text: String, val icon: String, val prompt: String)
+    /** Empty-state suggestions (short label resource + icon + prompt). */
+    data class Suggestion(val labelRes: Int, val icon: String, val prompt: String)
 
     val suggestions = listOf(
-        Suggestion("Explain an error", "ic_lightbulb", "Explain an API error"),
-        Suggestion("Draft a message", "ic_pen_line", "Draft a short message"),
-        Suggestion("Write some code", "ic_code", "Write some code"),
-        Suggestion("Review this file", "ic_file_text", "Review this document"),
+        Suggestion(com.anox.ai.R.string.empty_suggestion_summarize, "ic_book_open", "Summarize this document"),
+        Suggestion(com.anox.ai.R.string.empty_suggestion_code, "ic_code", "Write some code"),
+        Suggestion(com.anox.ai.R.string.empty_suggestion_draft, "ic_pen_line", "Draft a short message"),
+        Suggestion(com.anox.ai.R.string.empty_suggestion_explain, "ic_lightbulb", "Explain a concept"),
     )
 }

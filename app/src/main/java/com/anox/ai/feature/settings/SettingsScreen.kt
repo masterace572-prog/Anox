@@ -121,13 +121,6 @@ fun SettingsScreen(
                 value = keyLabel ?: stringResource(R.string.onboarding_key_hint),
                 onClick = onOpenApiKey,
             )
-            SettingsRow(
-                iconRes = R.drawable.ic_server,
-                title = stringResource(R.string.settings_arena_endpoint),
-                value = stringResource(R.string.settings_arena_endpoint_value),
-                showDivider = false,
-            )
-
             SectionHeader(stringResource(R.string.settings_section_data))
 
             SettingsRow(
@@ -177,6 +170,17 @@ fun SettingsScreen(
                     onClick = onOpenPreview,
                 )
             }
+
+            // Technical endpoint details live in their own section so the
+            // main screen stays focused on user-facing actions.
+            SectionHeader(stringResource(R.string.settings_section_advanced))
+
+            SettingsRow(
+                iconRes = R.drawable.ic_server,
+                title = stringResource(R.string.settings_arena_endpoint),
+                value = stringResource(R.string.settings_arena_endpoint_value),
+                showDivider = false,
+            )
             Spacer(Modifier.height(AnoxSpacing.xxxl))
         }
     }

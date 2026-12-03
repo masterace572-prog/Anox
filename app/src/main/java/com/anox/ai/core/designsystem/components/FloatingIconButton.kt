@@ -27,10 +27,11 @@ import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxIconSize
 
 /**
- * Floating circular control (DESIGN_SYSTEM §4, PRD 8.2): 48dp touch
- * target around a 40dp matte disc with a 1px neutral border — the header
- * buttons, scroll-to-bottom and icon actions all use this primitive.
- * Press feedback: quick tint + 0.96 scale, no ripple, no elevation.
+ * Floating circular control (DESIGN_SYSTEM §4, PRD 8.2, M1.2 refinement):
+ * a 40dp matte disc with a 1px neutral border centered inside a 48dp
+ * touch target — the header buttons, scroll-to-bottom and icon actions
+ * all use this primitive. Press feedback: quick tint + 0.96 scale, no
+ * ripple, no elevation.
  */
 @Composable
 fun FloatingIconButton(
@@ -63,11 +64,8 @@ fun FloatingIconButton(
 
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(AnoxIconSize.touchTarget)
             .scale(scale)
-            .clip(CircleShape)
-            .background(background)
-            .border(AnoxBorder.thin, palette.border, CircleShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -80,7 +78,16 @@ fun FloatingIconButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        icon()
+        Box(
+            Modifier
+                .size(AnoxIconSize.floatingControl)
+                .clip(CircleShape)
+                .background(background)
+                .border(AnoxBorder.thin, palette.border, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            icon()
+        }
         if (badge) {
             Box(
                 modifier = Modifier

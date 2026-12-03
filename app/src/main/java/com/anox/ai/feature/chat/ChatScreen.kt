@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
@@ -250,7 +251,7 @@ private fun ChatHeader(
             FloatingIconButton(
                 onClick = onMenu,
                 contentDescription = stringResourceMenu(),
-                icon = { AnoxIcon(R.drawable.ic_menu, size = 22.dp, tint = palette.inkPrimary) },
+                icon = { AnoxIcon(R.drawable.ic_menu, size = 20.dp, tint = palette.inkPrimary) },
             )
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (isEmpty || title.isNullOrBlank()) {
@@ -275,7 +276,7 @@ private fun ChatHeader(
             FloatingIconButton(
                 onClick = onNewChat,
                 contentDescription = stringResourceNewChat(),
-                icon = { AnoxIcon(R.drawable.ic_square_pen, size = 21.dp, tint = palette.inkPrimary) },
+                icon = { AnoxIcon(R.drawable.ic_square_pen, size = 20.dp, tint = palette.inkPrimary) },
             )
         }
     }
@@ -293,7 +294,11 @@ private fun EmptyChatState(onSuggestion: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        AnoxMarkPlaceholder()
+        com.anox.ai.core.designsystem.components.AnoxMark(
+            size = 44.dp,
+            color = palette.inkPrimary,
+            contentDescription = "Anox",
+        )
         Spacer(Modifier.height(AnoxSpacing.lg))
         Text(
             text = stringResourceEmptyHeading(),
@@ -310,31 +315,13 @@ private fun EmptyChatState(onSuggestion: (String) -> Unit) {
             ) {
                 rowChunk.forEach { suggestion ->
                     SuggestionChip(
-                        text = suggestion.text,
+                        text = stringResource(suggestion.labelRes),
                         iconRes = suggestionIcon(suggestion.icon),
                         onClick = { onSuggestion(suggestion.prompt) },
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AnoxMarkPlaceholder() {
-    val palette = LocalAnoxPalette.current
-    Box(
-        Modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(AnoxSpacing.sm))
-            .background(palette.surfaceContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        com.anox.ai.core.designsystem.components.AnoxMark(
-            size = 34.dp,
-            color = palette.inkPrimary,
-            contentDescription = "Anox",
-        )
     }
 }
 

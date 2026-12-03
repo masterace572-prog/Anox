@@ -3,6 +3,7 @@ package com.anox.ai.designsystem
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anox.ai.core.designsystem.tokens.AnoxBorder
+import com.anox.ai.core.designsystem.tokens.AnoxButtonSpec
 import com.anox.ai.core.designsystem.tokens.AnoxIconSize
 import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxShape
@@ -58,6 +59,24 @@ class TokensTest {
         assertEquals(20.dp, AnoxIconSize.md)
         assertEquals(24.dp, AnoxIconSize.lg)
         assertEquals(48.dp, AnoxIconSize.touchTarget)
+    }
+
+    @Test
+    fun `button spec matches the M1.2 sizing requirements`() {
+        // Min height 44-48dp, horizontal content padding 20-24dp.
+        assertTrue(AnoxButtonSpec.minHeight.value in 44f..48f)
+        assertTrue(AnoxButtonSpec.contentPaddingH.value in 20f..24f)
+        // Loading spinner is icon-sized so swapping text for the
+        // indicator never changes the button width.
+        assertTrue(AnoxButtonSpec.loadingSize.value in 16f..20f)
+        assertTrue(AnoxButtonSpec.iconGap.value in 4f..12f)
+    }
+
+    @Test
+    fun `floating controls use a 40dp disc inside a 48dp target`() {
+        assertEquals(48.dp, AnoxIconSize.touchTarget)
+        assertEquals(40.dp, AnoxIconSize.floatingControl)
+        assertEquals(20.dp, AnoxIconSize.floatingControlIcon)
     }
 
     @Test

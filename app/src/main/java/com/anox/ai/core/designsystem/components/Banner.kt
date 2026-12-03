@@ -40,6 +40,8 @@ fun InlineBanner(
     iconRes: Int = R.drawable.ic_triangle_alert,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
     val palette = LocalAnoxPalette.current
@@ -50,10 +52,10 @@ fun InlineBanner(
             .clip(shape)
             .background(palette.surfaceContainer)
             .border(AnoxBorder.thin, palette.border, shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AnoxIcon(resId = iconRes, size = 18.dp, tint = palette.inkSecondary)
+            AnoxIcon(resId = iconRes, size = 16.dp, tint = palette.inkSecondary)
             Column(
                 Modifier
                     .weight(1f)
@@ -64,6 +66,9 @@ fun InlineBanner(
                 if (description != null) {
                     Text(description, style = AnoxTypography.labelMedium, color = palette.inkSecondary)
                 }
+            }
+            if (secondaryActionLabel != null && onSecondaryAction != null) {
+                AnoxTextButton(secondaryActionLabel, onSecondaryAction)
             }
             if (actionLabel != null && onAction != null) {
                 AnoxTextButton(actionLabel, onAction)

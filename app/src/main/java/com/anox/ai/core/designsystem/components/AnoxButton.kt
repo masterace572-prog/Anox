@@ -37,9 +37,15 @@ import com.anox.ai.core.designsystem.theme.AnoxTypography
 enum class AnoxButtonStyle { Filled, Outline }
 
 /**
- * The single button primitive (DESIGN_SYSTEM §4): 48dp height, radius
- * [AnoxShape.radiusLg], press scale 0.98. Filled is ink-on-ink; Outline is
- * a 1px neutral border on transparent — never Material defaults.
+ * The single button primitive (DESIGN_SYSTEM §4, M1.2 button spec): 48dp
+ * height, radius [AnoxShape.radiusLg], 20dp horizontal content padding,
+ * press scale 0.98. Filled is ink-on-ink; Outline is a 1px neutral border
+ * on transparent — never Material defaults.
+ *
+ * Loading keeps the button's exact width: the label stays in the layout
+ * (faded out) while the spinner replaces only the icon slot, so a button
+ * never collapses into a narrow pill when text is swapped for the
+ * loading indicator.
  */
 @Composable
 fun AnoxButton(
@@ -84,9 +90,16 @@ fun AnoxButton(
         else -> palette.inkPrimary
     }
 
+    // Label stays measurable while loading so the width never changes.
+    val labelAlpha by animateFloatAsState(
+        targetValue = if (loading) 0f else 1f,
+        animationSpec = tween(AnoxMotion.buttonPress),
+        label = "buttonLabelAlpha",
+    )
+
     Box(
         modifier = modifier
-            .height(48.dp)
+            .height(AnoxButtonSpec.minHeight)
             .scale(scale)
             .clip(RoundedCornerShape(AnoxShape.radiusLg))
             .background(background)
@@ -107,23 +120,37 @@ fun AnoxButton(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(AnoxButtonSpec.iconGap),
             verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(horizontal = AnoxButtonSpec.contentPaddingH)
+                .height(AnoxButtonSpec.minHeight),
         ) {
             if (loading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(AnoxButtonSpec.loadingSize),
                     color = contentColor,
                     strokeWidth = 2.dp,
                 )
             } else {
                 icon?.invoke()
-                Text(
-                    text = text,
-                    style = AnoxTypography.titleSmall,
-                    color = contentColor,
-                )
+                // Reserve the same slot as the spinner so the label swap
+                // never changes the button width.
+                if (icon == null) {
+                    Box(Modifier.size(AnoxButtonSpec.loadingSize))
+                }
             }
+            Text(
+                text = text,
+                style = AnoxTypography.titleSmall,
+                color = contentColor,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                // Remains measurable while loading (alpha 0) so the
+                // button keeps exactly the same width as the non-loading
+                // state — it never collapses into a narrow pill.
+                modifier = Modifier.graphicsLayer { this.alpha = labelAlpha },
+            )
         }
     }
 }

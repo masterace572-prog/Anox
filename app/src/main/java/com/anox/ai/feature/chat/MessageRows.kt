@@ -156,7 +156,7 @@ private fun UserBubble(
                 .widthIn(max = 300.dp)
                 .clip(RoundedCornerShape(AnoxShape.userBubble))
                 .background(palette.userMessage)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 11.dp),
         ) {
             Text(
                 text = message.content,
@@ -287,7 +287,7 @@ private fun MessageActions(
     Row(verticalAlignment = Alignment.CenterVertically) {
         ActionButton(
             icon = R.drawable.ic_copy,
-            label = "Copy",
+            description = "Copy response",
             onClick = {
                 tick()
                 clipboard.setText(AnnotatedString(content))
@@ -296,7 +296,7 @@ private fun MessageActions(
         if (isLastAssistant) {
             ActionButton(
                 icon = R.drawable.ic_refresh,
-                label = "Regenerate",
+                description = "Regenerate response",
                 onClick = {
                     tick()
                     onRegenerate()
@@ -306,7 +306,7 @@ private fun MessageActions(
         val context = LocalContext.current
         ActionButton(
             icon = R.drawable.ic_share,
-            label = "Share",
+            description = "Share response",
             onClick = {
                 tick()
                 shareText(context, content)
@@ -315,7 +315,7 @@ private fun MessageActions(
         Box {
             ActionButton(
                 icon = R.drawable.ic_more_horizontal,
-                label = "More",
+                description = "More options",
                 onClick = { menuOpen = true },
             )
             DropdownMenu(
@@ -338,31 +338,31 @@ private fun MessageActions(
     }
 }
 
+/**
+ * Icon-only message action (M1.2): compact 40dp matte target, 18dp glyph,
+ * no visible label. The content description carries the action name for
+ * TalkBack and long-press tooltips.
+ */
 @Composable
 private fun ActionButton(
     icon: Int,
-    label: String,
+    description: String,
     onClick: () -> Unit,
 ) {
     val palette = LocalAnoxPalette.current
-    Row(
+    Box(
         Modifier
+            .size(40.dp)
             .clip(RoundedCornerShape(AnoxShape.radiusXs))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
+                role = androidx.compose.ui.semantics.Role.Button,
                 onClick = onClick,
-            )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        AnoxIcon(icon, size = 15.dp, tint = palette.inkMuted)
-        Text(
-            text = label,
-            style = AnoxTypography.labelSmall,
-            color = palette.inkMuted,
-            modifier = Modifier.padding(start = 6.dp),
-        )
+        AnoxIcon(icon, size = 18.dp, tint = palette.inkMuted, contentDescription = description)
     }
 }
 

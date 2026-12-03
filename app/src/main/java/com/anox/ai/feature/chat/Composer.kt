@@ -133,7 +133,7 @@ fun Composer(
                 .clip(containerShape)
                 .background(palette.surfaceContainer)
                 .border(AnoxBorder.thin, palette.border, containerShape)
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Attachment control
@@ -143,7 +143,7 @@ fun Composer(
                 enabled = !generating,
             ) {
                 AnoxIcon(
-                    R.drawable.ic_paperclip,
+                    R.drawable.ic_plus,
                     size = 20.dp,
                     tint = if (generating) palette.inkTertiary else palette.inkSecondary,
                 )
@@ -192,6 +192,17 @@ fun Composer(
                             generating -> palette.inkPrimary
                             canSend -> palette.inkPrimary
                             else -> palette.surfaceContainerHighest
+                        },
+                    )
+                    .then(
+                        if (!generating && !canSend) {
+                            Modifier.border(
+                                AnoxBorder.thin,
+                                palette.border,
+                                CircleShape,
+                            )
+                        } else {
+                            Modifier
                         },
                     )
                     .clickable(

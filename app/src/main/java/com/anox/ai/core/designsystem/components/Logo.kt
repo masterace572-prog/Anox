@@ -20,10 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 
 /**
- * The Anox logomark — an original abstract-geometric "A" built from a
- * chevron and a crossbar (DESIGN_SYSTEM §2.1, PRD 3). Drawn in Compose
- * from the same vertex math as `drawable/anox_mark.xml` so every rendering
- * stays identical: monochrome, rounded strokes, no gradients.
+ * The Anox logomark — an original geometric abstract "A" built from a
+ * triangle outline, a center stem and a crossbar (M1.2 redesign;
+ * DESIGN_SYSTEM §2.1, PRD 3). Drawn in Compose from the same vertex math
+ * as `drawable/anox_mark.xml` so every rendering stays identical:
+ * monochrome, rounded strokes, no gradients.
  *
  * @param size edge length of the square canvas (adaptive-safe: the mark
  *   occupies the middle band so launcher masks never clip it).
@@ -50,18 +51,24 @@ fun AnoxMark(
     ) {
         Canvas(Modifier.size(size)) {
             val s = this.size.minDimension / 24f
-            // Same vertices as drawable/anox_mark.xml; round caps stay
-            // inside the box (verified margin in DESIGN_SYSTEM §2.1).
-            val chevron = Path().apply {
-                moveTo(5.6f * s, 19f * s)
-                lineTo(12f * s, 5.4f * s)
-                lineTo(18.4f * s, 19f * s)
+            // Same vertices as drawable/anox_mark.xml; round caps/joins
+            // stay inside the box (verified margin in DESIGN_SYSTEM §2.1).
+            val triangle = Path().apply {
+                moveTo(12f * s, 2.8f * s)
+                lineTo(4.2f * s, 20.6f * s)
+                lineTo(19.8f * s, 20.6f * s)
+                close()
+            }
+            val stem = Path().apply {
+                moveTo(12f * s, 2.8f * s)
+                lineTo(12f * s, 20.6f * s)
             }
             val crossbar = Path().apply {
-                moveTo(8.7f * s, 14.4f * s)
-                lineTo(15.3f * s, 14.4f * s)
+                moveTo(7.4f * s, 14f * s)
+                lineTo(16.6f * s, 14f * s)
             }
-            drawPath(chevron, color, style = stroke)
+            drawPath(triangle, color, style = stroke)
+            drawPath(stem, color, style = stroke)
             drawPath(crossbar, color, style = stroke)
         }
     }
@@ -85,6 +92,6 @@ fun AnoxWordmark(
         fontFamily = AnoxFonts.Inter,
         fontWeight = fontWeight,
         fontSize = fontSize,
-        letterSpacing = (fontSize.value * 0.14f).sp,
+        letterSpacing = (fontSize.value * 0.18f).sp,
     )
 }

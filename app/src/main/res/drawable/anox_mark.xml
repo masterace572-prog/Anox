@@ -1,22 +1,35 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
+    android:width="24dp"
+    android:height="24dp"
     android:viewportWidth="24"
-    android:viewportHeight="24">
-    <!-- Left + right strokes meeting at the apex -->
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <!--
+      Anox logomark (M1.2 redesign): a distinctive geometric abstract "A"
+      built from a triangle outline, a center stem and a crossbar —
+      monochrome, flat, recognizable at small sizes. Same vertex math as
+      AnoxMark (components/Logo.kt) and res/raw/anox_splash.json.
+    -->
     <path
-        android:pathData="M5.6,19 L12,5.4 L18.4,19"
-        android:strokeColor="#FFFFFFFF"
+        android:name="triangle"
+        android:strokeColor="#FFFFFF"
         android:strokeWidth="2.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:fillColor="@android:color/transparent" />
-    <!-- Crossbar -->
+        android:fillColor="#00000000"
+        android:pathData="M12,2.8 L4.2,20.6 L19.8,20.6 Z" />
     <path
-        android:pathData="M8.7,14.4 L15.3,14.4"
-        android:strokeColor="#FFFFFFFF"
+        android:name="stem"
+        android:strokeColor="#FFFFFF"
         android:strokeWidth="2.4"
         android:strokeLineCap="round"
-        android:fillColor="@android:color/transparent" />
+        android:fillColor="#00000000"
+        android:pathData="M12,2.8 L12,20.6" />
+    <path
+        android:name="crossbar"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M7.4,14 L16.6,14" />
 </vector>
