@@ -69,7 +69,7 @@ fun FloatingIconButton(
         modifier = modifier
             .size(AnoxIconSize.touchTarget)
             .scale(scale)
-            .semantics { contentDescription = buttonDescription }
+            .semantics { this.contentDescription = buttonDescription }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
