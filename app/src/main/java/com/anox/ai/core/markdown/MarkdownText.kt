@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.minWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -284,7 +284,7 @@ private fun TableView(block: MdBlock.Table) {
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .weight(1f)
-                        .minWidth(96.dp)
+                        .widthIn(min = 96.dp)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
@@ -299,7 +299,7 @@ private fun TableView(block: MdBlock.Table) {
                         color = palette.inkSecondary,
                         modifier = Modifier
                             .weight(1f)
-                            .minWidth(96.dp)
+                            .widthIn(min = 96.dp)
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                     )
                 }

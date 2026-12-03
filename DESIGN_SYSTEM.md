@@ -236,3 +236,69 @@ interrupted banner), composer, attachment sheet + paste dialog, local text
 document preview, drawer (search, grouped history, contextual actions),
 settings (appearance/connection/data/about), API key editor, licenses,
 debug-only preview gallery.
+
+## 11. M1.2 status (shipped)
+
+Visual craftsmanship pass over the M1 screens. No architecture, networking,
+security or data changes — pure UI refinement on the existing components.
+
+### Shared components
+- **Buttons** (`AnoxButton`): new `AnoxButtonSpec` token — 48dp minimum
+  height, 20dp horizontal content padding, 8dp icon gap. Loading keeps the
+  button's exact width: the label stays measurable (faded to alpha 0) while
+  the spinner replaces only the icon slot, and the empty icon slot is
+  reserved at spinner width in idle state — a button never collapses into a
+  narrow pill when text is swapped for the loading indicator. Enabled /
+  disabled / loading states share identical geometry.
+- **Floating controls** (`FloatingIconButton`): 40dp matte disc with a
+  1dp neutral border, centered inside the 48dp touch target (icons 20dp) —
+  header controls are no longer oversized.
+- **Text field** (`AnoxTextField`): new optional `leadingIcon` slot; taller
+  10dp vertical padding (≈48dp field height, 56dp on the onboarding key
+  input).
+
+### Branding
+- **Logomark redesigned** (`anox_mark.xml` + `AnoxMark` + splash Lottie):
+  a distinctive geometric abstract "A" — triangle outline, center stem and
+  crossbar on the 24-grid, stroke 2.4, round caps/joins. Monochrome, flat,
+  recognizable at small sizes; the same vertex math is drawn by the
+  launcher icon, splash, onboarding and empty chat. Splash animation
+  re-authored to match (triangle draw-in → stem draw-in → crossbar settle,
+  700ms).
+- **Wordmark** letter tracking refined to +0.18em.
+
+### Screens
+- **Floating header**: 40dp discs, 20dp glyphs, centered title with
+  ellipsis, consistent 8dp side margins; header stays floating and fixed.
+  The modal drawer scrim keeps the chat uninteractable while open.
+- **Empty chat**: standalone logomark (background container removed),
+  shorter suggestion labels (Summarize / Write code / Draft / Explain)
+  resolved from strings, compact outline chips, lighter chip borders.
+- **Conversation**: icon-only message actions (Copy / Regenerate / Share /
+  More) with content descriptions, 40dp targets; more comfortable user
+  bubble padding (16×11dp). Markdown: blockquote rail now spans the full
+  quoted block (was a 20dp stub), paragraph spacing 12dp, tables scroll
+  horizontally with 96dp min cells, stronger H1 hierarchy. No cards, no
+  bubbles for AI responses.
+- **Composer**: plus attachment icon, 8dp inner padding, disabled send
+  gains a hairline border, keyboard insets unchanged.
+- **Drawer**: leading search icon inside the search field, compact rows,
+  tighter group-heading gaps, quieter selected dot, ellipsis on titles.
+- **Settings**: endpoint moved from Connection into a new **Advanced**
+  section; API-key actions stay on the main screen; destructive actions
+  keep confirmation dialogs; UI Preview remains debug-gated.
+- **Errors**: compact inline errors are lighter (16dp icons, 12×10dp
+  padding); invalid API key now offers **Update key** instead of retry;
+  insufficient credits can carry a **Manage credits** action; full-screen
+  errors use the original Lottie, balanced spacing, correctly sized retry.
+- **Onboarding**: exact requested copy (heading / description / placeholder
+  "API key" / Connect / Get an API key), 56dp input, single privacy
+  disclosure, loading button dimensions stable.
+
+### Tests & CI
+- `TokensTest`: button-spec and floating-control token assertions.
+- `UiComponentRegressionTest` (emulator): button height ≥44dp, loading/idle
+  width equality, drawer search field, icon-only accessible message actions.
+- CI instrumentation job now captures five representative emulator
+  screenshots (onboarding, chat empty, preview buttons, drawer, chat with
+  reply) and uploads them as the `emulator-screenshots` artifact.

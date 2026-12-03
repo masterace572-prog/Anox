@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.anox.ai.core.designsystem.theme.AnoxPalette
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxBorder
@@ -134,6 +135,7 @@ fun AnoxTextField(
                     visualTransformation = visualTransformation,
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
+                    setFocused = { focused = it },
                 )
             }
         }

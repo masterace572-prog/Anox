@@ -154,6 +154,7 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
+        composeRule.onNodeWithText("Kotlin Flow exception handling").scrollTo()
         composeRule.onNodeWithText("Kotlin Flow exception handling").assertExists()
     }
 
