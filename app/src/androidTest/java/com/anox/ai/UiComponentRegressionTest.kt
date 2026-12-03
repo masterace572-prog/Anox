@@ -1,22 +1,22 @@
 package com.anox.ai
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertExists
-import androidx.compose.ui.test.fetchSemanticsNode
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollIntoView
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.scrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,20 +41,27 @@ class UiComponentRegressionTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     /**
-     * Captures the current window as a PNG inside the app's private files
-     * dir. The CI emulator step pulls these with `adb run-as` and uploads
-     * them as artifacts for visual review.
+     * Captures the current window as a PNG inside the app's external
+     * files dir. The CI emulator step pulls these with `adb exec-out`
+     * (readable without `adb run-as`) and uploads them as artifacts for
+     * visual review.
      */
     private fun captureScreen(name: String) {
-        val context = composeRule.activity.applicationContext
-        // External files dir: readable by `adb shell` without run-as, so
-        // the CI emulator step can pull the captures as artifacts.
-        val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
-        val image = composeRule.onRoot().captureToImage()
-        File(dir, "$name.png").outputStream().use {
-            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        composeRule.waitForIdle()
+        val view = composeRule.activity.findViewById<android.view.View>(android.R.id.content)
+        val dir = File(composeRule.activity.getExternalFilesDir(null), "screenshots").apply {
+            mkdirs()
         }
-        image.recycle()
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            view.width,
+            view.height,
+            android.graphics.Bitmap.Config.ARGB_8888,
+        )
+        view.draw(android.graphics.Canvas(bitmap))
+        File(dir, "$name.png").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        bitmap.recycle()
     }
 
     /** Types a dummy key and connects, leaving the app on the chat screen. */
@@ -66,8 +73,7 @@ class UiComponentRegressionTest {
                 .isNotEmpty()
         }
         composeRule.onNode(
-            androidx.compose.ui.test.hasSetTextAction() and
-                androidx.compose.ui.test.hasTestTag("onboarding_key"),
+            hasSetTextAction() and hasTestTag("onboarding_key"),
         ).performTextInput("anox-test-key")
         composeRule.onNodeWithText("Connect").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
@@ -108,7 +114,7 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNodeWithText("Buttons").scrollTo()
+        composeRule.onNodeWithText("Buttons").performScrollIntoView()
 
         val idle = composeRule.onNodeWithTag("btn_width_idle")
         val loading = composeRule.onNodeWithTag("btn_width_loading")
@@ -117,14 +123,14 @@ class UiComponentRegressionTest {
 
         // Swapping the label for the loading indicator must not change the
         // button's width or height.
-        val idleSize = idle.fetchSemanticsNode().size
-        val loadingSize = loading.fetchSemanticsNode().size
-        org.junit.Assert.assertEquals(
+        val idleSize = idle.fetchSemanticsNodes().first().size
+        val loadingSize = loading.fetchSemanticsNodes().first().size
+        assertEquals(
             "loading button must keep the idle button width",
             idleSize.width,
             loadingSize.width,
         )
-        org.junit.Assert.assertEquals(
+        assertEquals(
             "loading button must keep the idle button height",
             idleSize.height,
             loadingSize.height,
@@ -148,7 +154,7 @@ class UiComponentRegressionTest {
                 .isNotEmpty()
         }
         captureScreen("drawer")
-        composeRule.onNodeWithContentDescription("Search conversations").assertExists()
+        composeRule.onNodeWithContentDescription("Search conversations").assertIsDisplayed()
         // The seeded history renders inside the drawer.
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule
@@ -156,16 +162,15 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNodeWithText("Kotlin Flow exception handling").scrollTo()
-        composeRule.onNodeWithText("Kotlin Flow exception handling").assertExists()
+        composeRule.onNodeWithText("Kotlin Flow exception handling").performScrollIntoView()
+        composeRule.onNodeWithText("Kotlin Flow exception handling").assertIsDisplayed()
     }
 
     @Test
     fun messageActionsAreIconOnlyAndAccessible() {
         connectToChat()
         composeRule.onNode(
-            androidx.compose.ui.test.hasSetTextAction() and
-                androidx.compose.ui.test.hasTestTag("composer_input"),
+            hasSetTextAction() and hasTestTag("composer_input"),
         ).performTextInput("hello")
 
         // Wait for the mock response to complete and the action row to appear.
@@ -177,15 +182,24 @@ class UiComponentRegressionTest {
         }
 
         // Accessible descriptions for every action.
-        composeRule.onNodeWithContentDescription("Copy response").assertExists()
-        composeRule.onNodeWithContentDescription("Regenerate response").assertExists()
-        composeRule.onNodeWithContentDescription("Share response").assertExists()
-        composeRule.onNodeWithContentDescription("More options").assertExists()
+        composeRule.onNodeWithContentDescription("Copy response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Regenerate response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Share response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").assertIsDisplayed()
 
         // No visible labels on the action row.
-        composeRule.onNodeWithText("Regenerate").assertDoesNotExist()
-        composeRule.onNodeWithText("Share").assertDoesNotExist()
-        composeRule.onNodeWithText("More").assertDoesNotExist()
+        assertTrue(
+            "action row must not show a visible 'Regenerate' label",
+            composeRule.onAllNodesWithText("Regenerate").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "action row must not show a visible 'Share' label",
+            composeRule.onAllNodesWithText("Share").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "action row must not show a visible 'More' label",
+            composeRule.onAllNodesWithText("More").fetchSemanticsNodes().isEmpty(),
+        )
         captureScreen("chat_with_reply")
     }
 }
