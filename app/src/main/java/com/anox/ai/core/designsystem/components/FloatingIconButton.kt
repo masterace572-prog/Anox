@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.anox.ai.core.designsystem.animation.LocalMotionSettings
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
@@ -66,6 +68,7 @@ fun FloatingIconButton(
         modifier = modifier
             .size(AnoxIconSize.touchTarget)
             .scale(scale)
+            .semantics { contentDescription = contentDescription }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
