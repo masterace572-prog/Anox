@@ -41,6 +41,7 @@ class ChatViewModelTest {
 
     private class FakeEngine : ChatEngine {
         override val state = MutableStateFlow(ChatEngineState())
+        override val searchPhase = MutableStateFlow<String?>(null)
         private var nextId = 0
 
         override fun createConversation(): String {

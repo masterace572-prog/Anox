@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class SearchCredentialStoreTest {
@@ -56,8 +57,10 @@ class SearchCredentialStoreTest {
             override suspend fun isConfigured(): Boolean = false
             override suspend fun search(query: String, limit: Int): List<SearchResult> = emptyList()
         }
-        assertFalse(provider.isConfigured())
-        assertTrue(provider.search("test", 5).isEmpty())
+        runBlocking {
+            assertFalse(provider.isConfigured())
+            assertTrue(provider.search("test", 5).isEmpty())
+        }
     }
 
     @Test
@@ -66,7 +69,9 @@ class SearchCredentialStoreTest {
             override suspend fun hasKey(): Boolean = false
             override suspend fun getToken(): String? = null
         }
-        assertFalse(provider.hasKey())
-        assertNull(provider.getToken())
+        runBlocking {
+            assertFalse(provider.hasKey())
+            assertNull(provider.getToken())
+        }
     }
 }

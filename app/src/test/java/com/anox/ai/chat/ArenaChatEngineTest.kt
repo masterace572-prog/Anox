@@ -147,6 +147,8 @@ class ArenaChatEngineTest {
         ) = Unit
         override suspend fun setSearchBehavior(behavior: SearchBehavior) = Unit
         override suspend fun setSearchAvailable(available: Boolean) = Unit
+        override suspend fun setTtsVoice(voice: com.anox.ai.core.tts.TtsVoice) = Unit
+        override suspend fun setTtsSpeed(speed: com.anox.ai.core.tts.TtsSpeed) = Unit
     }
 
     private class FakeConversationDao : ConversationDao {

@@ -34,7 +34,7 @@ class TtsServiceTest {
         // Without Android context, the service cannot initialize.
         // The status flow starts as UNAVAILABLE (cannot create TextToSpeech
         // without a context). This test verifies the enum contract.
-        assertTrue(TtsStatus.UNAVAILABLE is TtsStatus.UNAVAILABLE)
+        assertTrue(com.anox.ai.core.tts.TtsService.TtsStatus.UNAVAILABLE is com.anox.ai.core.tts.TtsService.TtsStatus.UNAVAILABLE)
     }
 
     @Test
