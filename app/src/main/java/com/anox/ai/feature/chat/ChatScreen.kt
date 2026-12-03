@@ -262,7 +262,7 @@ private fun ChatBody(
             onSend = viewModel::send,
             onStop = viewModel::stopGeneration,
             onVoiceInput = {
-                if (voiceInputController.isListening) {
+                if (isListening) {
                     voiceInputController.stopListening()
                 } else {
                     voiceInputController.startListening { text ->
