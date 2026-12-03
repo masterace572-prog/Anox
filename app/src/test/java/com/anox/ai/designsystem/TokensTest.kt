@@ -62,7 +62,7 @@ class TokensTest {
     }
 
     @Test
-    fun `button spec matches the M1.2 sizing requirements`() {
+    fun `button spec matches the sizing requirements`() {
         // Min height 44-48dp, horizontal content padding 20-24dp.
         assertTrue(AnoxButtonSpec.minHeight.value in 44f..48f)
         assertTrue(AnoxButtonSpec.contentPaddingH.value in 20f..24f)
