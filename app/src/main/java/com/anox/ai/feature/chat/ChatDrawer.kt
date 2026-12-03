@@ -107,7 +107,7 @@ fun ChatDrawer(
                         R.drawable.ic_search,
                         size = 18.dp,
                         tint = palette.inkMuted,
-                        contentDescription = "Search conversations",
+                        contentDescription = null,
                     )
                 },
                 trailingIcon = {
