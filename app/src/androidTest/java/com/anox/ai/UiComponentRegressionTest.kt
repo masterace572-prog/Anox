@@ -182,6 +182,7 @@ class UiComponentRegressionTest {
         composeRule.onNode(
             hasSetTextAction() and hasTestTag("composer_input"),
         ).performTextInput("hello")
+        composeRule.onNodeWithContentDescription("Send").performClick()
 
         // Wait for the mock response to complete and the action row to appear.
         composeRule.waitUntil(timeoutMillis = 20_000) {
