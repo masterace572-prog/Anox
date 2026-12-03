@@ -92,6 +92,28 @@ class UiComponentRegressionTest {
         }
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule
+                .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+    }
+
+    /**
+     * Opens the drawer and starts a fresh conversation so the chat screen
+     * is in its empty state — deterministic for screenshots and assertions
+     * regardless of what earlier tests in the run did.
+     */
+    private fun openFreshChat() {
+        composeRule.onNodeWithContentDescription("Open menu").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
+                .onAllNodesWithText("New chat")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithText("New chat").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
                 .onAllNodesWithText("What can I help with?")
                 .fetchSemanticsNodes()
                 .isNotEmpty()
@@ -126,6 +148,7 @@ class UiComponentRegressionTest {
 
         // Reach the debug preview gallery and compare idle vs loading.
         connectToChat()
+        openFreshChat()
         captureScreen("chat_empty")
         composeRule.onNodeWithContentDescription("Open menu").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
@@ -192,6 +215,7 @@ class UiComponentRegressionTest {
     @Test
     fun messageActionsAreIconOnlyAndAccessible() {
         connectToChat()
+        openFreshChat()
         composeRule.onNode(
             hasSetTextAction() and hasTestTag("composer_input"),
         ).performTextInput("hello")

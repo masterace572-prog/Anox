@@ -105,7 +105,7 @@ class OnboardingToChatSmokeTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty() ||
                 composeRule
-                    .onAllNodesWithText("What can I help with?")
+                    .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
                     .fetchSemanticsNodes()
                     .isNotEmpty()
         }
@@ -123,14 +123,14 @@ class OnboardingToChatSmokeTest {
         }
 
         // The chat screen must compose: any uncaught exception on this
-        // transition kills the process and fails the test.
+        // transition kills the process and fails the test. The composer
+        // field is present whether the conversation is empty or not.
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule
-                .onAllNodesWithText("What can I help with?")
+                .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
 
         // Composer on the empty state is usable.
         fieldNode("composer_input", "chat composer").performTextInput("hello")
