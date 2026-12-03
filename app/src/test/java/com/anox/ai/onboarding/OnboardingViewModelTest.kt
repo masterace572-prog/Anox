@@ -33,6 +33,8 @@ class OnboardingViewModelTest {
         var saveCalls = 0
         override suspend fun hasKey(): Boolean = saved != null
         override fun hasKeyFlow(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(saved != null)
+        override suspend fun validateKey(plainKey: String): com.anox.ai.domain.repository.ValidationResult =
+            com.anox.ai.domain.repository.ValidationResult.Valid
         override suspend fun saveKey(plainKey: String) {
             saveCalls++
             saved = plainKey
