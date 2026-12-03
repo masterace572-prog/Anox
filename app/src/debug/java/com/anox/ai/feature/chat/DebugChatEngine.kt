@@ -60,7 +60,7 @@ class DebugChatEngine : ChatEngine {
         val now = System.currentTimeMillis()
         _state.update {
             it.copy(
-                conversations = EngineConversation(id, "New chat", now, now) + it.conversations,
+                conversations = listOf(EngineConversation(id, "New chat", now, now)) + it.conversations,
                 activeId = id,
                 messages = it.messages + (id to emptyList()),
                 presets = it.presets + (id to ConversationPreset.DEFAULT),
