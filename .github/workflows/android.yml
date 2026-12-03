@@ -203,7 +203,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -c "set -o pipefail; ./gradlew clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; echo '::notice::androidTest XML:'; ls app/build/outputs/androidTest-results/ 2>/dev/null; echo '::notice::screenshots:'; ls -la screenshots/ 2>/dev/null; exit $status"
+          script: bash -c "set -o pipefail; ./gradlew clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; echo '::notice::androidTest XML:'; ls app/build/outputs/androidTest-results/ 2>/dev/null; echo '::notice::screenshots:'; ls -la screenshots/ 2>/dev/null; echo '::notice::log tail:'; tail -40 instrumentation.log 2>/dev/null | while IFS= read -r l; do echo "::notice::$l"; done; exit $status"
 
       - name: Surface instrumentation failures
         if: failure()
