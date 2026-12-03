@@ -128,6 +128,53 @@ Update at the end of every session/milestone.
 - Live Arena behaviour still unverified (unchanged from M0 — by design,
   no key in the repo).
 
+### M1.1 — runtime crash fixes & instrumentation (2026-12-02)
+
+**Trigger:** installing the M1 APK and opening the chat screen crashed the
+process immediately after the first frame.
+
+**Root cause 1 — `SecurityException`:** the manifest granted only `INTERNET`,
+but `ConnectivityObserver` reads network state (`activeNetwork`, network
+capabilities, default-network callback) to drive the offline banner. The
+first `ChatScreen` composition threw, killing the process; onboarding was
+unaffected (it never touches connectivity). **Fix:** added
+`ACCESS_NETWORK_STATE`, hardened the observer with `runCatching` on every
+platform call, added a `ConnectivityMonitor` seam (interface + Hilt `@Binds`)
+and injected it into `ChatViewModel`.
+
+**Root cause 2 — API 34 `LocalDate.ofInstant`:** `ConversationGrouper`
+called a method that requires API 34 while `minSdk` is 26 — passes on the
+JVM but crashes on Android 8–13. **Fix:** `LocalDate.from(instant.atZone(zone))`.
+Keystore (23-year `KeyGenParameterSpec`) investigated and ruled out.
+
+**Defensive additions:** debug-only `CrashReporter` (structured breadcrumbs
+written to `filesDir/crash/`, shareable via `DebugCrashReportDialog` in
+`MainActivity`); breadcrumbs on the onboarding connect flow, `ApiKeyStore`,
+the first ChatScreen frame, and connectivity collection.
+
+**Regression tests:** 8 new JVM tests — `OnboardingViewModelTest` (3, in-memory
+`FakePreferencesDataStore` feeding the real `SettingsDataStore`) and
+`ChatViewModelTest` (5) → **118 unit tests, all green**.
+
+**On-device instrumentation:** `OnboardingToChatSmokeTest` drives the exact
+crashing path on an API 34 x86_64 emulator: splash → onboarding → dummy key →
+Connect → chat → composer text input. Field selection is scoped by `testTag`
+(`onboarding_key`, `composer_input`) because `ModalNavigationDrawer` eagerly
+composes the drawer search field alongside the composer; `AnoxTextField` gained
+an optional `fieldModifier` so the tag sits on the real `BasicTextField` that
+owns `SetText`. The test fails with node-identity diagnostics if the match
+count is wrong.
+
+**CI instrumentation job:** API 34 x86_64 emulator with KVM,
+`connectedDebugAndroidTest`, per-line `::error::` annotations from the
+XML/Logcat dump (including Kotlin `e: file:///…` compiler lines), and an
+`instrumentation-reports` artifact.
+
+**Build & test results (GitHub Actions):** run `46999386503` (commit
+`2289f6f`): **success** — unit job 118/118, instrumentation job green
+(1/1 emulator test). Artifacts: `anox-debug-apk` 13,215,399 B and
+`instrumentation-reports`.
+
 ---
 
 ## Session 2026-12-02 — M0: Project Foundation
