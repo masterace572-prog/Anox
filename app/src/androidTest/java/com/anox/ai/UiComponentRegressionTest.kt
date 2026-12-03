@@ -70,15 +70,14 @@ class UiComponentRegressionTest {
      * persisted the key, in which case the app skips onboarding entirely.
      */
     private fun connectToChat() {
+        // Any editable field covers both screens: the onboarding key field and
+        // the chat composer (empty or with seeded history). Robust to persisted
+        // app state left by earlier tests in the run.
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
-                .onAllNodesWithText("Connect to Arena")
+                .onAllNodes(hasSetTextAction())
                 .fetchSemanticsNodes()
-                .isNotEmpty() ||
-                composeRule
-                    .onAllNodesWithText("What can I help with?")
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
+                .isNotEmpty()
         }
         if (composeRule
                 .onAllNodesWithText("Connect to Arena")
@@ -125,16 +124,14 @@ class UiComponentRegressionTest {
         // Onboarding primary button: minimum height requirement. The smoke
         // test may have already connected and persisted the key, in which
         // case onboarding is skipped — the gallery buttons cover the same
-        // primary-button geometry assertion below.
+        // primary-button geometry assertion below. Wait for any editable
+        // field: the onboarding key field, or the chat composer (empty or
+        // with seeded history) — robust to persisted app state.
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
-                .onAllNodesWithText("Connect to Arena")
+                .onAllNodes(hasSetTextAction())
                 .fetchSemanticsNodes()
-                .isNotEmpty() ||
-                composeRule
-                    .onAllNodesWithText("What can I help with?")
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
+                .isNotEmpty()
         }
         if (composeRule
                 .onAllNodesWithText("Connect to Arena")
