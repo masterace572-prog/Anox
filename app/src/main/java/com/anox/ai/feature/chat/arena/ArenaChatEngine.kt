@@ -99,7 +99,7 @@ class ArenaChatEngine @Inject constructor(
                         },
                         presets = conversations.associate { c ->
                             c.id to ConversationPreset.fromName(c.presetName)
-                        },
+                        } + it.presets,
                     )
                 }
             }
@@ -140,20 +140,18 @@ class ArenaChatEngine @Inject constructor(
 
     override fun deleteConversation(id: String) {
         if (_state.value.activeId == id) streamJob?.cancel()
-        scope.launch {
-            chatRepository.deleteConversation(id)
-            _state.update {
-                it.copy(
-                    conversations = it.conversations.filterNot { c -> c.id == id },
-                    messages = it.messages - id,
-                    drafts = it.drafts - id,
-                    presets = it.presets - id,
-                    activeId = if (it.activeId == id)
-                        it.conversations.firstOrNull { c -> c.id != id }?.id else it.activeId,
-                    generation = if (it.activeId == id) GenerationState.IDLE else it.generation,
-                )
-            }
+        _state.update {
+            it.copy(
+                conversations = it.conversations.filterNot { c -> c.id == id },
+                messages = it.messages - id,
+                drafts = it.drafts - id,
+                presets = it.presets - id,
+                activeId = if (it.activeId == id)
+                    it.conversations.firstOrNull { c -> c.id != id }?.id else it.activeId,
+                generation = if (it.activeId == id) GenerationState.IDLE else it.generation,
+            )
         }
+        scope.launch { chatRepository.deleteConversation(id) }
     }
 
     override fun renameConversation(id: String, title: String) {
