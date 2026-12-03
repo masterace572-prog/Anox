@@ -6,12 +6,12 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollIntoView
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -114,17 +114,14 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNodeWithText("Buttons").performScrollIntoView()
-
-        val idle = composeRule.onNodeWithTag("btn_width_idle")
-        val loading = composeRule.onNodeWithTag("btn_width_loading")
-        idle.assertHeightIsAtLeast(44.dp)
-        loading.assertHeightIsAtLeast(44.dp)
-
         // Swapping the label for the loading indicator must not change the
         // button's width or height.
-        val idleSize = idle.fetchSemanticsNodes().first().size
-        val loadingSize = loading.fetchSemanticsNodes().first().size
+        val idleSize = composeRule.onAllNodesWithTag("btn_width_idle")
+            .fetchSemanticsNodes().first().size
+        val loadingSize = composeRule.onAllNodesWithTag("btn_width_loading")
+            .fetchSemanticsNodes().first().size
+        composeRule.onNodeWithTag("btn_width_idle").assertHeightIsAtLeast(44.dp)
+        composeRule.onNodeWithTag("btn_width_loading").assertHeightIsAtLeast(44.dp)
         assertEquals(
             "loading button must keep the idle button width",
             idleSize.width,
@@ -162,7 +159,6 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNodeWithText("Kotlin Flow exception handling").performScrollIntoView()
         composeRule.onNodeWithText("Kotlin Flow exception handling").assertIsDisplayed()
     }
 
