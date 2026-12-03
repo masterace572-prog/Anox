@@ -52,7 +52,7 @@ android {
         // ArenaChatEngine, so instrumentation tests can exercise the UI without
         // a real Arena credential. FileContentReader binding lives in
         // DocumentsModule (not excluded here) so it survives the swap.
-        debug {
+        getByName("debug") {
             java.exclude("com/anox/ai/di/ChatEngineModule.kt")
         }
     }
