@@ -58,7 +58,7 @@ class DocumentExtractor @Inject constructor(
         else -> result
     }
 
-    private fun cap(text: String): DocumentExtraction.Success {
+    private fun cap(text: String): DocumentExtraction {
         val cleaned = text.trim()
         if (cleaned.isEmpty()) return DocumentExtraction.Failed
         if (cleaned.length <= maxChars) {

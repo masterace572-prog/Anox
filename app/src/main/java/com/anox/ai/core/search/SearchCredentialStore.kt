@@ -10,7 +10,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
 /** Supplies the owner-provisioned search-provider token (never logged). */
-fun interface SearchCredentialProvider {
+interface SearchCredentialProvider {
     val hasKey: Boolean
     suspend fun getToken(): String?
 }

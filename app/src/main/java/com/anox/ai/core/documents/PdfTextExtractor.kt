@@ -143,7 +143,7 @@ internal object PdfTextExtractor {
                             while (j < s.length && s[j] in '0'..'7' && oct.length < 3) {
                                 oct.append(s[j]); j++
                             }
-                            sb.append(oct.toInt(8).toChar())
+                            sb.append(oct.toString().toInt(8).toChar())
                             i = j - 1
                         }
                         else -> sb.append(next)

@@ -31,7 +31,7 @@ internal object DocxExtractor {
         return null
     }
 
-    private fun parse(xml: String): DocumentExtraction.Success {
+    private fun parse(xml: String): DocumentExtraction {
         val factory = DocumentBuilderFactory.newInstance()
         // Defend against XXE: disable external entities.
         runCatching {
