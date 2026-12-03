@@ -81,6 +81,9 @@ class ArenaChatEngine @Inject constructor(
     private val _state = MutableStateFlow(ChatEngineState())
     override val state: StateFlow<ChatEngineState> = _state.asStateFlow()
 
+    private val _searchPhase = MutableStateFlow<String?>(null)
+    override val searchPhase: StateFlow<String?> = _searchPhase.asStateFlow()
+
     // Streaming batch buffer (single collector coroutine — no race).
     private var streamBuffer = StringBuilder()
     private var lastFlush = 0L
@@ -514,17 +517,37 @@ class ArenaChatEngine @Inject constructor(
         val shouldSearch = behavior == SearchBehavior.SEARCH ||
             (behavior == SearchBehavior.AUTO && SearchDecision.shouldSearch(text))
         if (!shouldSearch) return emptyList()
-        val results = searchProvider.search(text, MAX_SOURCES)
+        _searchPhase.value = "searching"
+        val results = try {
+            searchProvider.search(text, MAX_SOURCES)
+        } catch (e: Exception) {
+            _searchPhase.value = null
+            return emptyList()
+        }
+        _searchPhase.value = "reading"
         val selected = results.distinctBy { it.url }.take(MAX_SOURCES)
         // Fetch readable page content (bounded) for grounding evidence.
-        return selected.map { result ->
-            val content = pageFetcher.fetchText(result.url)
-            SearchSource(
-                title = result.title,
-                url = result.url,
-                siteName = result.siteName,
-                snippet = content ?: result.snippet,
-            )
+        return try {
+            selected.map { result ->
+                val content = pageFetcher.fetchText(result.url)
+                SearchSource(
+                    title = result.title,
+                    url = result.url,
+                    siteName = result.siteName,
+                    snippet = content ?: result.snippet,
+                )
+            }
+        } catch (e: Exception) {
+            selected.map { result ->
+                SearchSource(
+                    title = result.title,
+                    url = result.url,
+                    siteName = result.siteName,
+                    snippet = result.snippet,
+                )
+            }
+        } finally {
+            _searchPhase.value = null
         }
     }
 

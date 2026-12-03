@@ -177,6 +177,23 @@ private fun ChatBody(
             onSelect = viewModel::setPreset,
         )
 
+        // Web search progress (requirements §10): genuine progress states
+        // shown while search/reading is in progress.
+        if (state.searchPhase != null) {
+            InlineBanner(
+                title = stringResource(
+                    if (state.searchPhase == "searching") R.string.search_phase_searching
+                    else R.string.search_phase_reading,
+                ),
+                description = "",
+                iconRes = R.drawable.ic_search,
+                modifier = Modifier.padding(
+                    horizontal = AnoxSpacing.md,
+                    vertical = AnoxSpacing.xs,
+                ),
+            )
+        }
+
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.isEmptyConversation && state.generation == GenerationState.IDLE) {
                 EmptyChatState(onSuggestion = viewModel::sendSuggestion)

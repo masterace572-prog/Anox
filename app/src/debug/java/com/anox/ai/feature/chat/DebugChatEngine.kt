@@ -4,6 +4,9 @@ import com.anox.ai.core.search.SearchSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.UUID
 
@@ -18,6 +21,9 @@ class DebugChatEngine : ChatEngine {
 
     private val _state = MutableStateFlow(ChatEngineState())
     override val state: StateFlow<ChatEngineState> = _state.asStateFlow()
+
+    private val _searchPhase = MutableStateFlow<String?>(null)
+    override val searchPhase: StateFlow<String?> = _searchPhase.asStateFlow()
 
     private val seedConversation = EngineConversation(
         id = "seed-1",

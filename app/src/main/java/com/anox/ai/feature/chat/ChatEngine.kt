@@ -62,6 +62,9 @@ data class ChatEngineState(
 interface ChatEngine {
     val state: StateFlow<ChatEngineState>
 
+    /** Web-search progress phase (requirements §10): null = not searching. */
+    val searchPhase: StateFlow<String?>
+
     /** Creates an empty conversation and makes it active; returns its id. */
     fun createConversation(): String
 

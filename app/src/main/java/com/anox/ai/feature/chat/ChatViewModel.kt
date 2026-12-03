@@ -39,6 +39,8 @@ data class ChatUiState(
     val isEmptyConversation: Boolean = true,
     /** Selected preset for the active conversation (requirements §15). */
     val preset: ConversationPreset = ConversationPreset.DEFAULT,
+    /** Web search progress phase (requirements §10). */
+    val searchPhase: String? = null,
 )
 
 /**
@@ -91,6 +93,7 @@ class ChatViewModel @Inject constructor(
             online = online,
             isEmptyConversation = state.activeId == null || messages.isEmpty(),
             preset = state.activeId?.let { state.presets[it] } ?: ConversationPreset.DEFAULT,
+            searchPhase = engine.searchPhase.value,
         )
     }.stateIn(
         scope = viewModelScope,
