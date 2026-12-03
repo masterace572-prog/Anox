@@ -47,7 +47,9 @@ class UiComponentRegressionTest {
      */
     private fun captureScreen(name: String) {
         val context = composeRule.activity.applicationContext
-        val dir = File(context.filesDir, "screenshots").apply { mkdirs() }
+        // External files dir: readable by `adb shell` without run-as, so
+        // the CI emulator step can pull the captures as artifacts.
+        val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
         val image = composeRule.onRoot().captureToImage()
         File(dir, "$name.png").outputStream().use {
             image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
