@@ -92,7 +92,7 @@ class DocumentExtractorTest {
 
     // Helpers ----------------------------------------------------------------
 
-    private fun buildDocx(paragraphs: Array<String>): ByteArray {
+    private fun buildDocx(vararg paragraphs: String): ByteArray {
         val documentXml = paragraphs.joinToString("") { p ->
             "<w:p><w:r><w:t>$p</w:t></w:r></w:p>"
         }
