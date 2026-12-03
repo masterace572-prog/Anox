@@ -47,7 +47,7 @@ fun MessageEntity.toDomain() = Message(
     finishReason = finishReason,
     publicReasoningSummary = publicReasoningSummary,
     traceId = traceId,
-    sources = sources?.decodeSources(),
+    sources = sources.decodeSources(),
 )
 
 fun Message.toEntity() = MessageEntity(

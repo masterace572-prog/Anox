@@ -134,7 +134,7 @@ internal object PdfTextExtractor {
                         'r' -> sb.append('\r')
                         't' -> sb.append('\t')
                         'b' -> sb.append('\b')
-                        'f' -> sb.append('\f')
+                        'f' -> sb.append('\u000C')
                         '(', ')', '\\' -> sb.append(next)
                         in '0'..'7' -> {
                             // Up to 3 octal digits.

@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import java.util.UUID
 
 /**
  * Real Arena-backed chat engine (M2, requirements §4).
@@ -551,7 +550,7 @@ class ArenaChatEngine @Inject constructor(
         conversationId = conversationId,
         role = if (role == ChatRole.USER) MessageRole.USER else MessageRole.ASSISTANT,
         content = content,
-        status = toDomain(),
+        status = status.toDomain(),
         createdAt = createdAt,
         sources = sources,
     )
