@@ -48,6 +48,7 @@ fun FloatingIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val tick = rememberTickHaptic()
+    val buttonDescription = contentDescription
 
     val background by animateColorAsState(
         targetValue = when {
@@ -68,7 +69,7 @@ fun FloatingIconButton(
         modifier = modifier
             .size(AnoxIconSize.touchTarget)
             .scale(scale)
-            .semantics { contentDescription = contentDescription }
+            .semantics { contentDescription = buttonDescription }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
