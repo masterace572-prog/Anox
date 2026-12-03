@@ -64,18 +64,32 @@ class UiComponentRegressionTest {
         bitmap.recycle()
     }
 
-    /** Types a dummy key and connects, leaving the app on the chat screen. */
+    /**
+     * Types a dummy key and connects, leaving the app on the chat screen.
+     * Tolerant of app state: the smoke test may have already connected and
+     * persisted the key, in which case the app skips onboarding entirely.
+     */
     private fun connectToChat() {
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule
                 .onAllNodesWithText("Connect to Arena")
                 .fetchSemanticsNodes()
-                .isNotEmpty()
+                .isNotEmpty() ||
+                composeRule
+                    .onAllNodesWithText("What can I help with?")
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
         }
-        composeRule.onNode(
-            hasSetTextAction() and hasTestTag("onboarding_key"),
-        ).performTextInput("anox-test-key")
-        composeRule.onNodeWithText("Connect").performClick()
+        if (composeRule
+                .onAllNodesWithText("Connect to Arena")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        ) {
+            composeRule.onNode(
+                hasSetTextAction() and hasTestTag("onboarding_key"),
+            ).performTextInput("anox-test-key")
+            composeRule.onNodeWithText("Connect").performClick()
+        }
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule
                 .onAllNodesWithText("What can I help with?")
