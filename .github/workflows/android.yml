@@ -258,7 +258,8 @@ jobs:
               if "<failure" in body or "<error" in body:
                   fm = re.search(r'<(?:failure|error)[^>]*>(.*?)</(?:failure|error)>', body, re.S)
                   text = (fm.group(1) if fm else "").strip()
-                  print(f"::error::{name}: {text[:1500]}")
+                  text = " ".join(text.split())
+                  print(f"::error::{name}: {text[:3000]}")
           # Also print suite summary.
           sm = re.search(r'<testsuite name="([^"]+)" tests="(\d+)" failures="(\d+)"', data)
           if sm:
