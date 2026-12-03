@@ -114,6 +114,7 @@ fun AnoxTextField(
                     visualTransformation = visualTransformation,
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
+                    setFocused = { focused = it },
                 )
             }
         } else {
