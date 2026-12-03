@@ -207,6 +207,28 @@ jobs:
           rm gradle-8.9-bin.zip
           ./gradle-dist/gradle-8.9/bin/gradle --version
 
+      - name: Write instrumentation script
+        run: |
+          cat > run-instrumentation.sh <<'SCRIPT'
+            set -uo pipefail
+            echo "::notice::PWD=$(pwd)"
+            echo "::notice::BIN=$(ls -la gradle-dist/gradle-8.9/bin/gradle 2>&1)"
+            echo "::notice::VER=$(./gradle-dist/gradle-8.9/bin/gradle --version 2>&1 | head -3 | tr '\n' '|')"
+            echo "::notice::WRITABLE=$(touch .write-test && echo yes && rm .write-test || echo no)"
+            ./gradle-dist/gradle-8.9/bin/gradle clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log
+            status=$?
+            echo "::notice::GRADLE_STATUS=$status"
+            echo "::notice::LOGEXISTS=$(test -f instrumentation.log && echo yes || echo no)"
+            mkdir -p screenshots
+            for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do
+              adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png
+            done
+            echo "::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\n' '|')"
+            echo "::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\n' '|')"
+            exit $status
+SCRIPT
+          chmod +x run-instrumentation.sh
+
       - name: Run onboarding to chat smoke test on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -214,7 +236,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -c "echo \"::notice::GD=$(ls gradle-dist 2>&1 | tr '\\n' '|')\"; echo \"::notice::GDVER=$(./gradle-dist/gradle-8.9/bin/gradle --version 2>&1 | head -3 | tr '\\n' '|')\"; set -o pipefail; ./gradle-dist/gradle-8.9/bin/gradle clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; echo \"::notice::GRADLE_STATUS=$status\"; echo \"::notice::LOGEXISTS=$(test -f instrumentation.log && echo yes || echo no)\"; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; echo \"::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\\n' '|')\"; echo \"::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\\n' '|')\"; exit $status"
+          script: bash run-instrumentation.sh
 
       - name: Surface instrumentation failures
         if: failure()
