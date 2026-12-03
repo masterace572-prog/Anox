@@ -3,8 +3,10 @@ package com.anox.ai.di
 import com.anox.ai.core.documents.DocumentExtractor
 import com.anox.ai.core.search.BraveSearchProvider
 import com.anox.ai.core.search.PageFetcher
+import com.anox.ai.core.search.SearchCredentialProvider
 import com.anox.ai.core.search.SearchCredentialStore
 import com.anox.ai.core.search.SearchProvider
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,4 +43,16 @@ object SearchModule {
     @Provides
     @Singleton
     fun provideDocumentExtractor(): DocumentExtractor = DocumentExtractor()
+}
+
+/** Binds the search-credential interface to its Keystore-backed store. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class SearchCredentialModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindSearchCredentialProvider(
+        impl: SearchCredentialStore,
+    ): SearchCredentialProvider
 }
