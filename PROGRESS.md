@@ -270,6 +270,77 @@ unchanged.
 
 ---
 
+## Session 2026-12-02 — M2: Real Arena Integration
+
+### Completed
+
+1. **Real Arena chat engine** — `ArenaChatEngine` replaces the M1 mock:
+   live SSE streaming from Arena Router (`coding-router-preview`),
+   Room-backed persistence, real error handling, conversation presets,
+   document context and (when configured) web-search evidence with
+   citations. Context-free via `FileContentReader` abstraction (no
+   Android `Context` in the engine).
+2. **Network layer** — `DefaultArenaClient` (OkHttp + SSE), `ArenaEndpoints`,
+   `ArenaApiError` (14 error kinds, retryable classification),
+   `ChatStreamEvent`/`ChatChunkParser` (SSE parsing), `ArenaDtos`,
+   `ArenaJson`.
+3. **Room database v2** — `AnoxDatabase` with `MIGRATION_1_2` (adds
+   `preset` + `sources` columns), `Entities` updated, DAOs extended
+   (ConversationDao: observe/upsert/rename/updateDraft/updateScrollPosition/
+   delete/deleteAll/count; AttachmentDao: observe/upsert/attachToMessage/
+   updateExtraction/getInFlight/delete).
+4. **Document extraction (§16)** — `DocumentExtractor` (text/markdown/DOCX/
+   PDF), `DocxExtractor` (OOXML zip parsing), `PdfTextExtractor`
+   (best-effort PDF text), `FileContentReader` interface +
+   `ContentResolverFileReader` (ContentResolver + filesDir). 20 MB
+   attachment cap in `AttachmentSheet`.
+5. **Web search (§9)** — `SearchProvider` interface, `BraveSearchProvider`
+   (Brave Search API, `X-Subscription-Token` header),
+   `SearchCredentialStore` (Keystore-backed, mirrors `ApiKeyStore`),
+   `PageFetcher`, `SearchDecision` (OFF/AUTO/ALWAYS), `SearchModule`.
+6. **Conversation presets (§5/§7/§8/§15)** — `ConversationPreset` enum
+   (GENERAL/ENGLISH_TUTOR/CABIN_CREW/STUDY), `PresetSystemPrompts`,
+   `PresetChips` in `ChatScreen`, `setPreset` persisted per conversation.
+7. **Key validation (§3)** — `OnboardingScreen` + `ApiKeyScreen` validate
+   via `apiKeyRepository.validateKey` (`GET /v1/models` credit-free check)
+   before persisting. Debug-build bypass for instrumentation tests.
+8. **Settings (§18)** — `SettingsScreen` Learning + Search sections,
+   `hasKey` StateFlow, version `1.0.0`. `ApiKeyStore.hasKeyFlow` +
+   repository plumbing.
+9. **Markdown & task lists (§17 A/D)** — `MarkdownParser` with
+   `TASK_REGEX` + `isBulletLine()`, `MdBlock.TaskItem`, `MarkdownText`
+   rendering with ☑/☐ task indicators.
+10. **Design system (§17 B/F)** — `WaitingIndicator` (Lottie 20dp),
+    `LicensesScreen` JetBrains Mono OFL 1.1. `ic_globe.xml`, `ic_briefcase.xml`
+    vectors.
+11. **Sources/citations UI** — `SourcesSection` renders search sources
+    under assistant messages, `ic_external_link` opens URLs.
+12. **DI** — `NetworkModule` (OkHttp+Json+ArenaClient), `StorageModule`,
+    `RepositoryModule`, `ChatEngineModule`, `SearchModule`,
+    `DocumentsModule`. No duplicate `Json` provider.
+13. **Unit tests (§20)** — `ArenaChatEngineTest` (MockWebServer: fresh
+    install, send/stream/persist, stop→INTERRUPTED, regenerate, preset
+    persist, blank send, delete, editAndResend), `SearchDecisionTest`,
+    `DocumentExtractorTest`, `ChatViewModelTest` updated.
+14. **Debug ChatEngine for instrumentation** — `DebugChatEngine`
+    (canned responses + seeded history) replaces production engine in
+    debug builds via `DebugChatEngineModule`, so UI regression tests
+    run on the emulator without a real Arena credential.
+
+**Build & test results (GitHub Actions):** run `83` (commit
+`2fb9733`): **success** — unit job + debug APK green, instrumentation
+job green (smoke + regression tests on emulator). Artifacts:
+`anox-debug-apk`, `instrumentation-reports`, `emulator-screenshots`.
+
+### Pending / next steps
+
+- §17 C/E/G/H/I/J refinements
+- Search-credential provisioning UI (splash → chat)
+- TTS (P1)
+- `REQUIREMENTS_UPDATE.md` (§20)
+
+---
+
 ## Session 2026-12-02 — M0: Project Foundation
 
 ### Completed
