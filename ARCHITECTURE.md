@@ -200,3 +200,63 @@ retries (M2) use bounded exponential backoff, never continuous.
   start beyond Hilt init (cold-start target < ~1.5 s).
 - Partial text and drafts survive process death via Room; interrupted states
   are recoverable (M2).
+
+## 4. TTS & Speech Services (M3)
+
+### 4.1 TTS Service
+
+`core/tts/TtsService.kt` wraps Android's `TextToSpeech` engine:
+
+- **Lazy initialization**: `ensureInitialized()` creates the engine once per
+  process; safe to call repeatedly.
+- **Status flow**: `UNINITIALIZED` → `READY` / `VOICE_UNAVAILABLE` /
+  `UNAVAILABLE`. UI reacts to availability.
+- **Voice selection**: `TtsVoice` (AUTO/INDIA/UK/US) maps to `Locale`
+  variants. Prefers installed offline voices.
+- **Speed**: `TtsSpeed.NORMAL` (1.0x) / `SLOWER` (0.6x).
+- **Lifecycle**: `shutdown()` called from `AnoxApplication.onTerminate()`.
+- **Playback**: `speak(text, messageId, speed, voice)` stops current
+  playback and starts new. `stopSpeak()` halts playback immediately.
+- **No paid API**: uses platform TTS only.
+
+### 4.2 Voice Input Service
+
+`core/speech/SpeechInputService.kt` wraps Android's `SpeechRecognizer`:
+
+- **Availability check**: `isRecognitionAvailable` before starting.
+- **Permission**: `hasMicPermission` checked on invoke (not before).
+- **Recognition lifecycle**: `onReady` → `onListeningStarted` →
+  `onListeningEnded` → `onResult` or `onError`.
+- **Error mapping**: maps `SpeechRecognizer` error codes to `SpeechError`
+  sealed interface.
+- **No auto-send**: recognized text is returned to the UI for editing.
+- **Disclosure**: UI informs the user that the recognition service may
+  process speech remotely.
+
+### 4.3 DI Wiring
+
+`di/SpeechModule.kt` provides both services as `@Singleton`:
+
+- `TtsService` — injected into `TtsController` and `AnoxApplication`
+- `SpeechInputService` — injected into `VoiceInputController`
+
+`TtsController` and `VoiceInputController` are `@Singleton` beans that
+bridge the core services to the Compose UI, exposed via
+`AnoxApplication.ttsController` and `AnoxApplication.voiceInputController`.
+
+### 4.4 ChatEngine Source Set Strategy (M3)
+
+`ChatEngineModule.kt` lives in `app/src/main/java/` so ALL build variants
+bind `ChatEngine` → `ArenaChatEngine`. Debug builds no longer automatically
+use mock AI.
+
+Instrumentation tests use `@TestInstallIn` modules in
+`app/src/androidTest/`:
+
+- `TestChatEngineModule` — replaces `ChatEngineModule` with
+  `DebugChatEngine` (canned responses, seeded history)
+- `TestApiKeyRepositoryModule` — replaces `ApiKeyRepositoryImpl` with a
+  test implementation that accepts any non-empty key
+
+These modules are compiled ONLY into instrumentation test APKs and never
+reach a normal debug or release APK.

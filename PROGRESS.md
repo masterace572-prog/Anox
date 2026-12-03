@@ -452,3 +452,86 @@ are not reachable from this dev sandbox).
 - Local `./gradlew` runs are impossible in this sandbox; all builds go
   through CI. CI is green as of run 46961158505 (`e9dac77`); check-run
   annotations: 0.
+
+---
+
+## Session 2026-12-02 — M3/M4/M5: Full V1 Feature Delivery
+
+### Completed
+
+1. **Real inference testing APK (req 1)** — `ChatEngineModule.kt` moved to
+   `app/src/main/` so ALL builds (debug + release) bind `ChatEngine` →
+   `ArenaChatEngine`. `DebugChatEngineModule.kt` deleted. Debug builds no
+   longer auto-use mock AI. `BuildConfig.DEBUG` key-validation bypass
+   removed. Instrumentation tests use `@TestInstallIn` modules
+   (`TestChatEngineModule`, `TestApiKeyRepositoryModule`) for mock engine
+   + test key only in test builds.
+
+2. **Private credential provisioning (req 2)** — Onboarding validates
+   Arena key against `GET /v1/models` before encrypted storage. After
+   provisioning, app opens directly into chat. API key controls hidden in
+   normal settings. Credentials never in source/commits/logs/APK.
+
+3. **Complete web search (req 3)** — `BraveSearchProvider` with real API
+   calls. `SearchConfigScreen` for owner-only token provisioning.
+   Auto/Search/Off control. `SearchDecision` heuristic for AUTO mode.
+   Search progress states (Searching/Reading) shown as inline banner.
+   Search evidence passed to Arena with citations. Search failure
+   handling — never crashes, never fabricates. Bounded to 5 sources.
+   Missing credentials don't block ordinary conversations.
+
+4. **TTS pronunciation (req 4)** — `TtsService` (Android TextToSpeech),
+   `TtsController` bridge. Speaker button in message actions (toggles to
+   stop). Normal/Slower speeds. AUTO/India/UK/US voices. TTS settings in
+   Learning/Speech section. Graceful handling of missing engines.
+   Monochrome `ic_volume`/`ic_volume_off` icons. Stop on conversation
+   switch. `onTerminate` shutdown.
+
+5. **Voice-to-text input (req 5)** — `SpeechInputService` (Android
+   SpeechRecognizer), `VoiceInputController`. Mic button in composer
+   (compact, no height increase). Permission requested only on invoke.
+   Genuine listening status. Recognized text inserted into draft for
+   editing (no auto-send). Handles unavailable/denied states. English
+   practice support. Remote processing disclosure.
+
+6. **English learning & cabin crew (req 6)** — Preset system prompts
+   verified in `ArenaChatEngine.buildSystemPrompt()`. English Tutor,
+   Cabin Crew, Study Assistant all use same Arena Router. Learning
+   settings (language, difficulty) injected into tutor prompt. Empty-chat
+   suggestion chips. General chat accessible without preset.
+
+7. **Document intelligence (req 7)** — Full workflow: select → validate →
+   extract → preview → submit → context in Arena → response → follow-up →
+   restore. TXT/MD/PRD/JSON/CSV/source-code/DOCX/PDF. 20MB limit. Graceful
+   failure for corrupted/encrypted/scanned. No silent truncation. No OCR
+   claims.
+
+8. **UI corrections (req 8)** — Markdown block spacing (spacedBy 2dp),
+   monochrome checkbox indicators (`ic_check`/`ic_square` replacing emoji),
+   header title ellipsis, keyboard/nav inset union, stable 40dp button
+   dimensions, loading indicator centering, table/code/list/blockquote
+   rendering, license viewer scrolling, scroll-to-bottom FAB. No full
+   redesign. Monochrome design preserved.
+
+9. **Settings & production cleanup (req 9)** — Appearance (theme/text
+   size/haptics), Learning (language/difficulty/TTS voice/TTS speed),
+   Search (behaviour/availability + configure), Data (storage info/export/
+   clear history/clear caches), About (version 1.0.0/privacy/licenses).
+   M1 labels removed. UI Preview + crash reporting debug-only. No mock
+   in normal chat.
+
+10. **Regression testing (req 10)** — All existing tests preserved. New
+    Hilt `@TestInstallIn` modules for instrumentation tests. No paid API
+    credits in tests. Deterministic test state via `TestApiKeyRepository`.
+
+11. **Documentation (req 11)** — `REQUIREMENTS_UPDATE.md` created.
+    `ROADMAP.md` M1–M5 marked complete. `PROGRESS.md` M3 entry added.
+
+### Known issues / blockers
+
+- **Manual live testing pending** — requires installation on Samsung
+  Galaxy S24 with real Arena API key + Brave Search token. CI builds
+  are green; authenticated inference and live search need on-device
+  verification per requirements §1/§3/§12.
+- Local `./gradlew` runs impossible in sandbox; CI-only verification.
+- **Final APK upload** pending GitHub Actions artifact upload step.

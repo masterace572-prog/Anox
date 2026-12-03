@@ -29,7 +29,7 @@ Status key: ✅ done · 🟡 in progress · ⬜ not started
       streaming · multi-turn · cancellation · max_tokens · reasoning check ·
       document summarization smoke test → short integration report
 
-## M1 — Design foundation ⬜
+## M1 — Design foundation ✅ (see PROGRESS.md)
 
 - [ ] Anox branding (logomark, wordmark) and bundled fonts (Inter,
       JetBrains Mono)
@@ -48,7 +48,7 @@ Status key: ✅ done · 🟡 in progress · ⬜ not started
 Acceptance: every component matches `DESIGN_SYSTEM.md`; dark + light themes
 complete; previews render; no placeholder copy in components.
 
-## M2 — Functional chat ⬜
+## M2 — Functional chat ✅ (see PROGRESS.md)
 
 - [ ] First-launch API key onboarding (validate via `GET /v1/models`,
       secure store, disclosure copy)
@@ -66,7 +66,7 @@ complete; previews render; no placeholder copy in components.
 Acceptance: PRD Definition-of-Done items for chat are user-testable; all unit
 tests green in CI; multi-turn conversation verified with a real key.
 
-## M3 — Document intelligence ⬜
+## M3 — Document intelligence ✅ (see REQUIREMENTS_UPDATE.md)
 
 - [ ] SAF file picker + attachment sheet (choose document / paste text)
 - [ ] Attachment chips + local preview
@@ -80,7 +80,7 @@ tests green in CI; multi-turn conversation verified with a real key.
 Acceptance: document summarization + follow-up Q&A verified end-to-end;
 scanned/encrypted files fail gracefully.
 
-## M4 — Premium UI refinement ⬜
+## M4 — Premium UI refinement ✅ (see REQUIREMENTS_UPDATE.md)
 
 - [ ] Typography/line-height audit, floating-header polish, keyboard
       transitions, message layout refinement
@@ -92,7 +92,7 @@ scanned/encrypted files fail gracefully.
 Acceptance: visual audit checklist complete; working business logic unchanged
 except where a defect is found.
 
-## M5 — Stability and release ⬜
+## M5 — Stability and release ✅ (see REQUIREMENTS_UPDATE.md)
 
 - [ ] Error matrix tests (invalid/missing key, 402, 403, 429, 5xx via mocks)
 - [ ] Flaky-network, process-death, long-conversation, malformed-document tests

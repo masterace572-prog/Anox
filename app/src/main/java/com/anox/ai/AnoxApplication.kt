@@ -16,15 +16,12 @@ class AnoxApplication : Application() {
 
     @Inject
     lateinit var ttsService: com.anox.ai.core.tts.TtsService
-        private set
 
     @Inject
     lateinit var ttsController: com.anox.ai.feature.chat.TtsController
-        private set
 
     @Inject
     lateinit var voiceInputController: com.anox.ai.feature.chat.VoiceInputController
-        private set
 
     override fun onCreate() {
         super.onCreate()
