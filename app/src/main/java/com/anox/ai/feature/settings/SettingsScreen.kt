@@ -43,6 +43,8 @@ import com.anox.ai.domain.model.EnglishDifficulty
 import com.anox.ai.domain.model.ExplanationLanguage
 import com.anox.ai.domain.model.ThemeMode
 import com.anox.ai.core.search.SearchBehavior
+import com.anox.ai.core.tts.TtsSpeed
+import com.anox.ai.core.tts.TtsVoice
 
 /**
  * Settings (PRD 11): concise grouped rows on the page background —
@@ -54,8 +56,10 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenApiKey: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenSearchConfig: () -> Unit,
     onOpenPreview: (() -> Unit)?,
     onCleared: () -> Unit,
+    onExported: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val palette = LocalAnoxPalette.current
@@ -75,6 +79,8 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showDifficultyDialog by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
+    var showTtsVoiceDialog by remember { mutableStateOf(false) }
+    var showTtsSpeedDialog by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -144,6 +150,30 @@ fun SettingsScreen(
                 onClick = { showDifficultyDialog = true },
             )
 
+            SectionHeader(stringResource(R.string.tts_settings_section))
+
+            SettingsRow(
+                iconRes = R.drawable.ic_volume,
+                title = stringResource(R.string.tts_voice_label),
+                value = when (settings.ttsVoice) {
+                    TtsVoice.AUTO -> stringResource(R.string.tts_voice_auto)
+                    TtsVoice.INDIA -> stringResource(R.string.tts_voice_india)
+                    TtsVoice.UK -> stringResource(R.string.tts_voice_uk)
+                    TtsVoice.US -> stringResource(R.string.tts_voice_us)
+                },
+                onClick = { showTtsVoiceDialog = true },
+            )
+            SettingsRow(
+                iconRes = R.drawable.ic_volume,
+                title = stringResource(R.string.tts_speed_label),
+                value = when (settings.ttsSpeed) {
+                    TtsSpeed.NORMAL -> stringResource(R.string.tts_speed_normal)
+                    TtsSpeed.SLOWER -> stringResource(R.string.tts_speed_slower)
+                },
+                showDivider = false,
+                onClick = { showTtsSpeedDialog = true },
+            )
+
             SectionHeader(stringResource(R.string.search_label))
 
             SettingsRow(
@@ -160,12 +190,12 @@ fun SettingsScreen(
                 iconRes = R.drawable.ic_info,
                 title = stringResource(R.string.search_label),
                 subtitle = if (settings.searchAvailable) {
-                    stringResource(R.string.search_behavior_auto)
+                    stringResource(R.string.search_config_configured)
                 } else {
                     stringResource(R.string.search_unavailable)
                 },
                 showDivider = false,
-                onClick = { /* Search availability is set at provisioning time */ },
+                onClick = onOpenSearchConfig,
             )
 
             // The API key row is shown only before provisioning. Once a key
@@ -183,6 +213,34 @@ fun SettingsScreen(
 
             SectionHeader(stringResource(R.string.settings_section_data))
 
+            SettingsRow(
+                iconRes = R.drawable.ic_database,
+                title = stringResource(R.string.settings_storage_info),
+                subtitle = stringResource(R.string.settings_storage_info_desc),
+                showDivider = false,
+                onClick = { /* Storage info is informational */ },
+            )
+            SettingsRow(
+                iconRes = R.drawable.ic_share,
+                title = stringResource(R.string.settings_export_conversations),
+                onClick = {
+                    viewModel.exportConversations {
+                        if (it) {
+                            android.widget.Toast.makeText(
+                                context,
+                                context.getString(R.string.settings_export_success),
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        } else {
+                            android.widget.Toast.makeText(
+                                context,
+                                context.getString(R.string.settings_export_failed),
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                },
+            )
             SettingsRow(
                 iconRes = R.drawable.ic_trash,
                 title = stringResource(R.string.settings_clear_history),
@@ -207,6 +265,7 @@ fun SettingsScreen(
                 iconRes = R.drawable.ic_info,
                 title = stringResource(R.string.settings_about),
                 value = "1.0.0",
+                showDivider = false,
                 onClick = { showPrivacyDialog = true },
             )
             SettingsRow(
@@ -338,6 +397,40 @@ fun SettingsScreen(
             onSelect = {
                 viewModel.setSearchBehavior(it)
                 showSearchDialog = false
+            },
+        )
+    }
+
+    if (showTtsVoiceDialog) {
+        OptionPickerDialog(
+            title = stringResource(R.string.tts_voice_label),
+            options = listOf(
+                TtsVoice.AUTO to stringResource(R.string.tts_voice_auto),
+                TtsVoice.INDIA to stringResource(R.string.tts_voice_india),
+                TtsVoice.UK to stringResource(R.string.tts_voice_uk),
+                TtsVoice.US to stringResource(R.string.tts_voice_us),
+            ),
+            current = settings.ttsVoice,
+            onDismiss = { showTtsVoiceDialog = false },
+            onSelect = {
+                viewModel.setTtsVoice(it)
+                showTtsVoiceDialog = false
+            },
+        )
+    }
+
+    if (showTtsSpeedDialog) {
+        OptionPickerDialog(
+            title = stringResource(R.string.tts_speed_label),
+            options = listOf(
+                TtsSpeed.NORMAL to stringResource(R.string.tts_speed_normal),
+                TtsSpeed.SLOWER to stringResource(R.string.tts_speed_slower),
+            ),
+            current = settings.ttsSpeed,
+            onDismiss = { showTtsSpeedDialog = false },
+            onSelect = {
+                viewModel.setTtsSpeed(it)
+                showTtsSpeedDialog = false
             },
         )
     }

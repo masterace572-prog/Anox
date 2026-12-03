@@ -1,6 +1,8 @@
 package com.anox.ai.data.repository
 
 import com.anox.ai.core.search.SearchBehavior
+import com.anox.ai.core.tts.TtsSpeed
+import com.anox.ai.core.tts.TtsVoice
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.model.AnoxSettings
 import com.anox.ai.domain.model.EnglishDifficulty
@@ -36,4 +38,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setSearchAvailable(available: Boolean) =
         settingsDataStore.setSearchAvailable(available)
+
+    override suspend fun setTtsVoice(voice: TtsVoice) =
+        settingsDataStore.setTtsVoice(voice)
+
+    override suspend fun setTtsSpeed(speed: TtsSpeed) =
+        settingsDataStore.setTtsSpeed(speed)
 }

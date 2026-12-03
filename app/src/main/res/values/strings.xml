@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Anox</string>
 
-    <!-- Navigation / header -->
+    
     <string name="nav_open_menu">Open menu</string>
     <string name="nav_new_chat">New chat</string>
     <string name="nav_search">Search</string>
@@ -11,7 +11,7 @@
     <string name="nav_close">Close</string>
     <string name="nav_drawer_title">Chats</string>
 
-    <!-- Empty state -->
+    
     <string name="empty_heading">What can I help with?</string>
     <string name="empty_suggestion_summarize">Summarize</string>
     <string name="empty_suggestion_draft">Draft</string>
@@ -21,7 +21,7 @@
     <string name="empty_suggestion_interview_prep">Interview prep</string>
     <string name="empty_suggestion_study">Study</string>
 
-    <!-- Conversation presets (requirements §5/§7/§8/§15) -->
+    
     <string name="preset_general">General</string>
     <string name="preset_general_short">General</string>
     <string name="preset_english_tutor">English Tutor</string>
@@ -32,7 +32,7 @@
     <string name="preset_study_short">Study</string>
     <string name="preset_indicator_label">Mode</string>
 
-    <!-- Web search (requirements §9–§13) -->
+    
     <string name="search_label">Web search</string>
     <string name="search_behavior">Search behaviour</string>
     <string name="search_behavior_auto">Automatic</string>
@@ -46,7 +46,7 @@
     <string name="search_unavailable">Web search is not configured</string>
     <string name="search_configure">Configure search</string>
 
-    <!-- Voice / TTS (requirements §14) -->
+    
     <string name="tts_speak">Speak</string>
     <string name="tts_stop">Stop speaking</string>
     <string name="tts_voice_label">Pronunciation voice</string>
@@ -56,7 +56,7 @@
     <string name="tts_voice_unavailable">Voice not available on this device</string>
     <string name="tts_voice_requested">A requested voice language isn\'t installed on this device.</string>
 
-    <!-- Learning settings (requirements §5/§18) -->
+    
     <string name="settings_section_learning">Learning</string>
     <string name="settings_explanation_language">Explanation language</string>
     <string name="settings_english_difficulty">English difficulty</string>
@@ -67,11 +67,11 @@
     <string name="settings_language_hindi">Hindi</string>
     <string name="settings_language_punjabi">Punjabi</string>
 
-    <!-- Privacy disclosure (requirements §19) -->
+    
     <string name="privacy_disclosure_title">Privacy</string>
     <string name="privacy_disclosure">Anox keeps conversations and attachments on this device only. No analytics or remote crash reporting is used. Your prompts and document text are sent to Arena for processing; when web search is enabled, search queries may be sent to the search provider. Search is never enabled with a shared credential.</string>
 
-    <!-- Composer -->
+    
     <string name="composer_placeholder">Message Anox</string>
     <string name="composer_attach">Attach</string>
     <string name="composer_send">Send</string>
@@ -80,7 +80,7 @@
     <string name="composer_remove_attachment">Remove attachment</string>
     <string name="composer_attachment_too_large">File too large (20 MB limit)</string>
 
-    <!-- Message actions -->
+    
     <string name="action_copy">Copy</string>
     <string name="action_regenerate">Regenerate</string>
     <string name="action_share">Share</string>
@@ -89,7 +89,7 @@
     <string name="action_retry">Retry</string>
     <string name="action_continue">Continue</string>
 
-    <!-- Drawer -->
+    
     <string name="drawer_today">Today</string>
     <string name="drawer_yesterday">Yesterday</string>
     <string name="drawer_last_week">Last 7 days</string>
@@ -98,7 +98,7 @@
     <string name="drawer_delete">Delete</string>
     <string name="drawer_empty_title">No conversations yet</string>
 
-    <!-- Connection states -->
+    
     <string name="state_waiting">Waiting for response</string>
     <string name="state_streaming">Responding</string>
     <string name="state_interrupted">Response interrupted</string>
@@ -106,7 +106,7 @@
     <string name="state_offline_description">Connect to Wi-Fi or mobile data to continue.</string>
     <string name="state_action_try_again">Try again</string>
 
-    <!-- Error states (PRD 11) -->
+    
     <string name="error_no_internet_title">You\'re offline</string>
     <string name="error_no_internet_desc">Connect to Wi-Fi or mobile data to continue.</string>
     <string name="error_interrupted_title">Connection interrupted</string>
@@ -131,7 +131,7 @@
     <string name="error_generic_title">Something went wrong</string>
     <string name="error_generic_desc">Please try again.</string>
 
-    <!-- Onboarding / API key -->
+    
     <string name="onboarding_title">Connect to Arena</string>
     <string name="onboarding_subtitle">Enter your API key to get started.</string>
     <string name="onboarding_key_hint">API key</string>
@@ -143,7 +143,7 @@
     <string name="onboarding_disclosure">Your key is encrypted on this device. Messages and documents are sent to Arena for processing.</string>
     <string name="onboarding_key_required">Enter your Arena API key to continue.</string>
 
-    <!-- Settings -->
+    
     <string name="settings_title">Settings</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_connection">Connection</string>
@@ -172,13 +172,13 @@
     <string name="settings_cleared">Chat history cleared</string>
     <string name="settings_caches_cleared">Caches cleared</string>
 
-    <!-- API key screen -->
+    
     <string name="key_screen_title">Arena API key</string>
     <string name="key_saved">Key saved</string>
     <string name="key_invalid">That key doesn\'t look right. Check and paste it again.</string>
     <string name="key_save">Save key</string>
 
-    <!-- Licenses -->
+    
     <string name="licenses_title">Open-source licenses</string>
     <string name="license_inter">Inter — SIL Open Font License 1.1</string>
     <string name="license_jetbrains">JetBrains Mono — SIL Open Font License 1.1</string>
@@ -186,7 +186,7 @@
     <string name="license_okhttp">OkHttp / Okio — Apache License 2.0</string>
     <string name="license_kotlinx">kotlinx.serialization — Apache License 2.0</string>
 
-    <!-- Attachments / preview -->
+    
     <string name="attachment_picker_title">Add an attachment</string>
     <string name="attachment_pick_file">Choose a file</string>
     <string name="attachment_paste_text">Paste text</string>
@@ -196,7 +196,7 @@
     <string name="attachment_remove">Remove</string>
     <string name="attachment_preview_unsupported">Preview not available for this file type</string>
 
-    <!-- Preview gallery (debug builds only) -->
+    
     <string name="preview_title">UI Preview</string>
     <string name="preview_disclaimer">Preview build — mock content only. Responses are canned and use no Arena credits.</string>
-</resources>
+<string name="tts_settings_section">Speech</string><string name="tts_voice_auto">Automatic</string><string name="tts_voice_india">India</string><string name="tts_voice_uk">United Kingdom</string><string name="tts_voice_us">United States</string><string name="tts_listening">Listening…</string><string name="tts_listening_hint">Speak now. Recognised text will be added to the message for editing.</string><string name="tts_permission_required">Microphone permission is required for voice input.</string><string name="tts_permission_denied">Microphone permission was denied. Grant it in system settings to use voice input.</string><string name="tts_not_available">Voice input is not available on this device.</string><string name="tts_remote_disclosure">The speech recognition service on this device may process speech remotely. Your audio is not stored by Anox.</string><string name="tts_read_response">Read response aloud</string><string name="tts_stop_reading">Stop reading</string><string name="tts_read_sample">Read sample answer</string><string name="tts_unavailable_toast">Voice playback is not available on this device</string><string name="settings_export_conversations">Export conversations</string><string name="settings_export_success">Conversations exported</string><string name="settings_export_failed">Export failed</string><string name="settings_storage_info">Local storage</string><string name="settings_storage_info_desc">All conversations and attachments stay on this device.</string><string name="search_config_title">Web search setup</string><string name="search_config_subtitle">Optional. Add a Brave Search token to let Anox look up current information.</string><string name="search_config_token_hint">Search token</string><string name="search_config_save">Save search token</string><string name="search_config_remove">Remove token</string><string name="search_config_saved">Search token saved</string><string name="search_config_invalid">That token doesn't look right. Check and paste it again.</string><string name="search_config_get_token">Get a Brave Search token</string><string name="search_config_disclosure">Your search token is encrypted on this device and sent only to Brave Search for search queries.</string><string name="search_config_configured">Web search is configured</string><string name="search_config_not_configured">Web search is not configured</string><string name="search_config_learn_more">Learn more about Brave Search</string><string name="settings_search_configure">Configure search</string></resources>

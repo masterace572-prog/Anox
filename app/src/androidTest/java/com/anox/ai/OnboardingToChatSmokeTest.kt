@@ -4,14 +4,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import dagger.hilt.android.testing.HiltAndroidRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.HiltAndroidJUnit4
 import java.io.File
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,8 +26,12 @@ import org.junit.runner.RunWith
  * ACCESS_NETWORK_STATE SecurityException), the process dies and this test
  * fails, catching what JVM unit tests cannot.
  */
-@RunWith(AndroidJUnit4::class)
+@RunWith(HiltAndroidJUnit4::class)
+@dagger.hilt.android.testing.HiltAndroidTest
 class OnboardingToChatSmokeTest {
+
+    @get:Rule
+    val hiltRule = HiltAndroidRule(this)
 
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -50,6 +56,11 @@ class OnboardingToChatSmokeTest {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
         bitmap.recycle()
+    }
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
     }
 
     @Test

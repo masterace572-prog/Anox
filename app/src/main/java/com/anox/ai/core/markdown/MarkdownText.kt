@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,7 +66,10 @@ fun MarkdownText(
     onLinkClick: ((String) -> Unit)? = null,
 ) {
     val blocks = remember(content) { MarkdownParser.parse(content) }
-    Column(modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         blocks.forEach { block -> MarkdownBlock(block, copyCode, onLinkClick) }
     }
 }
@@ -208,10 +212,11 @@ private fun TaskItemBlock(block: MdBlock.TaskItem) {
                 .fillMaxWidth()
                 .padding(vertical = 3.dp),
         ) {
-            Text(
-                text = if (block.checked) "☑" else "☐",
-                style = base,
-                color = if (block.checked) palette.inkPrimary else palette.inkSecondary,
+            AnoxIcon(
+                resId = if (block.checked) R.drawable.ic_check else R.drawable.ic_square,
+                size = 16.dp,
+                tint = if (block.checked) palette.inkPrimary else palette.inkTertiary,
+                contentDescription = if (block.checked) "Checked" else "Unchecked",
                 modifier = Modifier.padding(
                     start = AnoxSpacing.sm + AnoxSpacing.md * block.depth.toFloat(),
                     end = AnoxSpacing.xs,

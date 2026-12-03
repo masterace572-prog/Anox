@@ -82,4 +82,8 @@ data class AnoxSettings(
         com.anox.ai.core.search.SearchBehavior.AUTO,
     /** Whether a search provider is configured/available (requirements §13). */
     val searchAvailable: Boolean = false,
+    /** TTS pronunciation voice preference (requirements §14). */
+    val ttsVoice: com.anox.ai.core.tts.TtsVoice = com.anox.ai.core.tts.TtsVoice.AUTO,
+    /** TTS playback speed preference (requirements §14). */
+    val ttsSpeed: com.anox.ai.core.tts.TtsSpeed = com.anox.ai.core.tts.TtsSpeed.NORMAL,
 )

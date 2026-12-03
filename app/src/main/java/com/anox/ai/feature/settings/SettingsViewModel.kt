@@ -1,8 +1,10 @@
 package com.anox.ai.feature.settings
 
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.anox.ai.core.search.SearchBehavior
+import com.anox.ai.core.tts.TtsSpeed
+import com.anox.ai.core.tts.TtsVoice
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.model.AnoxSettings
 import com.anox.ai.domain.model.EnglishDifficulty
@@ -31,7 +33,8 @@ class SettingsViewModel @Inject constructor(
     settingsDataStore: SettingsDataStore,
     private val apiKeyRepository: ApiKeyRepository,
     private val chatEngine: ChatEngine,
-) : ViewModel() {
+    application: android.app.Application,
+) : AndroidViewModel(application) {
 
     val settings: StateFlow<AnoxSettings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnoxSettings())
@@ -77,9 +80,59 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setSearchBehavior(behavior) }
     }
 
+    fun setTtsVoice(voice: TtsVoice) {
+        viewModelScope.launch { settingsRepository.setTtsVoice(voice) }
+    }
+
+    fun setTtsSpeed(speed: TtsSpeed) {
+        viewModelScope.launch { settingsRepository.setTtsSpeed(speed) }
+    }
+
     fun clearHistory(onDone: () -> Unit) {
         chatEngine.clearAll()
         onDone()
+    }
+
+    /**
+     * Exports all conversations as a plain-text file via a share intent
+     * (requirements §9 Data). Returns true if the share was launched.
+     */
+    fun exportConversations(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val conversations = chatEngine.state.value.conversations
+                val sb = StringBuilder("Anox — Conversation Export\n")
+                sb.append("=".repeat(40)).append("\n\n")
+                if (conversations.isEmpty()) {
+                    sb.append("No conversations to export.\n")
+                } else {
+                    for (conv in conversations) {
+                        sb.append("Conversation: ").append(conv.title).append("\n")
+                        sb.append("-".repeat(40)).append("\n")
+                        val msgs = chatEngine.state.value.messages[conv.id].orEmpty()
+                        for (msg in msgs) {
+                            sb.append("[").append(if (msg.role == com.anox.ai.feature.chat.ChatRole.USER) "You" else "Anox")
+                                .append("] ").append(msg.content).append("\n\n")
+                        }
+                        sb.append("\n")
+                    }
+                }
+                val text = sb.toString()
+                val context = getApplication<android.app.Application>()
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, text)
+                }
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent.createChooser(intent, "Export conversations"),
+                    )
+                }
+                onResult(true)
+            } catch (e: Exception) {
+                onResult(false)
+            }
+        }
     }
 
     companion object {

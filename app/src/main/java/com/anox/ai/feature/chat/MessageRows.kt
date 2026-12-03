@@ -74,6 +74,9 @@ fun MessageList(
     onRegenerate: () -> Unit,
     onRetry: () -> Unit,
     onOpenAttachment: (EngineAttachment) -> Unit,
+    onSpeak: ((String, String) -> Unit)? = null,
+    onStopSpeak: () -> Unit = {},
+    speakingId: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
@@ -111,6 +114,9 @@ fun MessageList(
                     onRegenerate = onRegenerate,
                     onRetry = onRetry,
                     onOpenAttachment = onOpenAttachment,
+                    onSpeak = onSpeak,
+                    onStopSpeak = onStopSpeak,
+                    speakingId = speakingId,
                 )
             }
         }
@@ -126,10 +132,16 @@ private fun MessageRow(
     onRegenerate: () -> Unit,
     onRetry: () -> Unit,
     onOpenAttachment: (EngineAttachment) -> Unit,
+    onSpeak: ((String, String) -> Unit)? = null,
+    onStopSpeak: () -> Unit = {},
+    speakingId: String? = null,
 ) {
     when (message.role) {
         ChatRole.USER -> UserBubble(message, onOpenAttachment)
-        ChatRole.ASSISTANT -> AssistantBlock(message, isLastAssistant, onRegenerate, onRetry)
+        ChatRole.ASSISTANT -> AssistantBlock(
+            message, isLastAssistant, onRegenerate, onRetry,
+            onSpeak, onStopSpeak, speakingId,
+        )
     }
 }
 
@@ -212,6 +224,9 @@ private fun AssistantBlock(
     isLastAssistant: Boolean,
     onRegenerate: () -> Unit,
     onRetry: () -> Unit,
+    onSpeak: ((String, String) -> Unit)? = null,
+    onStopSpeak: () -> Unit = {},
+    speakingId: String? = null,
 ) {
     val palette = LocalAnoxPalette.current
 
@@ -244,6 +259,9 @@ private fun AssistantBlock(
                 content = message.content,
                 isLastAssistant = isLastAssistant,
                 onRegenerate = onRegenerate,
+                onSpeak = onSpeak,
+                onStopSpeak = onStopSpeak,
+                isSpeaking = speakingId == message.id,
             )
         }
 
@@ -283,6 +301,9 @@ private fun MessageActions(
     content: String,
     isLastAssistant: Boolean,
     onRegenerate: () -> Unit,
+    onSpeak: ((String, String) -> Unit)? = null,
+    onStopSpeak: () -> Unit = {},
+    isSpeaking: Boolean = false,
 ) {
     val palette = LocalAnoxPalette.current
     val clipboard = LocalClipboardManager.current
@@ -315,6 +336,15 @@ private fun MessageActions(
             onClick = {
                 tick()
                 shareText(context, content)
+            },
+        )
+        ActionButton(
+            icon = if (isSpeaking) R.drawable.ic_volume_off else R.drawable.ic_volume,
+            description = if (isSpeaking) "Stop reading" else "Read response aloud",
+            onClick = {
+                tick()
+                if (isSpeaking) onStopSpeak()
+                else onSpeak?.invoke(content, content)
             },
         )
         Box {

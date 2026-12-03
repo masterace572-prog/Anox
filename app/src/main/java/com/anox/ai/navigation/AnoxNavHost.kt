@@ -19,6 +19,7 @@ import com.anox.ai.feature.onboarding.OnboardingScreen
 import com.anox.ai.feature.preview.PreviewGalleryScreen
 import com.anox.ai.feature.settings.ApiKeyScreen
 import com.anox.ai.feature.settings.LicensesScreen
+import com.anox.ai.feature.settings.SearchConfigScreen
 import com.anox.ai.feature.settings.SettingsScreen
 import com.anox.ai.feature.splash.SplashScreen
 
@@ -30,6 +31,7 @@ object Routes {
     const val API_KEY = "api_key"
     const val LICENSES = "licenses"
     const val PREVIEW = "preview"
+    const val SEARCH_CONFIG = "search_config"
     const val DOC_PREVIEW = "doc_preview/{uri}/{name}"
     fun docPreview(uri: String, name: String) = "doc_preview/${Uri.encode(uri)}/${Uri.encode(name)}"
 }
@@ -67,6 +69,7 @@ fun AnoxNavHost(
 
         composable(Routes.CHAT) {
             val viewModel: ChatViewModel = hiltViewModel()
+            val app = context.applicationContext as com.anox.ai.AnoxApplication
             ChatScreen(
                 viewModel = viewModel,
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -80,6 +83,8 @@ fun AnoxNavHost(
                         navController.navigate(Routes.docPreview(uri, attachment.name))
                     }
                 },
+                ttsController = app.ttsController,
+                voiceInputController = app.voiceInputController,
             )
         }
 
@@ -88,6 +93,7 @@ fun AnoxNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenApiKey = { navController.navigate(Routes.API_KEY) },
                 onOpenLicenses = { navController.navigate(Routes.LICENSES) },
+                onOpenSearchConfig = { navController.navigate(Routes.SEARCH_CONFIG) },
                 onOpenPreview = if (debug) {
                     { navController.navigate(Routes.PREVIEW) }
                 } else {
@@ -101,6 +107,10 @@ fun AnoxNavHost(
 
         composable(Routes.API_KEY) {
             ApiKeyScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Routes.SEARCH_CONFIG) {
+            SearchConfigScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.LICENSES) {

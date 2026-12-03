@@ -52,6 +52,7 @@ import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.search.SearchSource
 import com.anox.ai.feature.chat.mock.MockContent
+import com.anox.ai.core.tts.TtsService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -67,11 +68,15 @@ fun ChatScreen(
     onOpenSettings: () -> Unit,
     onOpenPreview: (() -> Unit)?,
     onOpenAttachment: (EngineAttachment) -> Unit,
+    ttsController: TtsController,
+    voiceInputController: VoiceInputController,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val speakingId by ttsController.speakingId.collectAsState()
+    val isListening by voiceInputController.listening.collectAsState()
 
     BackHandler(enabled = drawerState.isOpen) {
         scope.launchClose(drawerState)
@@ -111,6 +116,9 @@ fun ChatScreen(
             viewModel = viewModel,
             onOpenMenu = { scope.launchOpen(drawerState) },
             onOpenAttachment = onOpenAttachment,
+            ttsController = ttsController,
+            onStopSpeak = { ttsController.stop() },
+            voiceInputController = voiceInputController,
         )
     }
 }
@@ -131,6 +139,9 @@ private fun ChatBody(
     viewModel: ChatViewModel,
     onOpenMenu: () -> Unit,
     onOpenAttachment: (EngineAttachment) -> Unit,
+    ttsController: TtsController,
+    onStopSpeak: () -> Unit,
+    voiceInputController: VoiceInputController,
 ) {
     val palette = LocalAnoxPalette.current
     val listState = rememberLazyListState()
@@ -139,6 +150,18 @@ private fun ChatBody(
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.anox.ai.core.debug.CrashReporter.note("chat.first_frame")
+    }
+
+    // Stop TTS when switching conversations or leaving the screen.
+    androidx.compose.runtime.LaunchedEffect(state.activeId) {
+        ttsController.stop()
+    }
+    // Stop voice input when switching conversations.
+    androidx.compose.runtime.LaunchedEffect(state.activeId) {
+        voiceInputController.stopListening()
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.anox.ai.core.debug.CrashReporter.note("chat.tts_wired")
     }
 
     Column(Modifier.fillMaxSize().background(palette.background)) {
@@ -164,6 +187,9 @@ private fun ChatBody(
                     onRegenerate = viewModel::regenerate,
                     onRetry = viewModel::regenerate,
                     onOpenAttachment = onOpenAttachment,
+                    onSpeak = { text, _ -> scope.launch { ttsController.speak(state.activeId ?: "", text) } },
+                    onStopSpeak = onStopSpeak,
+                    speakingId = speakingId,
                 )
             }
 
@@ -214,6 +240,19 @@ private fun ChatBody(
             generation = state.generation,
             onSend = viewModel::send,
             onStop = viewModel::stopGeneration,
+            onVoiceInput = {
+                if (voiceInputController.isListening) {
+                    voiceInputController.stopListening()
+                } else {
+                    voiceInputController.startListening { text ->
+                        val current = state.draft
+                        val newDraft = if (current.isBlank()) text
+                        else "$current $text"
+                        viewModel.onDraftChange(newDraft)
+                    }
+                }
+            },
+            isListening = isListening,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = AnoxSpacing.md)

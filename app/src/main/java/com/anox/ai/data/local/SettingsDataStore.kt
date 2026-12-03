@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.anox.ai.core.search.SearchBehavior
+import com.anox.ai.core.tts.TtsSpeed
+import com.anox.ai.core.tts.TtsVoice
 import com.anox.ai.domain.model.AnoxSettings
 import com.anox.ai.domain.model.EnglishDifficulty
 import com.anox.ai.domain.model.ExplanationLanguage
@@ -43,6 +45,12 @@ class SettingsDataStore @Inject constructor(
                 SearchBehavior.entries.firstOrNull { it.name == stored }
             } ?: SearchBehavior.AUTO,
             searchAvailable = prefs[KEY_SEARCH_AVAILABLE] ?: false,
+            ttsVoice = prefs[KEY_TTS_VOICE]?.let { stored ->
+                TtsVoice.entries.firstOrNull { it.name == stored }
+            } ?: TtsVoice.AUTO,
+            ttsSpeed = prefs[KEY_TTS_SPEED]?.let { stored ->
+                TtsSpeed.entries.firstOrNull { it.name == stored }
+            } ?: TtsSpeed.NORMAL,
         )
     }
 
@@ -74,6 +82,14 @@ class SettingsDataStore @Inject constructor(
         dataStore.edit { it[KEY_SEARCH_AVAILABLE] = available }
     }
 
+    suspend fun setTtsVoice(voice: TtsVoice) {
+        dataStore.edit { it[KEY_TTS_VOICE] = voice.name }
+    }
+
+    suspend fun setTtsSpeed(speed: TtsSpeed) {
+        dataStore.edit { it[KEY_TTS_SPEED] = speed.name }
+    }
+
     /**
      * First-launch flag: false until onboarding completes. Returning users
      * skip the animated splash and the connect screen (PRD 8.4, requirements §3).
@@ -94,6 +110,8 @@ class SettingsDataStore @Inject constructor(
         private val KEY_ENGLISH_DIFFICULTY = stringPreferencesKey("english_difficulty")
         private val KEY_SEARCH_BEHAVIOR = stringPreferencesKey("search_behavior")
         private val KEY_SEARCH_AVAILABLE = booleanPreferencesKey("search_available")
+        private val KEY_TTS_VOICE = stringPreferencesKey("tts_voice")
+        private val KEY_TTS_SPEED = stringPreferencesKey("tts_speed")
         private val KEY_ONBOARDED = booleanPreferencesKey("onboarding_complete")
         const val MIN_TEXT_SCALE = 0.85f
         const val MAX_TEXT_SCALE = 1.4f

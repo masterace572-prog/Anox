@@ -8,6 +8,8 @@ import com.anox.ai.domain.model.Message
 import com.anox.ai.domain.model.MessageStatus
 import com.anox.ai.domain.model.ThemeMode
 import com.anox.ai.core.search.SearchBehavior
+import com.anox.ai.core.tts.TtsSpeed
+import com.anox.ai.core.tts.TtsVoice
 import kotlinx.coroutines.flow.Flow
 
 /** Repository abstraction for chat persistence (PRD 21). */
@@ -36,6 +38,8 @@ interface SettingsRepository {
     suspend fun setEnglishDifficulty(difficulty: EnglishDifficulty)
     suspend fun setSearchBehavior(behavior: SearchBehavior)
     suspend fun setSearchAvailable(available: Boolean)
+    suspend fun setTtsVoice(voice: TtsVoice)
+    suspend fun setTtsSpeed(speed: TtsSpeed)
 }
 
 /** API key lifecycle (PRD 8/17/20): store, read, rotate, remove, validate. */

@@ -80,6 +80,8 @@ fun Composer(
     generation: GenerationState,
     onSend: () -> Unit,
     onStop: () -> Unit,
+    onVoiceInput: (() -> Unit)? = null,
+    isListening: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
@@ -147,6 +149,22 @@ fun Composer(
                     size = 20.dp,
                     tint = if (generating) palette.inkTertiary else palette.inkSecondary,
                 )
+            }
+
+            // Voice input (requirements §14): compact mic, only shown when
+            // the device supports recognition and permission is granted.
+            if (onVoiceInput != null) {
+                ComposerIconBtn(
+                    onClick = onVoiceInput,
+                    contentDescription = if (isListening) "Stop voice input" else "Voice input",
+                    enabled = !generating && !isListening,
+                ) {
+                    AnoxIcon(
+                        R.drawable.ic_mic,
+                        size = 20.dp,
+                        tint = if (isListening) palette.inkPrimary else palette.inkSecondary,
+                    )
+                }
             }
 
             // Input

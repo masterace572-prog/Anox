@@ -1,6 +1,5 @@
 package com.anox.ai.data.repository
 
-import com.anox.ai.BuildConfig
 import com.anox.ai.core.network.ArenaEndpoints
 import com.anox.ai.core.network.ArenaErrorParser
 import com.anox.ai.core.security.ApiKeyMasking
@@ -44,10 +43,6 @@ class ApiKeyRepositoryImpl @Inject constructor(
     override suspend fun validateKey(plainKey: String): ValidationResult {
         val key = plainKey.trim()
         if (key.isEmpty()) return ValidationResult.Invalid
-        // In debug builds (instrumentation tests on the emulator), accept any
-        // non-empty key without a network call so the onboarding → chat path
-        // can be exercised without a real Arena credential.
-        if (BuildConfig.DEBUG) return ValidationResult.Valid
         return withContext(Dispatchers.IO) {
             try {
                 val request = Request.Builder()
