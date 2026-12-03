@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
@@ -91,6 +92,7 @@ fun ChatDrawer(
                     tick()
                     onNewChat()
                 },
+                testTag = "drawer_new_chat",
             )
 
             // UI Preview (debug showcase; kept at the top so it is always
@@ -183,6 +185,7 @@ fun ChatDrawer(
                             menuOpen = menuFor == conversation.id,
                             onOpenMenu = { menuFor = conversation.id },
                             onCloseMenu = { menuFor = null },
+                            testTag = "drawer_conv_${conversation.id}",
                         )
                     }
                 }
@@ -220,6 +223,7 @@ private fun DrawerActionRow(
     label: String,
     onClick: () -> Unit,
     tint: androidx.compose.ui.graphics.Color? = null,
+    testTag: String? = null,
 ) {
     val palette = LocalAnoxPalette.current
     Row(
@@ -231,6 +235,7 @@ private fun DrawerActionRow(
                 indication = null,
                 onClick = onClick,
             )
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(horizontal = AnoxSpacing.lg, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -255,6 +260,7 @@ private fun ConversationRow(
     menuOpen: Boolean,
     onOpenMenu: () -> Unit,
     onCloseMenu: () -> Unit,
+    testTag: String? = null,
 ) {
     val palette = LocalAnoxPalette.current
     val shape = RoundedCornerShape(AnoxShape.radiusSm)
@@ -273,6 +279,7 @@ private fun ConversationRow(
                     onClick = onClick,
                     onLongClick = onOpenMenu,
                 )
+                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
                 .padding(horizontal = AnoxSpacing.md, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

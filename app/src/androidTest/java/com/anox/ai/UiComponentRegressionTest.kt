@@ -2,9 +2,7 @@ package com.anox.ai
 
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -112,7 +110,7 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNode(hasText("New chat") and hasClickAction()).performClick()
+        composeRule.onNodeWithTag("drawer_new_chat").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule
                 .onAllNodesWithText("What can I help with?")
@@ -208,7 +206,7 @@ class UiComponentRegressionTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        composeRule.onNode(hasText("Kotlin Flow exception handling") and hasClickAction())
+        composeRule.onNodeWithTag("drawer_conv_seed-1")
             .assertIsDisplayed()
     }
 
