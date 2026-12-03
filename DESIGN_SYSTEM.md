@@ -198,9 +198,13 @@ inkOnPrimary`, `surfaceContainer/Highest/Sunken`, `borderStrong` with explicit
 dark/light/AMOLED values in `theme/Color.kt`.
 
 ### Icons
-49 rounded-outline vectors in `res/drawable/ic_*.xml` (24dp viewport,
+53 rounded-outline vectors in `res/drawable/ic_*.xml` (24dp viewport,
 stroke 1.8, round caps) rendered only through `components/AnoxIcon.kt` —
 single family, token sizes, monochrome tint. No emoji anywhere.
+
+M3 additions: `ic_volume` / `ic_volume_off` (TTS playback controls),
+`ic_mic` (voice-to-text input), `ic_square` (unchecked checkbox indicator
+for task-list items — replaces emoji-style ☑/☐ with monochrome vector).
 
 ### Components (`core/designsystem/components/`)
 `FloatingIconButton`, `AnoxButton`/`AnoxBlockButton`/`AnoxTextButton`,
