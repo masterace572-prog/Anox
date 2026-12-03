@@ -249,17 +249,20 @@ jobs:
             found=1
             echo "::group::${f}"
             python3 - "$f" <<'PY'
-          import sys
-          n = 0
+          import sys, re
           with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
-              for line in fh:
-                  line = line.rstrip("\n")
-                  if not line.strip():
-                      continue
-                  print(f"::error::{line[:800]}")
-                  n += 1
-                  if n >= 200:
-                      break
+              data = fh.read()
+          # Print each failing testcase with its failure text, compactly.
+          for m in re.finditer(r'<testcase name="([^"]+)"[^>]*>(.*?)</testcase>', data, re.S):
+              name, body = m.group(1), m.group(2)
+              if "<failure" in body or "<error" in body:
+                  fm = re.search(r'<(?:failure|error)[^>]*>(.*?)</(?:failure|error)>', body, re.S)
+                  text = (fm.group(1) if fm else "").strip()
+                  print(f"::error::{name}: {text[:1500]}")
+          # Also print suite summary.
+          sm = re.search(r'<testsuite name="([^"]+)" tests="(\d+)" failures="(\d+)"', data)
+          if sm:
+              print(f"::error::suite {sm.group(1)}: tests={sm.group(2)} failures={sm.group(3)}")
           PY
             echo "::endgroup::"
           done < <(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
