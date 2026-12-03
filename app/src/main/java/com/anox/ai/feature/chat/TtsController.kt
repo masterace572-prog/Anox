@@ -61,3 +61,4 @@ class TtsController @Inject constructor(
     /** Expose settings for the UI to read voice/speed preferences. */
     suspend fun currentSettings(): AnoxSettings = settingsRepository.settings.first()
 }
+
