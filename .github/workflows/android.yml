@@ -196,6 +196,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Pre-download Gradle 8.9 distribution
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          curl -fsSL -o gradle-8.9-bin.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          echo "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab  gradle-8.9-bin.zip" | sha256sum -c -
+          mkdir -p gradle-dist
+          unzip -q -o gradle-8.9-bin.zip -d gradle-dist
+          rm gradle-8.9-bin.zip
+          ./gradle-dist/gradle-8.9/bin/gradle --version
+
       - name: Run onboarding to chat smoke test on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -203,7 +214,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash -c "echo \"::notice::PWD=$(pwd)\"; echo \"::notice::LS=$(ls | tr '\\n' '|')\"; echo \"::notice::GRADLEW=$(ls -la gradlew 2>&1 | tr '\\n' '|')\"; echo \"::notice::VER=$(./gradlew --version 2>&1 | head -4 | tr '\\n' '|')\"; set -o pipefail; ./gradlew clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; echo \"::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\\n' '|')\"; echo \"::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\\n' '|')\"; echo \"::notice::LOGSIZE=$(stat -c%s instrumentation.log 2>&1)\"; exit $status"
+          script: bash -c "set -o pipefail; ./gradle-dist/gradle-8.9/bin/gradle clean connectedDebugAndroidTest --console=plain 2>&1 | tee instrumentation.log; status=$?; mkdir -p screenshots; for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png; done; echo \"::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\\n' '|')\"; echo \"::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\\n' '|')\"; echo \"::notice::LOGSIZE=$(stat -c%s instrumentation.log 2>&1)\"; exit $status"
 
       - name: Surface instrumentation failures
         if: failure()
@@ -238,6 +249,16 @@ jobs:
               done
             fi
           fi
+
+      - name: Verify instrumentation results
+        if: always()
+        run: |
+          set -euo pipefail
+          if ! ls app/build/outputs/androidTest-results/*.xml >/dev/null 2>&1; then
+            echo "::error::no androidTest XML produced — instrumentation tests did not run"
+            exit 1
+          fi
+          echo "instrumentation XML present"
 
       - name: Upload emulator screenshots
         if: always()
