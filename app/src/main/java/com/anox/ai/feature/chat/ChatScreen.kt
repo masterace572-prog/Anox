@@ -119,6 +119,8 @@ fun ChatScreen(
             ttsController = ttsController,
             onStopSpeak = { ttsController.stop() },
             voiceInputController = voiceInputController,
+            speakingId = speakingId,
+            isListening = isListening,
         )
     }
 }
@@ -142,6 +144,8 @@ private fun ChatBody(
     ttsController: TtsController,
     onStopSpeak: () -> Unit,
     voiceInputController: VoiceInputController,
+    speakingId: String? = null,
+    isListening: Boolean = false,
 ) {
     val palette = LocalAnoxPalette.current
     val listState = rememberLazyListState()

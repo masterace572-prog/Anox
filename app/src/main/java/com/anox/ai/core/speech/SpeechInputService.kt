@@ -129,7 +129,6 @@ class SpeechInputService(private val context: Context) {
         android.speech.SpeechRecognizer.ERROR_NETWORK -> SpeechError.NETWORK
         android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> SpeechError.TIMEOUT
         android.speech.SpeechRecognizer.ERROR_SERVER -> SpeechError.SERVER_ERROR
-        android.speech.SpeechRecognizer.ERROR_NOT_READY -> SpeechError.UNAVAILABLE
         android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> SpeechError.BUSY
         else -> SpeechError.UNKNOWN
     }

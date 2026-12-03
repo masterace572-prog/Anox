@@ -32,7 +32,7 @@ class TtsController @Inject constructor(
     val speakingId: StateFlow<String?> = ttsService.speakingId
 
     /** Engine availability status. */
-    val status: StateFlow<TtsStatus> = ttsService.status
+    val status: StateFlow<com.anox.ai.core.tts.TtsService.TtsStatus> = ttsService.status
 
     /**
      * Speak the content of [messageId]. Stops any current playback first.
