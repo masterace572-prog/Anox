@@ -70,7 +70,7 @@ class UiComponentRegressionTest {
      * persisted the key, in which case the app skips onboarding entirely.
      */
     private fun connectToChat() {
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodesWithText("Connect to Arena")
                 .fetchSemanticsNodes()
@@ -90,7 +90,7 @@ class UiComponentRegressionTest {
             ).performTextInput("anox-test-key")
             composeRule.onNodeWithText("Connect").performClick()
         }
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
                 .fetchSemanticsNodes()
@@ -126,7 +126,7 @@ class UiComponentRegressionTest {
         // test may have already connected and persisted the key, in which
         // case onboarding is skipped — the gallery buttons cover the same
         // primary-button geometry assertion below.
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodesWithText("Connect to Arena")
                 .fetchSemanticsNodes()

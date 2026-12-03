@@ -249,21 +249,25 @@ jobs:
             found=1
             echo "::group::${f}"
             python3 - "$f" <<'PY'
-          import sys, re
-          with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
-              data = fh.read()
-          # Print each failing testcase with its failure text, compactly.
-          for m in re.finditer(r'<testcase name="([^"]+)"[^>]*>(.*?)</testcase>', data, re.S):
-              name, body = m.group(1), m.group(2)
-              if "<failure" in body or "<error" in body:
-                  fm = re.search(r'<(?:failure|error)[^>]*>(.*?)</(?:failure|error)>', body, re.S)
-                  text = (fm.group(1) if fm else "").strip()
-                  text = " ".join(text.split())
-                  print(f"::error::{name}: {text[:3000]}")
-          # Also print suite summary.
-          sm = re.search(r'<testsuite name="([^"]+)" tests="(\d+)" failures="(\d+)"', data)
-          if sm:
-              print(f"::error::suite {sm.group(1)}: tests={sm.group(2)} failures={sm.group(3)}")
+          import sys, xml.etree.ElementTree as ET
+          # ElementTree handles self-closing <testcase/> elements correctly;
+          # a regex-based parser would let a passing testcase swallow the
+          # next testcase's failure body and mislabel the failure.
+          tree = ET.parse(sys.argv[1])
+          root = tree.getroot()
+          suite = root if root.tag == "testsuite" else root.find("testsuite")
+          if suite is not None:
+              for tc in suite.findall("testcase"):
+                  fail = tc.find("failure")
+                  if fail is None:
+                      fail = tc.find("error")
+                  if fail is not None:
+                      text = " ".join((fail.text or "").split())
+                      print(f"::error::{tc.get('name')}: {text[:3000]}")
+              print(
+                  f"::error::suite {suite.get('name')}: tests={suite.get('tests')} "
+                  f"failures={suite.get('failures')}"
+              )
           PY
             echo "::endgroup::"
           done < <(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null)
