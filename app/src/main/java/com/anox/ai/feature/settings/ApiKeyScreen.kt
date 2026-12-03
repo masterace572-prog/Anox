@@ -45,6 +45,7 @@ import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.domain.repository.ApiKeyRepository
+import com.anox.ai.domain.repository.ValidationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +75,12 @@ class ApiKeyViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _uiState.value = ApiKeyUiState(busy = true)
+            // Validate against Arena before persisting (requirements §3).
+            val result = apiKeyRepository.validateKey(trimmed)
+            if (result != ValidationResult.Valid) {
+                _uiState.value = ApiKeyUiState(error = true)
+                return@launch
+            }
             apiKeyRepository.saveKey(trimmed)
             _uiState.value = ApiKeyUiState(saved = true)
         }

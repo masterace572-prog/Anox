@@ -115,4 +115,33 @@ class MarkdownParserTest {
         assertTrue(MarkdownParser.parse("").isEmpty())
         assertTrue(MarkdownParser.parse("   \n\n  ").isEmpty())
     }
+
+    @Test
+    fun `task list items parse as checked and unchecked`() {
+        val blocks = MarkdownParser.parse("- [ ] unchecked item\n- [x] checked item\n- [X] also checked")
+        val tasks = blocks.filterIsInstance<MdBlock.TaskItem>()
+        assertEquals(3, tasks.size)
+        assertFalse(tasks[0].checked)
+        assertTrue(tasks[1].checked)
+        assertTrue(tasks[2].checked)
+        assertEquals("unchecked item", tasks[0].spans.joinToString("") { it.text })
+    }
+
+    @Test
+    fun `task list renders as checkbox not raw marker text`() {
+        // The raw [ ] / [x] marker must not appear as literal text in spans.
+        val blocks = MarkdownParser.parse("- [x] completed task")
+        val task = blocks.single() as MdBlock.TaskItem
+        assertFalse(task.spans.any { it.text.contains("[x]") })
+        assertTrue(task.checked)
+    }
+
+    @Test
+    fun `task list mixed with regular bullets`() {
+        val blocks = MarkdownParser.parse("- regular bullet\n- [ ] task\n- another bullet")
+        val taskCount = blocks.count { it is MdBlock.TaskItem }
+        val bulletCount = blocks.count { it is MdBlock.BulletItem }
+        assertEquals(1, taskCount)
+        assertEquals(2, bulletCount)
+    }
 }

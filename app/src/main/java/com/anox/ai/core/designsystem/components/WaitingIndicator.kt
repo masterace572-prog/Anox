@@ -39,9 +39,12 @@ fun WaitingIndicator(modifier: Modifier = Modifier, label: String? = null) {
                 tint = palette.inkMuted,
             )
         } else {
+            // Same 20dp footprint as the reduced-motion fallback so the label
+            // stays horizontally centred regardless of animation mode
+            // (requirements §17 B).
             AnoxLottie(
                 resId = R.raw.anox_waiting,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(20.dp),
                 loop = true,
                 tint = palette.inkMuted,
                 fallback = {

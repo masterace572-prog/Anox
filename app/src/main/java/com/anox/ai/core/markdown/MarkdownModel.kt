@@ -33,6 +33,14 @@ sealed class MdBlock {
         val quoteDepth: Int = 0,
     ) : MdBlock()
 
+    /** Checkbox task item: `- [ ]` / `- [x]` (requirements §17 D). */
+    data class TaskItem(
+        val spans: List<MdSpan>,
+        val depth: Int,
+        val checked: Boolean,
+        val quoteDepth: Int = 0,
+    ) : MdBlock()
+
     data class NumberedItem(
         val spans: List<MdSpan>,
         val depth: Int,

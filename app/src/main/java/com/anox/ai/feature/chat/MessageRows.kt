@@ -246,6 +246,11 @@ private fun AssistantBlock(
                 onRegenerate = onRegenerate,
             )
         }
+
+        if (message.sources.isNotEmpty()) {
+            Spacer(Modifier.height(AnoxSpacing.sm))
+            SourcesSection(message.sources)
+        }
     }
 }
 

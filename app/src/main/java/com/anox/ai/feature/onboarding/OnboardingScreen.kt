@@ -57,6 +57,7 @@ import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.debug.CrashReporter
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.repository.ApiKeyRepository
+import com.anox.ai.domain.repository.ValidationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,7 +96,14 @@ class OnboardingViewModel @Inject constructor(
         CrashReporter.note("onboarding.connect.start")
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(saving = true, error = false)
-            // Real local persistence (encrypted at rest); no network calls in M1.
+            // Validate the credential against Arena before persisting it
+            // (requirements §3): a wrong key never reaches secure storage.
+            val result = apiKeyRepository.validateKey(trimmed)
+            if (result != ValidationResult.Valid) {
+                CrashReporter.note("onboarding.connect.validation_failed")
+                _uiState.value = _uiState.value.copy(saving = false, error = true)
+                return@launch
+            }
             CrashReporter.note("onboarding.connect.save_key")
             apiKeyRepository.saveKey(trimmed)
             CrashReporter.note("onboarding.connect.persist_flag")

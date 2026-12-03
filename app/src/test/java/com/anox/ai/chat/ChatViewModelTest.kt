@@ -84,6 +84,10 @@ class ChatViewModelTest {
         override fun stop() = Unit
         override fun regenerate() = Unit
 
+        override fun editAndResend(messageId: String, newText: String) = Unit
+
+        override fun setPreset(conversationId: String, preset: com.anox.ai.feature.chat.ConversationPreset) = Unit
+
         override fun deleteConversation(id: String) {
             state.update { it.copy(conversations = it.conversations.filterNot { c -> c.id == id }) }
         }

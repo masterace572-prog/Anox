@@ -34,7 +34,9 @@ object StorageModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AnoxDatabase =
-        Room.databaseBuilder(context, AnoxDatabase::class.java, "anox.db").build()
+        Room.databaseBuilder(context, AnoxDatabase::class.java, "anox.db")
+            .addMigrations(AnoxDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideConversationDao(database: AnoxDatabase): ConversationDao =

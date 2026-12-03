@@ -1,7 +1,10 @@
 package com.anox.ai.data.repository
 
+import com.anox.ai.core.search.SearchBehavior
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.model.AnoxSettings
+import com.anox.ai.domain.model.EnglishDifficulty
+import com.anox.ai.domain.model.ExplanationLanguage
 import com.anox.ai.domain.model.ThemeMode
 import com.anox.ai.domain.repository.SettingsRepository
 import javax.inject.Inject
@@ -21,4 +24,16 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setHapticsEnabled(enabled: Boolean) =
         settingsDataStore.setHapticsEnabled(enabled)
+
+    override suspend fun setExplanationLanguage(language: ExplanationLanguage) =
+        settingsDataStore.setExplanationLanguage(language)
+
+    override suspend fun setEnglishDifficulty(difficulty: EnglishDifficulty) =
+        settingsDataStore.setEnglishDifficulty(difficulty)
+
+    override suspend fun setSearchBehavior(behavior: SearchBehavior) =
+        settingsDataStore.setSearchBehavior(behavior)
+
+    override suspend fun setSearchAvailable(available: Boolean) =
+        settingsDataStore.setSearchAvailable(available)
 }

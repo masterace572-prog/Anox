@@ -8,6 +8,7 @@ import com.anox.ai.core.network.ApiKeyProvider
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /**
  * Secure at-rest storage for the user's Arena API key (PRD 20).
@@ -25,6 +26,10 @@ class ApiKeyStore @Inject constructor(
     override suspend fun getApiKey(): String? = read()
 
     suspend fun hasKey(): Boolean = read() != null
+
+    /** Reactive key-presence flow (for UI provisioning state). */
+    val hasKeyFlow: kotlinx.coroutines.flow.Flow<Boolean>
+        get() = dataStore.data.map { prefs -> prefs[BLOB] != null }
 
     suspend fun save(plainKey: String) {
         val normalized = plainKey.trim()

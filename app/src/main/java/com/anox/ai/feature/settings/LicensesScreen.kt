@@ -35,7 +35,7 @@ private data class LicenseEntry(
 
 private val entries = listOf(
     LicenseEntry(R.string.license_inter, R.string.license_inter, "SIL OFL 1.1", R.raw.license_inter_ofl),
-    LicenseEntry(R.string.license_jetbrains, R.string.license_jetbrains, "SIL OFL 2.1", R.raw.license_jetbrainsmono_ofl),
+    LicenseEntry(R.string.license_jetbrains, R.string.license_jetbrains, "SIL OFL 1.1", R.raw.license_jetbrainsmono_ofl),
     LicenseEntry(R.string.license_lottie, null, "Apache 2.0"),
     LicenseEntry(R.string.license_okhttp, null, "Apache 2.0"),
     LicenseEntry(R.string.license_kotlinx, null, "Apache 2.0"),

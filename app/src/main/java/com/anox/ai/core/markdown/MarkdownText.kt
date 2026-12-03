@@ -81,6 +81,7 @@ private fun MarkdownBlock(
         is MdBlock.Paragraph -> ParagraphBlock(block)
         is MdBlock.BulletItem -> ListItemBlock(block)
         is MdBlock.NumberedItem -> ListItemBlock(block)
+        is MdBlock.TaskItem -> TaskItemBlock(block)
         is MdBlock.CodeBlock -> CodeBlockView(block, copyCode)
         is MdBlock.Table -> TableView(block)
         is MdBlock.ThematicBreak -> ThematicBreakView()
@@ -102,7 +103,10 @@ private fun HeadingBlock(block: MdBlock.Heading) {
         2 -> AnoxTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
         else -> AnoxTypography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
     }
-    val topPad = if (block.level <= 2) AnoxSpacing.md else AnoxSpacing.sm
+    // Consistent vertical rhythm: a heading's top pad matches the paragraph
+    // bottom pad so there is no perceived "blank area" before a heading
+    // (requirements §17 A — root-cause fix).
+    val topPad = AnoxSpacing.sm
     Text(
         text = buildSpans(block.spans, palette.inkPrimary, style),
         style = style,
@@ -188,6 +192,40 @@ private fun ListItemBlock(block: MdBlock) {
     }
 
     if (quoteDepth > 0) QuoteRow(depth = quoteDepth) { row() } else row()
+}
+
+/**
+ * Task list item (requirements §17 D): renders a real checkbox glyph
+ * (☑/☐) instead of the raw `[x]` / `[ ]` marker text.
+ */
+@Composable
+private fun TaskItemBlock(block: MdBlock.TaskItem) {
+    val palette = LocalAnoxPalette.current
+    val base = AnoxTypography.bodyLarge
+    val row = @Composable {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 3.dp),
+        ) {
+            Text(
+                text = if (block.checked) "☑" else "☐",
+                style = base,
+                color = if (block.checked) palette.inkPrimary else palette.inkSecondary,
+                modifier = Modifier.padding(
+                    start = AnoxSpacing.sm + AnoxSpacing.md * block.depth.toFloat(),
+                    end = AnoxSpacing.xs,
+                ),
+            )
+            Text(
+                text = buildSpans(block.spans, palette.inkPrimary, base),
+                style = base,
+                color = if (block.checked) palette.inkMuted else palette.inkPrimary,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    if (block.quoteDepth > 0) QuoteRow(depth = block.quoteDepth) { row() } else row()
 }
 
 /** Left hairline rail for block-quote depth (no background cards). The

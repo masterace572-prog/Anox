@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.anox.ai.core.connectivity.ConnectivityMonitor
 import com.anox.ai.core.debug.CrashReporter
+import com.anox.ai.core.search.SearchSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,8 @@ data class UiMessage(
     val content: String,
     val status: MessageStatus,
     val attachments: List<EngineAttachment> = emptyList(),
+    val sources: List<SearchSource> = emptyList(),
+    val errorKind: com.anox.ai.core.designsystem.components.AnoxErrorKind? = null,
 )
 
 /**
@@ -34,11 +37,14 @@ data class ChatUiState(
     val pendingAttachments: List<EngineAttachment> = emptyList(),
     val online: Boolean = true,
     val isEmptyConversation: Boolean = true,
+    /** Selected preset for the active conversation (requirements §15). */
+    val preset: ConversationPreset = ConversationPreset.DEFAULT,
 )
 
 /**
- * Chat presentation layer. Talks only to [ChatEngine] (mock in M1) and
- * [ConnectivityObserver] — no network, no production repositories.
+ * Chat presentation layer. Talks only to [ChatEngine] (the real Arena-backed
+ * engine in M2) and [ConnectivityObserver] — no network, no production
+ * repositories.
  */
 @HiltViewModel
 class ChatViewModel @Inject constructor(
@@ -71,6 +77,8 @@ class ChatViewModel @Inject constructor(
                 content = m.content,
                 status = m.status,
                 attachments = m.attachments,
+                sources = m.sources,
+                errorKind = m.errorKind,
             )
         }
         ChatUiState(
@@ -82,6 +90,7 @@ class ChatViewModel @Inject constructor(
             pendingAttachments = attachments,
             online = online,
             isEmptyConversation = state.activeId == null || messages.isEmpty(),
+            preset = state.activeId?.let { state.presets[it] } ?: ConversationPreset.DEFAULT,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -98,6 +107,13 @@ class ChatViewModel @Inject constructor(
     fun deleteConversation(id: String) = engine.deleteConversation(id)
 
     fun renameConversation(id: String, title: String) = engine.renameConversation(id, title)
+
+    // --- preset (requirements §15) ----------------------------------------
+
+    fun setPreset(preset: ConversationPreset) {
+        val id = uiState.value.activeId ?: newChat()
+        engine.setPreset(id, preset)
+    }
 
     // --- composer ----------------------------------------------------------
 
@@ -138,6 +154,10 @@ class ChatViewModel @Inject constructor(
     fun stopGeneration() = engine.stop()
 
     fun regenerate() = engine.regenerate()
+
+    fun editAndResend(messageId: String, newText: String) {
+        engine.editAndResend(messageId, newText)
+    }
 
     fun clearAll() {
         pendingAttachments.value = emptyList()

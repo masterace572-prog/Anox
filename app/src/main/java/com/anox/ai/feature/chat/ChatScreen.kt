@@ -2,10 +2,10 @@ package com.anox.ai.feature.chat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,7 +48,9 @@ import com.anox.ai.core.designsystem.components.InlineBanner
 import com.anox.ai.core.designsystem.components.SuggestionChip
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
+import com.anox.ai.core.search.SearchSource
 import com.anox.ai.feature.chat.mock.MockContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -145,6 +147,11 @@ private fun ChatBody(
             isEmpty = state.isEmptyConversation,
             onMenu = onOpenMenu,
             onNewChat = { viewModel.newChat() },
+        )
+
+        PresetChips(
+            current = state.preset,
+            onSelect = viewModel::setPreset,
         )
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -278,6 +285,117 @@ private fun ChatHeader(
                 contentDescription = stringResourceNewChat(),
                 icon = { AnoxIcon(R.drawable.ic_square_pen, size = 20.dp, tint = palette.inkPrimary) },
             )
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+
+/**
+ * Conversation preset chips (requirements §15): General / English Tutor /
+ * Cabin Crew / Study. These are prompt presets over the same router — no
+ * model selector. A subtle indicator shows the active preset.
+ */
+@Composable
+private fun PresetChips(
+    current: ConversationPreset,
+    onSelect: (ConversationPreset) -> Unit,
+) {
+    val palette = LocalAnoxPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AnoxSpacing.md, vertical = AnoxSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xs),
+    ) {
+        ConversationPreset.entries.forEach { preset ->
+            val selected = preset == current
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(AnoxShape.radiusXs))
+                    .background(
+                        if (selected) palette.surfaceContainerHighest
+                        else palette.surfaceContainer,
+                    )
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = { onSelect(preset) },
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(preset.shortLabelRes),
+                    style = AnoxTypography.labelMedium,
+                    color = if (selected) palette.inkPrimary else palette.inkSecondary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Compact collapsed sources section (requirements §13): real retrieved
+ * links shown under an assistant answer. Only links actually retrieved are
+ * ever displayed — never fabricated.
+ */
+@Composable
+fun SourcesSection(
+    sources: List<SearchSource>,
+    modifier: Modifier = Modifier,
+) {
+    if (sources.isEmpty()) return
+    val palette = LocalAnoxPalette.current
+    Column(modifier) {
+        Text(
+            text = stringResource(R.string.search_sources_header),
+            style = AnoxTypography.labelSmall,
+            color = palette.inkMuted,
+            modifier = Modifier.padding(top = AnoxSpacing.sm, bottom = AnoxSpacing.xs),
+        )
+        sources.forEach { source ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = {
+                            runCatching {
+                                val context = androidx.compose.ui.platform.LocalContext.current
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(source.url),
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                    .padding(vertical = AnoxSpacing.xxs),
+            ) {
+                AnoxIcon(
+                    R.drawable.ic_external_link,
+                    size = 14.dp,
+                    tint = palette.inkMuted,
+                )
+                Column(Modifier.padding(start = 6.dp)) {
+                    Text(
+                        text = source.title.ifBlank { source.url },
+                        style = AnoxTypography.labelSmall,
+                        color = palette.inkSecondary,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = source.url,
+                        style = AnoxTypography.labelSmall,
+                        color = palette.inkMuted,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

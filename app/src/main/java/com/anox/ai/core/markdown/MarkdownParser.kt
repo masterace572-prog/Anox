@@ -106,7 +106,7 @@ object MarkdownParser {
             if (bullet != null || ordered != null) {
                 val listLines = mutableListOf<String>()
                 while (i < lines.size &&
-                    (BULLET_REGEX.find(lines[i]) != null || ORDERED_REGEX.find(lines[i]) != null)
+                    (isBulletLine(lines[i]) || ORDERED_REGEX.find(lines[i]) != null)
                 ) {
                     listLines += lines[i]
                     i++
@@ -126,7 +126,7 @@ object MarkdownParser {
                     FENCE_REGEX.find(nextTrimmed) != null ||
                     HR_REGEX.matches(nextTrimmed) ||
                     nextTrimmed.startsWith(">") ||
-                    BULLET_REGEX.find(next) != null ||
+                    isBulletLine(next) ||
                     ORDERED_REGEX.find(next) != null
                 ) {
                     break
@@ -166,12 +166,20 @@ object MarkdownParser {
                 val number = ordered.groupValues[1].toIntOrNull() ?: 1
                 val text = ordered.groupValues[2].trim()
                 items += MdBlock.NumberedItem(parseInline(text), depth, number)
-            } else {
-                val bullet = BULLET_REGEX.find(line) ?: continue
-                val marker = bullet.groupValues[1]
-                val text = bullet.groupValues[2].trim()
-                items += MdBlock.BulletItem(parseInline(text), depth, marker)
+                continue
             }
+            // Task list item: - [ ] / - [x] (requirements §17 D).
+            val task = TASK_REGEX.find(line)
+            if (task != null) {
+                val checked = task.groupValues[1].equals("x", ignoreCase = true)
+                val text = task.groupValues[2].trim()
+                items += MdBlock.TaskItem(parseInline(text), depth, checked)
+                continue
+            }
+            val bullet = BULLET_REGEX.find(line) ?: continue
+            val marker = bullet.groupValues[1]
+            val text = bullet.groupValues[2].trim()
+            items += MdBlock.BulletItem(parseInline(text), depth, marker)
         }
         return items
     }
@@ -310,6 +318,11 @@ object MarkdownParser {
     private val HEADING_REGEX = Regex("^(#{1,6})\\s+(.*)$")
     private val HR_REGEX = Regex("^(-{3,}|\\*{3,}|_{3,})$")
     private val BULLET_REGEX = Regex("^\\s*([-*+])\\s+(.*)$")
+    private val TASK_REGEX = Regex("^\\s*[-*+]\\s+\\[([ xX])\\]\\s+(.*)$")
     private val ORDERED_REGEX = Regex("^\\s*(\\d+)[.)]\\s+(.*)$")
     private val TABLE_SEP_REGEX = Regex("^\\|?\\s*:?-{1,}:?\\s*(\\|\\s*:?-{1,}:?\\s*)*\\|?$")
+
+    /** True when the line starts a bullet (including task items). */
+    private fun isBulletLine(line: String): Boolean =
+        BULLET_REGEX.find(line) != null || TASK_REGEX.find(line) != null
 }

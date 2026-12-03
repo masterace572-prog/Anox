@@ -39,7 +39,10 @@ import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
+import com.anox.ai.domain.model.EnglishDifficulty
+import com.anox.ai.domain.model.ExplanationLanguage
 import com.anox.ai.domain.model.ThemeMode
+import com.anox.ai.core.search.SearchBehavior
 
 /**
  * Settings (PRD 11): concise grouped rows on the page background —
@@ -59,6 +62,7 @@ fun SettingsScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val keyLabel by viewModel.keyLabel.collectAsStateWithLifecycle()
+    val hasKey by viewModel.hasKey.collectAsStateWithLifecycle()
 
     // Re-read the masked key whenever this screen (re)appears, e.g. after
     // returning from the API key editor.
@@ -68,6 +72,9 @@ fun SettingsScreen(
     var showTextDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showDifficultyDialog by remember { mutableStateOf(false) }
+    var showSearchDialog by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -113,14 +120,67 @@ fun SettingsScreen(
                 },
             )
 
-            SectionHeader(stringResource(R.string.settings_section_connection))
+            SectionHeader(stringResource(R.string.settings_section_learning))
 
             SettingsRow(
-                iconRes = R.drawable.ic_key,
-                title = stringResource(R.string.settings_arena_key),
-                value = keyLabel ?: stringResource(R.string.onboarding_key_hint),
-                onClick = onOpenApiKey,
+                iconRes = R.drawable.ic_globe,
+                title = stringResource(R.string.settings_explanation_language),
+                value = when (settings.explanationLanguage) {
+                    ExplanationLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
+                    ExplanationLanguage.HINDI -> stringResource(R.string.settings_language_hindi)
+                    ExplanationLanguage.PUNJABI -> stringResource(R.string.settings_language_punjabi)
+                },
+                onClick = { showLanguageDialog = true },
             )
+            SettingsRow(
+                iconRes = R.drawable.ic_book_open,
+                title = stringResource(R.string.settings_english_difficulty),
+                value = when (settings.englishDifficulty) {
+                    EnglishDifficulty.BEGINNER -> stringResource(R.string.settings_difficulty_beginner)
+                    EnglishDifficulty.INTERMEDIATE -> stringResource(R.string.settings_difficulty_intermediate)
+                    EnglishDifficulty.ADVANCED -> stringResource(R.string.settings_difficulty_advanced)
+                },
+                showDivider = false,
+                onClick = { showDifficultyDialog = true },
+            )
+
+            SectionHeader(stringResource(R.string.search_label))
+
+            SettingsRow(
+                iconRes = R.drawable.ic_search,
+                title = stringResource(R.string.search_behavior),
+                value = when (settings.searchBehavior) {
+                    SearchBehavior.AUTO -> stringResource(R.string.search_behavior_auto)
+                    SearchBehavior.SEARCH -> stringResource(R.string.search_behavior_search)
+                    SearchBehavior.OFF -> stringResource(R.string.search_behavior_off)
+                },
+                onClick = { showSearchDialog = true },
+            )
+            SettingsRow(
+                iconRes = R.drawable.ic_info,
+                title = stringResource(R.string.search_label),
+                subtitle = if (settings.searchAvailable) {
+                    stringResource(R.string.search_behavior_auto)
+                } else {
+                    stringResource(R.string.search_unavailable)
+                },
+                showDivider = false,
+                onClick = { /* Search availability is set at provisioning time */ },
+            )
+
+            // The API key row is shown only before provisioning. Once a key
+            // is stored, no API-key controls appear in normal settings
+            // (requirements §3).
+            if (!hasKey) {
+                SectionHeader(stringResource(R.string.settings_section_connection))
+                SettingsRow(
+                    iconRes = R.drawable.ic_key,
+                    title = stringResource(R.string.settings_arena_key),
+                    value = keyLabel ?: stringResource(R.string.onboarding_key_hint),
+                    onClick = onOpenApiKey,
+                )
+            }
+
             SectionHeader(stringResource(R.string.settings_section_data))
 
             SettingsRow(
@@ -146,7 +206,7 @@ fun SettingsScreen(
             SettingsRow(
                 iconRes = R.drawable.ic_info,
                 title = stringResource(R.string.settings_about),
-                value = "1.0.0 (M1)",
+                value = "1.0.0",
                 onClick = { showPrivacyDialog = true },
             )
             SettingsRow(
@@ -165,7 +225,7 @@ fun SettingsScreen(
                 SettingsRow(
                     iconRes = R.drawable.ic_monitor,
                     title = "UI Preview",
-                    subtitle = "Mock content only — no Arena credits",
+                    subtitle = "Debug build only — mock content, no Arena credits",
                     showDivider = false,
                     onClick = onOpenPreview,
                 )
@@ -224,10 +284,61 @@ fun SettingsScreen(
     if (showPrivacyDialog) {
         AnoxDialog(
             title = stringResource(R.string.settings_privacy),
-            message = stringResource(R.string.onboarding_disclosure),
+            message = stringResource(R.string.privacy_disclosure),
             confirmLabel = "Close",
             onConfirm = { showPrivacyDialog = false },
             onDismiss = { showPrivacyDialog = false },
+        )
+    }
+
+    if (showLanguageDialog) {
+        OptionPickerDialog(
+            title = stringResource(R.string.settings_explanation_language),
+            options = listOf(
+                ExplanationLanguage.ENGLISH to stringResource(R.string.settings_language_english),
+                ExplanationLanguage.HINDI to stringResource(R.string.settings_language_hindi),
+                ExplanationLanguage.PUNJABI to stringResource(R.string.settings_language_punjabi),
+            ),
+            current = settings.explanationLanguage,
+            onDismiss = { showLanguageDialog = false },
+            onSelect = {
+                viewModel.setExplanationLanguage(it)
+                showLanguageDialog = false
+            },
+        )
+    }
+
+    if (showDifficultyDialog) {
+        OptionPickerDialog(
+            title = stringResource(R.string.settings_english_difficulty),
+            options = listOf(
+                EnglishDifficulty.BEGINNER to stringResource(R.string.settings_difficulty_beginner),
+                EnglishDifficulty.INTERMEDIATE to stringResource(R.string.settings_difficulty_intermediate),
+                EnglishDifficulty.ADVANCED to stringResource(R.string.settings_difficulty_advanced),
+            ),
+            current = settings.englishDifficulty,
+            onDismiss = { showDifficultyDialog = false },
+            onSelect = {
+                viewModel.setEnglishDifficulty(it)
+                showDifficultyDialog = false
+            },
+        )
+    }
+
+    if (showSearchDialog) {
+        OptionPickerDialog(
+            title = stringResource(R.string.search_behavior),
+            options = listOf(
+                SearchBehavior.AUTO to stringResource(R.string.search_behavior_auto),
+                SearchBehavior.SEARCH to stringResource(R.string.search_behavior_search),
+                SearchBehavior.OFF to stringResource(R.string.search_behavior_off),
+            ),
+            current = settings.searchBehavior,
+            onDismiss = { showSearchDialog = false },
+            onSelect = {
+                viewModel.setSearchBehavior(it)
+                showSearchDialog = false
+            },
         )
     }
 }
@@ -360,6 +471,63 @@ private fun TextSizeDialog(
                     ) {
                         Text(
                             text = "${(scale * 100).toInt()}%",
+                            style = AnoxTypography.titleSmall,
+                            color = palette.inkPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (selected) {
+                            AnoxIcon(
+                                R.drawable.ic_check,
+                                size = 18.dp,
+                                tint = palette.inkPrimary,
+                                contentDescription = "Selected",
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
+
+/**
+ * Reusable single-choice picker dialog for learning and search settings
+ * (requirements §18): a list of options with a check on the current one.
+ */
+@Composable
+private fun <T> OptionPickerDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    current: T,
+    onDismiss: () -> Unit,
+    onSelect: (T) -> Unit,
+) {
+    val palette = LocalAnoxPalette.current
+    AnoxDialog(
+        title = title,
+        onDismiss = onDismiss,
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                options.forEach { (value, label) ->
+                    val selected = value == current
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(AnoxShape.radiusSm))
+                            .background(
+                                if (selected) palette.surfaceContainerHighest
+                                else palette.surface,
+                            )
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSelect(value) },
+                            )
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = label,
                             style = AnoxTypography.titleSmall,
                             color = palette.inkPrimary,
                             modifier = Modifier.weight(1f),

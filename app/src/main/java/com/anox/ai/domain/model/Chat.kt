@@ -1,5 +1,7 @@
 package com.anox.ai.domain.model
 
+import com.anox.ai.core.search.SearchSource
+
 /**
  * Domain models: immutable, framework-free (PRD 21).
  * Persistence details (Room) and transport details (Arena DTOs) are mapped at
@@ -34,6 +36,8 @@ data class Conversation(
     val updatedAt: Long,
     val draftText: String? = null,
     val lastScrollPosition: Int = 0,
+    /** Selected preset name (requirements §15); null → GENERAL. */
+    val presetName: String = "GENERAL",
 )
 
 data class Message(
@@ -47,6 +51,8 @@ data class Message(
     val finishReason: String? = null,
     val publicReasoningSummary: String? = null,
     val traceId: String? = null,
+    /** Retrieved web sources attached to this message (citations). */
+    val sources: List<SearchSource> = emptyList(),
 )
 
 /** Appearance settings (PRD 14, 17). Dark is the default on first launch. */
@@ -57,8 +63,23 @@ enum class ThemeMode {
     AMOLED,
 }
 
+/** Explanation languages for educational assistance (requirements §5/§18). */
+enum class ExplanationLanguage { ENGLISH, HINDI, PUNJABI }
+
+/** English difficulty default (requirements §5/§18). */
+enum class EnglishDifficulty { BEGINNER, INTERMEDIATE, ADVANCED }
+
 data class AnoxSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val textScale: Float = 1.0f,
     val hapticsEnabled: Boolean = true,
+    /** Preferred explanation language (requirements §18 Learning). */
+    val explanationLanguage: ExplanationLanguage = ExplanationLanguage.ENGLISH,
+    /** Default English difficulty for tutor practice (requirements §18). */
+    val englishDifficulty: EnglishDifficulty = EnglishDifficulty.INTERMEDIATE,
+    /** Default web-search behavior (requirements §10/§18). */
+    val searchBehavior: com.anox.ai.core.search.SearchBehavior =
+        com.anox.ai.core.search.SearchBehavior.AUTO,
+    /** Whether a search provider is configured/available (requirements §13). */
+    val searchAvailable: Boolean = false,
 )

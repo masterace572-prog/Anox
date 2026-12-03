@@ -18,6 +18,8 @@ data class ConversationEntity(
     val updatedAt: Long,
     val draftText: String? = null,
     val lastScrollPosition: Int = 0,
+    /** Selected conversation preset (requirements §15); persisted per chat. */
+    val preset: String = "GENERAL",
 )
 
 @Entity(
@@ -48,6 +50,8 @@ data class MessageEntity(
     val finishReason: String? = null,
     val publicReasoningSummary: String? = null,
     val traceId: String? = null,
+    /** JSON-encoded [com.anox.ai.core.search.SearchSource] list (citations). */
+    val sources: String? = null,
 )
 
 @Entity(

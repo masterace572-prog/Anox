@@ -1,7 +1,7 @@
 package com.anox.ai.di
 
 import com.anox.ai.feature.chat.ChatEngine
-import com.anox.ai.feature.chat.mock.MockChatEngine
+import com.anox.ai.feature.chat.arena.ArenaChatEngine
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -11,9 +11,9 @@ import javax.inject.Singleton
 /**
  * Chat engine binding (PRD 12.1).
  *
- * M1: local [MockChatEngine] — canned responses, no network, no credits.
- * M2 replaces this single binding with the Arena-backed implementation;
- * UI code does not change.
+ * M2: real [ArenaChatEngine] — live Arena Router streaming, Room persistence,
+ * real error handling. The UI layer talks only to the [ChatEngine] interface,
+ * so swapping engines never touches screen code.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -21,5 +21,5 @@ abstract class ChatEngineModule {
 
     @Binds
     @Singleton
-    abstract fun bindChatEngine(impl: MockChatEngine): ChatEngine
+    abstract fun bindChatEngine(impl: ArenaChatEngine): ChatEngine
 }

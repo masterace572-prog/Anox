@@ -17,6 +17,59 @@
     <string name="empty_suggestion_draft">Draft</string>
     <string name="empty_suggestion_code">Write code</string>
     <string name="empty_suggestion_explain">Explain</string>
+    <string name="empty_suggestion_learn_english">Learn English</string>
+    <string name="empty_suggestion_interview_prep">Interview prep</string>
+    <string name="empty_suggestion_study">Study</string>
+
+    <!-- Conversation presets (requirements §5/§7/§8/§15) -->
+    <string name="preset_general">General</string>
+    <string name="preset_general_short">General</string>
+    <string name="preset_english_tutor">English Tutor</string>
+    <string name="preset_english_tutor_short">Tutor</string>
+    <string name="preset_cabin_crew">Cabin Crew Interview</string>
+    <string name="preset_cabin_crew_short">Crew</string>
+    <string name="preset_study">Study Assistant</string>
+    <string name="preset_study_short">Study</string>
+    <string name="preset_indicator_label">Mode</string>
+
+    <!-- Web search (requirements §9–§13) -->
+    <string name="search_label">Web search</string>
+    <string name="search_behavior">Search behaviour</string>
+    <string name="search_behavior_auto">Automatic</string>
+    <string name="search_behavior_search">Always search</string>
+    <string name="search_behavior_off">Off</string>
+    <string name="search_status_searching">Searching the web</string>
+    <string name="search_status_reading">Reading sources</string>
+    <string name="search_status_preparing">Preparing response</string>
+    <string name="search_sources_header">Sources</string>
+    <string name="search_sources_empty">No sources retrieved</string>
+    <string name="search_unavailable">Web search is not configured</string>
+    <string name="search_configure">Configure search</string>
+
+    <!-- Voice / TTS (requirements §14) -->
+    <string name="tts_speak">Speak</string>
+    <string name="tts_stop">Stop speaking</string>
+    <string name="tts_voice_label">Pronunciation voice</string>
+    <string name="tts_speed_label">Speech speed</string>
+    <string name="tts_speed_normal">Normal</string>
+    <string name="tts_speed_slower">Slower</string>
+    <string name="tts_voice_unavailable">Voice not available on this device</string>
+    <string name="tts_voice_requested">A requested voice language isn\'t installed on this device.</string>
+
+    <!-- Learning settings (requirements §5/§18) -->
+    <string name="settings_section_learning">Learning</string>
+    <string name="settings_explanation_language">Explanation language</string>
+    <string name="settings_english_difficulty">English difficulty</string>
+    <string name="settings_difficulty_beginner">Beginner</string>
+    <string name="settings_difficulty_intermediate">Intermediate</string>
+    <string name="settings_difficulty_advanced">Advanced</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">Hindi</string>
+    <string name="settings_language_punjabi">Punjabi</string>
+
+    <!-- Privacy disclosure (requirements §19) -->
+    <string name="privacy_disclosure_title">Privacy</string>
+    <string name="privacy_disclosure">Anox keeps conversations and attachments on this device only. No analytics or remote crash reporting is used. Your prompts and document text are sent to Arena for processing; when web search is enabled, search queries may be sent to the search provider. Search is never enabled with a shared credential.</string>
 
     <!-- Composer -->
     <string name="composer_placeholder">Message Anox</string>
@@ -25,7 +78,7 @@
     <string name="composer_stop">Stop generating</string>
     <string name="composer_paste_text">Paste text</string>
     <string name="composer_remove_attachment">Remove attachment</string>
-    <string name="composer_attachment_too_large">File too large (30 MB limit)</string>
+    <string name="composer_attachment_too_large">File too large (20 MB limit)</string>
 
     <!-- Message actions -->
     <string name="action_copy">Copy</string>
@@ -72,7 +125,7 @@
     <string name="error_doc_unsupported_title">Unsupported document</string>
     <string name="error_doc_unsupported_desc">This file type can\'t be read. Try PDF, DOCX, TXT or MD.</string>
     <string name="error_doc_too_large_title">Document too large</string>
-    <string name="error_doc_too_large_desc">Files must be 30 MB or smaller.</string>
+    <string name="error_doc_too_large_desc">Files must be 20 MB or smaller.</string>
     <string name="error_doc_extract_title">Extraction failed</string>
     <string name="error_doc_extract_desc">We couldn\'t read this file\'s contents.</string>
     <string name="error_generic_title">Something went wrong</string>
@@ -128,7 +181,7 @@
     <!-- Licenses -->
     <string name="licenses_title">Open-source licenses</string>
     <string name="license_inter">Inter — SIL Open Font License 1.1</string>
-    <string name="license_jetbrains">JetBrains Mono — SIL Open Font License 2.1</string>
+    <string name="license_jetbrains">JetBrains Mono — SIL Open Font License 1.1</string>
     <string name="license_lottie">Lottie (Airbnb) — Apache License 2.0</string>
     <string name="license_okhttp">OkHttp / Okio — Apache License 2.0</string>
     <string name="license_kotlinx">kotlinx.serialization — Apache License 2.0</string>

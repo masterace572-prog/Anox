@@ -43,9 +43,9 @@ import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 
-private const val MAX_ATTACHMENT_BYTES = 30L * 1024 * 1024 // PRD 10.2
+private const val MAX_ATTACHMENT_BYTES = 20L * 1024 * 1024 // requirements §16 (20 MB)
 private val TEXT_EXTENSIONS = setOf(
-    "txt", "md", "markdown", "json", "csv", "tsv", "log", "kt", "java", "py",
+    "txt", "md", "markdown", "prd", "json", "csv", "tsv", "log", "kt", "java", "py",
     "js", "ts", "tsx", "jsx", "xml", "yml", "yaml", "toml", "ini", "sql", "sh",
 )
 
@@ -125,7 +125,7 @@ fun AttachmentSheet(
             SheetAction(
                 icon = R.drawable.ic_file,
                 title = "Choose a file",
-                subtitle = "PDF, DOCX, TXT, MD — up to 30 MB",
+                subtitle = "PDF, DOCX, TXT, MD — up to 20 MB",
                 onClick = {
                     tick()
                     picker.launch(arrayOf("*/*"))
