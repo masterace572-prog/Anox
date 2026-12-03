@@ -26,8 +26,7 @@ class BraveSearchProvider(
     private val baseUrl: String = DEFAULT_BASE_URL,
 ) : SearchProvider {
 
-    override val configured: Boolean
-        get() = credentialProvider.hasKey
+    override suspend fun isConfigured(): Boolean = credentialProvider.hasKey()
 
     override suspend fun search(query: String, limit: Int): List<SearchResult> {
         val token = credentialProvider.getToken() ?: return emptyList()

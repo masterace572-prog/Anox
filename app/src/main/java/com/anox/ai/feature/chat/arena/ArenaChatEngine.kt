@@ -246,7 +246,7 @@ class ArenaChatEngine @Inject constructor(
 
                 // 2. Web search (only when configured and not OFF).
                 val behavior = settingsRepository.settings.first().searchBehavior
-                val sources = if (behavior != SearchBehavior.OFF && searchProvider.configured) {
+                val sources = if (behavior != SearchBehavior.OFF && searchProvider.isConfigured()) {
                     runSearch(trimmed, behavior)
                 } else emptyList()
 

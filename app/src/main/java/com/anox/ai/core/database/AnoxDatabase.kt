@@ -1,8 +1,8 @@
 package com.anox.ai.core.database
 
 import androidx.room.Database
-import androidx.room.Migration
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 
 /**
  * Anox database (PRD 18).

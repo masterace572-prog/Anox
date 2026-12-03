@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
 
 /** Supplies the owner-provisioned search-provider token (never logged). */
 interface SearchCredentialProvider {
-    val hasKey: Boolean
+    suspend fun hasKey(): Boolean
     suspend fun getToken(): String?
 }
 
@@ -27,8 +27,7 @@ class SearchCredentialStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) : SearchCredentialProvider {
 
-    override val hasKey: Boolean
-        get() = runCatching { read() != null }.getOrDefault(false)
+    override suspend fun hasKey(): Boolean = read() != null
 
     override suspend fun getToken(): String? = read()
 

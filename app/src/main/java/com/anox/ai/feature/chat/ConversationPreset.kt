@@ -1,5 +1,7 @@
 package com.anox.ai.feature.chat
 
+import com.anox.ai.R
+
 /**
  * Conversation presets (requirements §5/§7/§8/§15).
  *

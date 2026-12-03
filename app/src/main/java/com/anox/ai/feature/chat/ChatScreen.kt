@@ -355,6 +355,7 @@ fun SourcesSection(
             modifier = Modifier.padding(top = AnoxSpacing.sm, bottom = AnoxSpacing.xs),
         )
         sources.forEach { source ->
+            val clickContext = androidx.compose.ui.platform.LocalContext.current
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -364,8 +365,7 @@ fun SourcesSection(
                         indication = null,
                         onClick = {
                             runCatching {
-                                val context = androidx.compose.ui.platform.LocalContext.current
-                                context.startActivity(
+                                clickContext.startActivity(
                                     android.content.Intent(
                                         android.content.Intent.ACTION_VIEW,
                                         android.net.Uri.parse(source.url),

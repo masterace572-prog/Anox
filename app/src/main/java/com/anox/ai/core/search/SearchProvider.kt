@@ -14,7 +14,7 @@ package com.anox.ai.core.search
 interface SearchProvider {
 
     /** True when a valid provider credential is present and usable. */
-    val configured: Boolean
+    suspend fun isConfigured(): Boolean
 
     /**
      * Run one bounded search query. Implementations must enforce their own
@@ -30,6 +30,6 @@ interface SearchProvider {
  * search when search is unavailable (requirements §10).
  */
 object UnconfiguredSearchProvider : SearchProvider {
-    override val configured: Boolean = false
+    override suspend fun isConfigured(): Boolean = false
     override suspend fun search(query: String, limit: Int): List<SearchResult> = emptyList()
 }
