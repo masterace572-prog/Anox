@@ -455,7 +455,7 @@ class ArenaChatEngine @Inject constructor(
     }
 
     private suspend fun buildSystemPrompt(preset: ConversationPreset): String {
-        val base = PresetSystemPrompts.for(preset)
+        val base = PresetSystemPrompts.forPreset(preset)
         val settings = settingsRepository.settings.first()
         val extra = StringBuilder()
         if (preset == ConversationPreset.ENGLISH_TUTOR) {

@@ -104,7 +104,7 @@ object PresetSystemPrompts {
         the conversation — do not create separate artifacts unless asked.
     """.trimIndent()
 
-    fun for(preset: ConversationPreset): String = when (preset) {
+    fun forPreset(preset: ConversationPreset): String = when (preset) {
         ConversationPreset.GENERAL -> GENERAL
         ConversationPreset.ENGLISH_TUTOR -> ENGLISH_TUTOR
         ConversationPreset.CABIN_CREW -> CABIN_CREW
