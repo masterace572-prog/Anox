@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -29,6 +30,28 @@ class OnboardingToChatSmokeTest {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * Captures the current window as a PNG in the app's external files dir
+     * so the CI emulator step can pull it as an artifact (M1.2).
+     */
+    private fun captureScreen(name: String) {
+        composeRule.waitForIdle()
+        val view = composeRule.activity.findViewById<android.view.View>(android.R.id.content)
+        val dir = File(composeRule.activity.getExternalFilesDir(null), "screenshots").apply {
+            mkdirs()
+        }
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            view.width,
+            view.height,
+            android.graphics.Bitmap.Config.ARGB_8888,
+        )
+        view.draw(android.graphics.Canvas(bitmap))
+        File(dir, "$name.png").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        bitmap.recycle()
+    }
 
     /**
      * Waits for exactly one editable field scoped by [tag], and if the
@@ -81,6 +104,7 @@ class OnboardingToChatSmokeTest {
                 .isNotEmpty()
         }
         composeRule.onNodeWithText("Connect to Arena").assertIsDisplayed()
+        captureScreen("onboarding")
 
         // Dummy key — M1 must accept it without any Arena request.
         fieldNode("onboarding_key", "onboarding").performTextInput("anox-test-key")
