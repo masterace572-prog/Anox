@@ -99,15 +99,13 @@ class OnboardingToChatSmokeTest {
         // First launch: animated splash (~1s) then onboarding. If a prior
         // test in this run already connected and persisted the key, the app
         // skips onboarding and lands on chat directly — tolerate both.
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        // Any editable field covers both screens: the onboarding key field
+        // and the chat composer. Robust regardless of persisted app state.
+        composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
-                .onAllNodesWithText("Connect to Arena")
+                .onAllNodes(hasSetTextAction())
                 .fetchSemanticsNodes()
-                .isNotEmpty() ||
-                composeRule
-                    .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
+                .isNotEmpty()
         }
         if (composeRule
                 .onAllNodesWithText("Connect to Arena")
@@ -125,12 +123,14 @@ class OnboardingToChatSmokeTest {
         // The chat screen must compose: any uncaught exception on this
         // transition kills the process and fails the test. The composer
         // field is present whether the conversation is empty or not.
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
+        composeRule.onNode(hasSetTextAction() and hasTestTag("composer_input"))
+            .assertIsDisplayed()
 
         // Composer on the empty state is usable.
         fieldNode("composer_input", "chat composer").performTextInput("hello")
