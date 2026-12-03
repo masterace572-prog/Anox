@@ -226,7 +226,7 @@ jobs:
             echo "::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\n' '|')"
             echo "::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\n' '|')"
             exit $status
-SCRIPT
+          SCRIPT
           chmod +x run-instrumentation.sh
 
       - name: Run onboarding to chat smoke test on emulator
