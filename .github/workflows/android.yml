@@ -258,7 +258,7 @@ jobs:
                       continue
                   print(f"::error::{line[:800]}")
                   n += 1
-                  if n >= 120:
+                  if n >= 200:
                       break
           PY
             echo "::endgroup::"

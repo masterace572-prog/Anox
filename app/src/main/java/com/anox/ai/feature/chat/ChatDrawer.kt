@@ -93,6 +93,17 @@ fun ChatDrawer(
                 },
             )
 
+            // UI Preview (debug showcase; kept at the top so it is always
+            // reachable without scrolling the conversation list).
+            if (onOpenPreview != null) {
+                DrawerActionRow(
+                    icon = R.drawable.ic_monitor,
+                    label = "UI Preview",
+                    onClick = onOpenPreview,
+                    tint = palette.inkMuted,
+                )
+            }
+
             // Search
             AnoxTextField(
                 value = query,
@@ -177,14 +188,6 @@ fun ChatDrawer(
                 }
             }
 
-            if (onOpenPreview != null) {
-                DrawerActionRow(
-                    icon = R.drawable.ic_monitor,
-                    label = "UI Preview",
-                    onClick = onOpenPreview,
-                    tint = palette.inkMuted,
-                )
-            }
             DrawerActionRow(
                 icon = R.drawable.ic_settings,
                 label = "Settings",
