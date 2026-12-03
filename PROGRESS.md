@@ -177,6 +177,99 @@ XML/Logcat dump (including Kotlin `e: file:///…` compiler lines), and an
 
 ---
 
+## Session 2026-12-02 — M1.2: Premium UI Refinement
+
+Visual craftsmanship pass over the M1 screens after on-device review on a
+Samsung Galaxy S24. **No architecture, networking, security, crash
+reporting or data changes** — pure UI refinement on the existing
+components and layouts.
+
+### 1. Shared button defect (fixed centrally)
+The button primitive had no horizontal content padding and collapsed to a
+narrow pill while loading. New `AnoxButtonSpec` token (`Tokens.kt`) —
+48dp minimum height, 20dp horizontal content padding, 8dp icon gap — and
+`AnoxButton` now keeps the label measurable while loading (faded to alpha
+0) with the spinner replacing only the icon slot; the empty icon slot is
+reserved at spinner width in idle state, so a button **never changes width
+when text is swapped for the loading indicator**. Enabled/disabled/loading
+states share identical geometry.
+
+### 2. Floating header
+`FloatingIconButton` now renders a **40dp matte disc with a 1dp neutral
+border inside the 48dp touch target** (icons 20dp). Header glyphs
+normalized to 20dp, title centered with ellipsis, consistent 8dp side
+margins. Header stays floating and fixed; the modal drawer scrim keeps the
+chat uninteractable while the drawer is open. No gradients/blur/shadows.
+
+### 3. Branding
+**Logomark redesigned** — a distinctive geometric abstract "A" (triangle
+outline + center stem + crossbar, 24-grid, stroke 2.4, round caps) in
+`anox_mark.xml`, `AnoxMark` (Compose) and the splash Lottie, all sharing
+one vertex math. Wordmark tracking refined to +0.18em. Splash animation
+re-authored to the final geometry (triangle draw-in → stem draw-in →
+crossbar settle, 700ms). Monochrome, flat, consistent across launcher,
+splash, onboarding and empty chat.
+
+### 4. Empty conversation screen
+Standalone logomark (background container removed); suggestion chips now
+use the short labels **Summarize / Write code / Draft / Explain** (strings
+resources), compact outline icons, lighter chip borders, wrapping rows.
+
+### 5. Conversation interface
+Message actions are now **icon-only** (Copy / Regenerate / Share / More,
+40dp targets) with content descriptions for TalkBack; user bubble padding
+increased. Markdown: **blockquote rail now spans the complete quoted
+block** (was a 20dp stub), paragraph spacing 12dp, tables scroll
+horizontally with 96dp minimum cells, stronger H1 hierarchy. AI responses
+remain card-free on the background.
+
+### 6. Composer
+Plus attachment icon, 8dp inner padding, disabled send gains a hairline
+border, border/keyboard-insets behavior preserved. Single-line layout and
+multiline expansion unchanged.
+
+### 7. Conversation history drawer
+Leading search icon inside the search field (new `leadingIcon` slot on
+`AnoxTextField`), taller search field, more compact conversation rows,
+tighter group-heading gaps, quieter selected dot, title ellipsis, scrim
+and system-bar insets verified.
+
+### 8. Settings
+Endpoint moved from Connection into a new **Advanced** section; API-key
+actions stay accessible; destructive actions keep confirmation dialogs;
+debug-only UI Preview remains excluded from release builds.
+
+### 9. Error states
+Inline errors made lighter (16dp icons, 12×10dp padding, matte surface,
+no elevation). Invalid API key now offers **Update key** instead of
+retrying; insufficient credits can carry a **Manage credits** action.
+Rate-limit countdown unchanged. Full-screen errors use the original
+monochrome Lottie with balanced spacing and correctly sized retry.
+
+### 10. Onboarding
+Exact requested copy: heading "Connect to Arena", description "Enter your
+API key to get started.", placeholder "API key", Connect (48dp), Get an
+API key, single privacy disclosure. 56dp key input, consistent outline
+icons, loading button dimensions stable. Mock connection behavior
+unchanged.
+
+### Tests & CI
+- `TokensTest`: +2 tests guarding the button spec and floating-control
+  geometry against drift (118 → 120 unit tests).
+- `UiComponentRegressionTest` (new, emulator): button height ≥44dp,
+  loading/idle width+height equality, drawer search field, icon-only
+  accessible message actions.
+- Instrumentation job now captures five representative emulator
+  screenshots (onboarding, chat empty, preview buttons, drawer, chat with
+  reply) and uploads them as the `emulator-screenshots` artifact.
+
+**Build & test results (GitHub Actions):** run `47006176763` (commit
+`5e8b641`): **success** — unit job 120/120, instrumentation job green
+(smoke + regression tests). Artifacts: `anox-debug-apk`,
+`instrumentation-reports`, `emulator-screenshots`.
+
+---
+
 ## Session 2026-12-02 — M0: Project Foundation
 
 ### Completed
