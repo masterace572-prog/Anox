@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
@@ -297,5 +298,4 @@ private fun ButtonGeometryTestComposable() {
     }
 }
 
-private fun Modifier.testTagSafe(tag: String): Modifier =
-    this.then(androidx.compose.ui.platform.testTag(tag))
+private fun Modifier.testTagSafe(tag: String): Modifier = this.testTag(tag)
