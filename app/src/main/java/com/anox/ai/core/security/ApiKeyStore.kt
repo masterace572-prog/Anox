@@ -11,11 +11,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Secure at-rest storage for the user's Arena API key (PRD 20).
+ * Secure at-rest storage for the Arena API key (M6 final release).
  *
  * The plaintext key never touches Room, DataStore values, logs or BuildConfig:
  * [KeyCipher] encrypts it with an Android Keystore AES-GCM key and only the
  * ciphertext blob is persisted. Supports removal and rotation (clear + save).
+ *
+ * Credentials are provisioned by the developer at build time via
+ * [com.anox.ai.core.security.ReleaseCredentialInjector]; no user-facing
+ * configuration screens exist in the final app.
  */
 @Singleton
 class ApiKeyStore @Inject constructor(
@@ -47,7 +51,7 @@ class ApiKeyStore @Inject constructor(
             keyCipher.decrypt(blob)
         } catch (e: Exception) {
             // Undecryptable blob (e.g. keystore invalidated): drop it rather
-            // than crash; the user re-enters the key in settings.
+            // than crash; the developer must rebuild and re-provision.
             clear()
             null
         }

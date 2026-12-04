@@ -15,30 +15,29 @@ import com.anox.ai.R
 import com.anox.ai.feature.chat.ChatScreen
 import com.anox.ai.feature.chat.ChatViewModel
 import com.anox.ai.feature.docpreview.DocPreviewScreen
-import com.anox.ai.feature.onboarding.OnboardingScreen
-import com.anox.ai.feature.settings.ApiKeyScreen
 import com.anox.ai.feature.settings.LicensesScreen
-import com.anox.ai.feature.settings.SearchConfigScreen
 import com.anox.ai.feature.settings.SettingsScreen
 import com.anox.ai.feature.splash.SplashScreen
 
 object Routes {
     const val SPLASH = "splash"
-    const val ONBOARDING = "onboarding"
     const val CHAT = "chat"
     const val SETTINGS = "settings"
-    const val API_KEY = "api_key"
     const val LICENSES = "licenses"
-    const val SEARCH_CONFIG = "search_config"
     const val DOC_PREVIEW = "doc_preview/{uri}/{name}"
     fun docPreview(uri: String, name: String) = "doc_preview/${Uri.encode(uri)}/${Uri.encode(name)}"
 }
 
 /**
- * App navigation graph (M5.2): splash decides onboarding vs chat on the
- * first frame; settings and licenses sit above chat. API key and search
- * config routes remain registered for developer access but are not linked
- * from normal settings. UI Preview has been removed.
+ * App navigation graph (M6 final): splash → chat → start chatting.
+ *
+ * Onboarding, API key entry, Arena configuration, Tavily configuration and
+ * all credential management screens have been removed from the normal user
+ * experience. Credentials are pre-provisioned by the developer at build
+ * time via [com.anox.ai.core.security.ReleaseCredentialInjector].
+ *
+ * The debug flag now only gates the crash-report dialog — no preview
+ * gallery or developer navigation remains in any build.
  */
 @Composable
 fun AnoxNavHost(
@@ -48,22 +47,11 @@ fun AnoxNavHost(
     val context = LocalContext.current
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) {
-            SplashScreen(onFinished = { playOnboarding ->
-                val destination = if (playOnboarding) Routes.ONBOARDING else Routes.CHAT
-                navController.navigate(destination) {
+            SplashScreen(onFinished = {
+                navController.navigate(Routes.CHAT) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
                 }
             })
-        }
-
-        composable(Routes.ONBOARDING) {
-            OnboardingScreen(
-                onConnected = {
-                    navController.navigate(Routes.CHAT) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
-                },
-            )
         }
 
         composable(Routes.CHAT) {
@@ -90,14 +78,6 @@ fun AnoxNavHost(
                     Toast.makeText(context, R.string.settings_cleared, Toast.LENGTH_SHORT).show()
                 },
             )
-        }
-
-        composable(Routes.API_KEY) {
-            ApiKeyScreen(onBack = { navController.popBackStack() })
-        }
-
-        composable(Routes.SEARCH_CONFIG) {
-            SearchConfigScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.LICENSES) {

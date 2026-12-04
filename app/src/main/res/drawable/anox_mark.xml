@@ -5,10 +5,10 @@
     android:viewportHeight="24"
     android:tint="#FFFFFF">
     <!--
-      Anox logomark (M5.2 redesign): a bold geometric "A" letterform
-      built from thick rounded strokes — left leg, right leg and crossbar.
-      Clean, distinctive silhouette that reads as a letterform rather
-      than a geometric triangle, eliminating any warning-sign association.
+      Anox logomark (M6 final): a bold "A" letterform with a gently
+      curved crossbar. The arc crossbar is the distinctive element —
+      it reads as a letterform but has a unique, warm character that
+      avoids the generic "A" and any warning-sign association.
       Same vertex math as AnoxMark (components/Logo.kt) and
       res/raw/anox_splash.json.
     -->
@@ -19,7 +19,7 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000"
-        android:pathData="M4.5,21 L12,3.5" />
+        android:pathData="M4.0,21.0 L12,3.5" />
     <path
         android:name="rightLeg"
         android:strokeColor="#FFFFFF"
@@ -27,7 +27,7 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000"
-        android:pathData="M19.5,21 L12,3.5" />
+        android:pathData="M20.0,21.0 L12,3.5" />
     <path
         android:name="crossbar"
         android:strokeColor="#FFFFFF"
@@ -35,5 +35,5 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000"
-        android:pathData="M7.8,14.5 L16.2,14.5" />
+        android:pathData="M7.2,15.5 Q12,12.8 16.8,15.5" />
 </vector>

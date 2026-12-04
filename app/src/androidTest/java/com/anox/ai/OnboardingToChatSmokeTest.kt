@@ -10,9 +10,6 @@ import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.android.testing.BindValue
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import com.anox.ai.di.ApiKeyRepositoryModule
 import com.anox.ai.di.ChatEngineModule
 import com.anox.ai.feature.chat.DebugChatEngine
@@ -24,11 +21,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * M1.1 runtime smoke test — the exact path that crashed on device:
- * launch → splash → onboarding → dummy key → Connect → chat screen.
+ * M6 final smoke test — the exact path that matters:
+ * launch → splash → chat → composer usable.
  *
- * If any component on that path throws (for example the missing
- * ACCESS_NETWORK_STATE SecurityException), the process dies and this test
+ * Credentials are developer-provisioned, so no onboarding step exists.
+ * If any component on this path throws, the process dies and this test
  * fails, catching what JVM unit tests cannot.
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,7 +50,7 @@ class OnboardingToChatSmokeTest {
 
     /**
      * Captures the current window as a PNG in the app's external files dir
-     * so the CI emulator step can pull it as an artifact (M1.2).
+     * so the CI emulator step can pull it as an artifact.
      */
     private fun captureScreen(name: String) {
         composeRule.waitForIdle()
@@ -79,40 +76,19 @@ class OnboardingToChatSmokeTest {
     }
 
     @Test
-    fun dummyKeyConnectReachesChatWithoutCrashing() {
-        // First launch: animated splash (~1s) then onboarding. If a prior
-        // test in this run already connected and persisted the key, the app
-        // skips onboarding and lands on chat directly — tolerate both.
-        // Any editable field covers both screens: the onboarding key field
-        // and the chat composer. Robust regardless of persisted app state.
-        composeRule.waitUntil(timeoutMillis = 20_000) {
-            composeRule
-                .onAllNodes(hasSetTextAction())
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        if (composeRule
-                .onAllNodesWithText("Connect to Arena")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        ) {
-            composeRule.onNodeWithText("Connect to Arena").assertIsDisplayed()
-            captureScreen("onboarding")
-
-            // Dummy key — M1 must accept it without any Arena request.
-            composeRule.onNodeWithTag("onboarding_key").performTextInput("anox-test-key")
-            composeRule.onNodeWithText("Connect").performClick()
-        }
-
-        // The chat screen must compose: any uncaught exception on this
-        // transition kills the process and fails the test. The composer
-        // field is present whether the conversation is empty or not.
+    fun splashReachesChatWithoutCrashing() {
+        // Splash animates for ~950ms (or instantly with reduced motion),
+        // then navigates to chat. The composer field must appear.
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
+        captureScreen("chat")
+
+        // The chat screen must compose: any uncaught exception on this
+        // transition kills the process and fails the test.
         composeRule.onNode(hasSetTextAction() and hasTestTag("composer_input"))
             .assertIsDisplayed()
 

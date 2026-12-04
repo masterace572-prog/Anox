@@ -137,17 +137,6 @@
     <string name="error_generic_title">Something went wrong</string>
     <string name="error_generic_desc">Please try again.</string>
 
-    
-    <string name="onboarding_title">Connect to Arena</string>
-    <string name="onboarding_subtitle">Enter your API key to get started.</string>
-    <string name="onboarding_key_hint">API key</string>
-    <string name="onboarding_paste">Paste</string>
-    <string name="onboarding_show_key">Show key</string>
-    <string name="onboarding_hide_key">Hide key</string>
-    <string name="onboarding_connect">Connect</string>
-    <string name="onboarding_get_key">Get an Arena key</string>
-    <string name="onboarding_disclosure">Your key is encrypted on this device. Messages and documents are sent to Arena for processing.</string>
-    <string name="onboarding_key_required">Enter your Arena API key to continue.</string>
 
     
     <string name="settings_title">Settings</string>
@@ -163,9 +152,6 @@
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_text_size">Text size</string>
     <string name="settings_haptics">Haptics</string>
-    <string name="settings_arena_key">Arena API key</string>
-    <string name="settings_arena_endpoint">Endpoint</string>
-    <string name="settings_arena_endpoint_value">api.arena.ai</string>
     <string name="settings_clear_history">Clear chat history</string>
     <string name="settings_clear_caches">Clear caches</string>
     <string name="settings_about">About Anox</string>

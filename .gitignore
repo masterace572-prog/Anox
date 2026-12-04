@@ -14,3 +14,6 @@ captures/
 *.jks
 !debug.keystore
 .kotlin/
+# Developer-only credential configuration (never committed)
+app/credentials.properties
+app/build/generated/source/releaseCredentials/

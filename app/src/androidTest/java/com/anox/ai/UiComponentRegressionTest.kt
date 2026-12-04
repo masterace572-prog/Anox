@@ -93,27 +93,10 @@ class UiComponentRegressionTest {
     }
 
     /**
-     * Types a dummy key and connects, leaving the app on the chat screen.
-     * Tolerant of app state: the smoke test may have already connected and
-     * persisted the key, in which case the app skips onboarding entirely.
+     * Waits for the app to finish splash and land on the chat screen.
+     * Credentials are developer-provisioned (M6), so no onboarding step.
      */
     private fun connectToChat() {
-        composeRule.waitUntil(timeoutMillis = 20_000) {
-            composeRule
-                .onAllNodes(hasSetTextAction())
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        if (composeRule
-                .onAllNodesWithText("Connect to Arena")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        ) {
-            composeRule.onNode(
-                hasSetTextAction() and hasTestTag("onboarding_key"),
-            ).performTextInput("anox-test-key")
-            composeRule.onNodeWithText("Connect").performClick()
-        }
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))

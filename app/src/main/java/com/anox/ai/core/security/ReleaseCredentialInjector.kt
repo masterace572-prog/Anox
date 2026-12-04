@@ -1,0 +1,83 @@
+package com.anox.ai.core.security
+
+import com.anox.ai.core.search.SearchCredentialStore
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+/**
+ * Developer credential provisioning (M6 final release).
+ *
+ * On first launch after installation, this injector reads the XOR-obfuscated
+ * Arena and Tavily credentials generated at build time by the
+ * `generateReleaseCredentials` Gradle task, de-obfuscates them, and stores
+ * them in the app's secure storage (Android Keystore via [ApiKeyStore] and
+ * [SearchCredentialStore]).
+ *
+ * No user-facing configuration screens exist. The developer provides
+ * credentials via `app/credentials.properties` (gitignored) before building
+ * the release APK.
+ *
+ * **Security note:** Obfuscation and signing reduce casual extraction but
+ * do NOT make credentials embedded in an APK impossible to extract. This
+ * mechanism is appropriate for a private two-person deployment where the
+ * APK is distributed directly by the developer. For truly secure
+ * configuration-free deployment, a gateway would be required.
+ *
+ * Credentials are only provisioned if they are not already stored — existing
+ * conversations and credentials are never overwritten.
+ */
+@Singleton
+class ReleaseCredentialInjector @Inject constructor(
+    private val apiKeyStore: ApiKeyStore,
+    private val searchCredentialStore: SearchCredentialStore,
+) {
+
+    private val scope = CoroutineScope(Dispatchers.IO)
+    private val provisioned = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Provisions developer-provided credentials on first launch.
+     * Safe to call multiple times — only provisions once per process.
+     */
+    fun provisionIfNeeded() {
+        if (provisioned.getAndSet(true)) return
+        scope.launch {
+            try {
+                // Only provision if not already stored (preserves existing
+                // credentials and conversations across updates).
+                if (!apiKeyStore.hasKey()) {
+                    val arenaKey = deobfuscate(ReleaseCredentials.ARENA_KEY_OBFUSCATED)
+                    if (arenaKey.isNotEmpty()) {
+                        apiKeyStore.save(arenaKey)
+                    }
+                }
+                if (!searchCredentialStore.hasKey()) {
+                    val tavilyKey = deobfuscate(ReleaseCredentials.TAVILY_KEY_OBFUSCATED)
+                    if (tavilyKey.isNotEmpty()) {
+                        searchCredentialStore.save(tavilyKey)
+                    }
+                }
+            } catch (e: Exception) {
+                // Never crash the app on credential provisioning failure.
+                // The user can still use the app; AI/search will report
+                // unavailability with appropriate error messages.
+            }
+        }
+    }
+
+    private fun deobfuscate(obfuscated: String): String {
+        if (obfuscated.isEmpty()) return ""
+        val bytes = obfuscated.split(",").map { it.toInt() }
+            .map { (it xor OBF_KEY.toInt() and 0xFF).toByte() }
+            .toByteArray()
+        return String(bytes, Charsets.UTF_8)
+    }
+
+    companion object {
+        /** Must match the XOR key in build.gradle.kts generateReleaseCredentials. */
+        private val OBF_KEY: Byte = 0x5A.toByte() xor 0x3F.toByte()
+    }
+}

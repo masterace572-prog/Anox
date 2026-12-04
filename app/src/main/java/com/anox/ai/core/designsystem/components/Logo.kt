@@ -20,12 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 
 /**
- * The Anox logomark (M5.2 redesign): a bold geometric "A" letterform
- * built from thick rounded strokes — left leg, right leg and crossbar.
- * Clean, distinctive silhouette that reads as a letterform rather than a
- * geometric triangle, eliminating any warning-sign association. Drawn in
- * Compose from the same vertex math as `drawable/anox_mark.xml` so every
- * rendering stays identical: monochrome, rounded strokes, no gradients.
+ * The Anox logomark (M6 final): a bold "A" letterform with a gently
+ * curved crossbar. The arc crossbar is the distinctive element — it
+ * reads as a letterform but has a unique, warm character that avoids
+ * the generic "A" and any warning-sign association. Drawn in Compose
+ * from the same vertex math as `drawable/anox_mark.xml` so every
+ * rendering stays identical: monochrome, flat, no gradients.
  *
  * @param size edge length of the square canvas (adaptive-safe: the mark
  *   occupies the middle band so launcher masks never clip it).
@@ -52,19 +52,21 @@ fun AnoxMark(
     ) {
         Canvas(Modifier.size(size)) {
             val s = this.size.minDimension / 24f
-            // Same vertices as drawable/anox_mark.xml; round caps/joins
-            // stay inside the box (verified margin in DESIGN_SYSTEM §2.1).
+            // Same vertices as drawable/anox_mark.xml.
+            // Left and right legs meet at the apex; the crossbar is a
+            // gentle arc peaking at the center.
             val leftLeg = Path().apply {
-                moveTo(4.5f * s, 21f * s)
+                moveTo(4.0f * s, 21.0f * s)
                 lineTo(12f * s, 3.5f * s)
             }
             val rightLeg = Path().apply {
-                moveTo(19.5f * s, 21f * s)
+                moveTo(20.0f * s, 21.0f * s)
                 lineTo(12f * s, 3.5f * s)
             }
+            // Arc crossbar: quadratic curve from left end, peaking at center.
             val crossbar = Path().apply {
-                moveTo(7.8f * s, 14.5f * s)
-                lineTo(16.2f * s, 14.5f * s)
+                moveTo(7.2f * s, 15.5f * s)
+                quadraticTo(12f * s, 12.8f * s, 16.8f * s, 15.5f * s)
             }
             drawPath(leftLeg, color, style = stroke)
             drawPath(rightLeg, color, style = stroke)
