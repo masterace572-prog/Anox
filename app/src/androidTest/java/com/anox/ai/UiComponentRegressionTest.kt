@@ -6,6 +6,12 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidJUnit4
+import dagger.hilt.android.testing.UninstallModules
+import dagger.hilt.testing.BindValue
+import com.anox.ai.di.ApiKeyRepositoryModule
+import com.anox.ai.di.ChatEngineModule
+import com.anox.ai.feature.chat.DebugChatEngine
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,7 +21,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
-import dagger.hilt.android.testing.HiltAndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -38,7 +43,15 @@ import java.io.File
  */
 @RunWith(HiltAndroidJUnit4::class)
 @dagger.hilt.android.testing.HiltAndroidTest
+@UninstallModules(ChatEngineModule::class, ApiKeyRepositoryModule::class)
 class UiComponentRegressionTest {
+
+    @BindValue
+    val chatEngine: com.anox.ai.feature.chat.ChatEngine = DebugChatEngine()
+
+    @BindValue
+    val apiKeyRepository: com.anox.ai.domain.repository.ApiKeyRepository =
+        TestApiKeyRepository()
 
     @get:Rule
     val hiltRule = HiltAndroidRule(this)

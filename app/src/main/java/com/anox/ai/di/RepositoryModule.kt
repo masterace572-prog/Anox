@@ -1,9 +1,7 @@
 package com.anox.ai.di
 
-import com.anox.ai.data.repository.ApiKeyRepositoryImpl
 import com.anox.ai.data.repository.ChatRepositoryImpl
 import com.anox.ai.data.repository.SettingsRepositoryImpl
-import com.anox.ai.domain.repository.ApiKeyRepository
 import com.anox.ai.domain.repository.ChatRepository
 import com.anox.ai.domain.repository.SettingsRepository
 import dagger.Binds
@@ -24,8 +22,4 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindApiKeyRepository(impl: ApiKeyRepositoryImpl): ApiKeyRepository
 }

@@ -2,35 +2,19 @@ package com.anox.ai
 
 import com.anox.ai.domain.repository.ApiKeyRepository
 import com.anox.ai.domain.repository.ValidationResult
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import dagger.hilt.testing.TestInstallIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
- * Instrumentation-test override (requirements §1, §25).
+ * Test-only [ApiKeyRepository] that accepts any non-empty key without a
+ * network call, so the onboarding → chat UI path can be exercised on the
+ * emulator without a real Arena credential.
  *
- * Replaces [com.anox.ai.data.repository.ApiKeyRepositoryImpl] with a test
- * implementation that accepts any non-empty key without a network call, so
- * the onboarding → chat UI path can be exercised on the emulator without a
- * real Arena credential. This module is included ONLY in instrumentation
- * test builds via `@TestInstallIn` — it never reaches a normal APK.
+ * Wired into instrumentation tests via `@BindValue` + `@UninstallModules`
+ * (not `@TestInstallIn`) so the test binding never leaks into the debug
+ * Hilt compilation.
  */
-@Module
-@TestInstallIn(replaces = [com.anox.ai.data.repository.ApiKeyRepositoryImpl::class])
-object TestApiKeyRepositoryModule {
-
-    @Provides
-    @Singleton
-    fun provideApiKeyRepository(): ApiKeyRepository = TestApiKeyRepository()
-}
-
-/** Test-only [ApiKeyRepository] that accepts any non-empty key. */
 class TestApiKeyRepository @Inject constructor() : ApiKeyRepository {
 
     private val _hasKey = MutableStateFlow(false)
