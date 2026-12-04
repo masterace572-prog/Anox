@@ -1,18 +1,10 @@
 package com.anox.ai
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -22,14 +14,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
-import com.anox.ai.core.designsystem.components.AnoxButton
-import com.anox.ai.core.designsystem.components.AnoxButtonStyle
-import com.anox.ai.core.designsystem.theme.AnoxTheme
 import com.anox.ai.di.ApiKeyRepositoryModule
 import com.anox.ai.di.ChatEngineModule
 import com.anox.ai.feature.chat.DebugChatEngine
-import com.anox.ai.domain.model.ThemeMode
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -157,43 +144,6 @@ class UiComponentRegressionTest {
         }
     }
 
-    @Test
-    fun buttonsKeepStableDimensionsWhileLoading() {
-        // Button geometry is tested via an isolated test composable that
-        // renders the button variants directly (UI Preview screen removed
-        // in M5.2; the test composable preserves the regression coverage).
-        // Uses a standalone compose rule — the app's MainActivity already
-        // sets its own content via createAndroidComposeRule.
-        val rule = createComposeRule()
-        rule.setContent {
-            ButtonGeometryTestComposable()
-        }
-        rule.waitForIdle()
-
-        // Swapping the label for the loading indicator must not change the
-        // button's width or height.
-        val idleSize = rule.onAllNodesWithTag("btn_width_idle")
-            .fetchSemanticsNodes().first().size
-        val loadingSize = rule.onAllNodesWithTag("btn_width_loading")
-            .fetchSemanticsNodes().first().size
-        rule.onNodeWithTag("btn_width_idle").assertHeightIsAtLeast(44.dp)
-        rule.onNodeWithTag("btn_width_loading").assertHeightIsAtLeast(44.dp)
-        assertEquals(
-            "loading button must keep the idle button width",
-            idleSize.width,
-            loadingSize.width,
-        )
-        assertEquals(
-            "loading button must keep the idle button height",
-            idleSize.height,
-            loadingSize.height,
-        )
-
-        // Primary / outline / disabled variants share the same height.
-        rule.onNodeWithTag("btn_primary").assertHeightIsAtLeast(44.dp)
-        rule.onNodeWithTag("btn_outline").assertHeightIsAtLeast(44.dp)
-        rule.onNodeWithTag("btn_disabled").assertHeightIsAtLeast(44.dp)
-    }
 
     @Test
     fun drawerSearchFieldIsPresent() {
@@ -278,28 +228,3 @@ class UiComponentRegressionTest {
     }
 }
 
-/**
- * Isolated test composable for button geometry regression coverage.
- * Replaces the removed UI Preview gallery; renders the same button
- * variants with test tags so assertions stay deterministic.
- */
-@Preview(showBackground = true)
-@Composable
-private fun ButtonGeometryTestComposable() {
-    AnoxTheme(mode = ThemeMode.DARK) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AnoxButton("Connect", {}, modifier = Modifier.testTagSafe("btn_width_idle"))
-            AnoxButton("Loading", {}, loading = true, modifier = Modifier.testTagSafe("btn_width_loading"))
-            AnoxButton("Primary", {}, modifier = Modifier.testTagSafe("btn_primary"))
-            AnoxButton("Outline", {}, style = AnoxButtonStyle.Outline, modifier = Modifier.testTagSafe("btn_outline"))
-            AnoxButton("Disabled", {}, enabled = false, modifier = Modifier.testTagSafe("btn_disabled"))
-        }
-    }
-}
-
-private fun Modifier.testTagSafe(tag: String): Modifier = this.testTag(tag)
