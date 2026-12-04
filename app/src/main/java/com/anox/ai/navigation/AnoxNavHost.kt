@@ -69,7 +69,7 @@ fun AnoxNavHost(
 
         composable(Routes.CHAT) {
             val viewModel: ChatViewModel = hiltViewModel()
-            val app = context.applicationContext as com.anox.ai.AnoxApplication
+            val entryPoint = AppEntryPoint.from(context)
             ChatScreen(
                 viewModel = viewModel,
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -83,8 +83,8 @@ fun AnoxNavHost(
                         navController.navigate(Routes.docPreview(uri, attachment.name))
                     }
                 },
-                ttsController = app.ttsController,
-                voiceInputController = app.voiceInputController,
+                ttsController = entryPoint.ttsController,
+                voiceInputController = entryPoint.voiceInputController,
             )
         }
 
