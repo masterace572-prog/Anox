@@ -73,7 +73,7 @@ private fun ButtonGeometryTestComposable() {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AnoxButton("Connect", {}, modifier = Modifier.testTag("btn_width_idle"))
-            AnoxButton("Loading", {}, loading = true, modifier = Modifier.testTag("btn_width_loading"))
+            AnoxButton("Connect", {}, loading = true, modifier = Modifier.testTag("btn_width_loading"))
             AnoxButton("Primary", {}, modifier = Modifier.testTag("btn_primary"))
             AnoxButton("Outline", {}, style = AnoxButtonStyle.Outline, modifier = Modifier.testTag("btn_outline"))
             AnoxButton("Disabled", {}, enabled = false, modifier = Modifier.testTag("btn_disabled"))
