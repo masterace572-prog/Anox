@@ -33,4 +33,5 @@ data class SearchResult(
     val url: String,
     val snippet: String,
     val siteName: String,
+    val publishedAt: String? = null,
 )

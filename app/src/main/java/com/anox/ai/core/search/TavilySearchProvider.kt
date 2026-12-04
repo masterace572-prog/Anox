@@ -63,7 +63,7 @@ class TavilySearchProvider(
             okHttpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     // Log only the HTTP status code — never the API key or body.
-                    if (android.os.BuildConfig.DEBUG) {
+                    if (com.anox.ai.BuildConfig.DEBUG) {
                         com.anox.ai.core.debug.CrashReporter.log(
                             "[TavilySearchProvider] HTTP ${response.code}",
                         )
@@ -74,14 +74,14 @@ class TavilySearchProvider(
                 val parsed = try {
                     json.decodeFromString(TavilyResponse.serializer(), body)
                 } catch (e: Exception) {
-                    if (android.os.BuildConfig.DEBUG) {
+                    if (com.anox.ai.BuildConfig.DEBUG) {
                         com.anox.ai.core.debug.CrashReporter.log(
                             "[TavilySearchProvider] parse error: ${e.javaClass.simpleName}",
                         )
                     }
                     return@use emptyList()
                 }
-                if (android.os.BuildConfig.DEBUG) {
+                if (com.anox.ai.BuildConfig.DEBUG) {
                     com.anox.ai.core.debug.CrashReporter.log(
                         "[TavilySearchProvider] results=${parsed.results.size}",
                     )
