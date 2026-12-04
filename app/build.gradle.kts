@@ -32,7 +32,8 @@ val generatedDir = layout.buildDirectory.dir("generated/source/releaseCredential
 
 // XOR obfuscation key derived from a build-time constant. The generated
 // source contains only obfuscated byte arrays — no plaintext credentials.
-val xorKeyByte: Byte = (0x5A.toByte() xor 0x3F.toByte())
+// 0x5A ^ 0x3F = 0x65 (101).
+val xorKeyByte: Byte = 0x65.toByte()
 
 // Read signing configuration from gradle properties or environment.
 // Values are captured at script level so they're accessible inside the
@@ -45,7 +46,6 @@ val keyAliasProp = providers.gradleProperty("ANOX_KEY_ALIAS").orNull
     ?: System.getenv("ANOX_KEY_ALIAS") ?: "anox"
 val keyPasswordProp = providers.gradleProperty("ANOX_KEY_PASSWORD").orNull
     ?: System.getenv("ANOX_KEY_PASSWORD")
-val hasSigningConfig = keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null
 
 tasks.register("generateReleaseCredentials") {
     doLast {
@@ -127,8 +127,8 @@ android {
 
     signingConfigs {
         create("release") {
-            if (hasSigningConfig) {
-                val keystoreFile = File(keystorePathProp)
+            if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
+                val keystoreFile = java.io.File(keystorePathProp)
                 if (!keystoreFile.exists()) {
                     val decoded = Base64.getDecoder().decode(keystorePathProp)
                     keystoreFile.writeBytes(decoded)
@@ -151,7 +151,9 @@ android {
                 "proguard-rules.pro",
             )
             // Use release signing only when signing material is available.
-            signingConfig = if (hasSigningConfig) {
+            signingConfig = if (
+                keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null
+            ) {
                 signingConfigs.getByName("release")
             } else {
                 null
