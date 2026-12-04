@@ -534,22 +534,60 @@ are not reachable from this dev sandbox).
     `ROADMAP.md` M1–M5 marked complete. `PROGRESS.md` M3 entry added.
     `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `README.md` updated.
 
-12. **Final delivery (req 12)** — CI run #101 (commit `7188df1`): both
+12. **Final delivery (req 12)** — CI run #111 (commit `4d0fe9a`): both
     "Unit tests + debug APK" and "Instrumentation smoke test (emulator)"
     **SUCCESS**. Debug APK built and uploaded as `anox-debug-apk`
     artifact. Instrumentation tests ran on API 34 emulator — onboarding
-   → chat smoke test + UI component regression tests all passed,
+    → chat smoke test + UI component regression tests all passed,
     screenshots captured (onboarding, chat_empty, drawer, preview_buttons,
     chat_with_reply). Live on-device testing on Samsung Galaxy S24 pending
     user device run with real Arena key + Tavily Search token.
 
+### M5.1 — Device Testing Corrections (completed)
+
+1. **Microphone root cause fix** — Manual testing on Galaxy S24 (Android
+   17, SDK 37) revealed mic button did nothing. Root causes identified and
+   fixed in code:
+   - `AndroidManifest.xml` missing `RECORD_AUDIO` permission → `hasMicPermission`
+     always false. **Fixed.**
+   - No runtime permission launcher in `ChatScreen.kt`. **Fixed** with
+     `rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission())`.
+   - Error never surfaced to UI. **Fixed** with `InlineBanner` in `ChatBody`.
+   - No `<queries>` for `RecognitionService` (Android 11+ package
+     visibility). **Fixed.**
+   - `onPartialResults` empty. **Fixed** — forwards to `_partial` StateFlow
+     in `VoiceInputController`.
+   - `INIT_FAILED` error added to `SpeechError` sealed interface.
+   - `ListeningIndicator` premium UI: subtle monochrome pulse, "Listening…"
+     text, respects `MotionSettings.animationsEnabled` (reduced-motion).
+   - `shutdown()` added to `SpeechInputService` and `VoiceInputController`
+     for proper recognizer release on screen exit.
+
+2. **Replace Brave Search with Tavily Search API** — `TavilySearchProvider`
+   implemented (POST `https://api.tavily.com/search`, Bearer auth, basic
+   depth, max 5 results, no images/answers/raw-content). `BraveSearchProvider`
+   deleted. `SearchModule.kt` bound to Tavily. `SearchConfigScreen.kt` /
+   `SearchConfigViewModel.kt` converted to Tavily. `SearchResult` has
+   `publishedAt`. `SearchCredentialStoreTest` updated for Tavily constants.
+   `TavilySearchProviderTest` with 14 MockWebServer tests. All Brave
+   references removed from code, docs, tests, strings. Docs updated
+   (`REQUIREMENTS_UPDATE.md`, `PROGRESS.md`, `README.md`).
+
+3. **Free-credit optimization** — Basic depth, max 5 results, 1 search per
+   message, max 3 searches per answer, no images/answers/raw-content,
+   duplicate-search prevention. If quota exhausted, chat works with "live
+   search temporarily unavailable" message. No auto-purchase/paid features.
+
+4. **CI status** — CI run #111 (commit `4d0fe9a`): **SUCCESS**. All unit
+   tests + debug APK + instrumentation smoke tests pass.
+
 ### Known issues / blockers
 
-- **Manual live testing pending** — requires installation on Samsung
-  Galaxy S24 with real Arena API key + Tavily Search token. CI builds
-  are fully green (unit + instrumentation); authenticated inference and
-  live search need on-device verification per requirements §1/§3/§12.
+- **Physical device testing pending** — M5.1 microphone fix and Tavily
+  search need physical testing on Samsung Galaxy S24. CI builds are fully
+  green (unit + instrumentation); authenticated Tavily search and physical
+  mic functionality need on-device verification per requirements §1/§3/§12.
 - Local `./gradlew` runs impossible in sandbox; CI-only verification.
-- **APK artifact** available from GitHub Actions run #101
+- **APK artifact** available from GitHub Actions run #111
   (`anox-debug-apk` artifact); sandbox cannot download Azure-hosted
   artifacts, but the APK is built and hosted on the GitHub Actions run.
