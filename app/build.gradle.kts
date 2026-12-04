@@ -2,6 +2,8 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
+import java.util.Base64
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,7 +14,7 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// --- Developer credential provisioning (M6) -----------------------------
+// --- Developer credential provisioning (M6) ---------------------------
 //
 // Reads `app/credentials.properties` (gitignored) and generates an
 // obfuscated Kotlin source file that the app uses to auto-provision
@@ -30,17 +32,27 @@ val generatedDir = layout.buildDirectory.dir("generated/source/releaseCredential
 
 // XOR obfuscation key derived from a build-time constant. The generated
 // source contains only obfuscated byte arrays — no plaintext credentials.
-val xorKey = 0x5A.toByte() xor 0x3F.toByte()
+val xorKeyByte: Byte = (0x5A.toByte() xor 0x3F.toByte())
 
-tasks.register<org.gradle.api.DefaultTask>("generateReleaseCredentials") {
-    val outDir = generatedDir.get().asFile
-    outDir.mkdirs()
-    val outFile = File(outDir, "ReleaseCredentials.kt")
+// Read signing configuration from gradle properties or environment.
+// Values are captured at script level so they're accessible inside the
+// android block's signingConfigs/buildTypes lambdas.
+val keystorePathProp = providers.gradleProperty("ANOX_KEYSTORE_PATH").orNull
+    ?: System.getenv("ANOX_KEYSTORE_PATH")
+val keystorePasswordProp = providers.gradleProperty("ANOX_KEYSTORE_PASSWORD").orNull
+    ?: System.getenv("ANOX_KEYSTORE_PASSWORD")
+val keyAliasProp = providers.gradleProperty("ANOX_KEY_ALIAS").orNull
+    ?: System.getenv("ANOX_KEY_ALIAS") ?: "anox"
+val keyPasswordProp = providers.gradleProperty("ANOX_KEY_PASSWORD").orNull
+    ?: System.getenv("ANOX_KEY_PASSWORD")
+val hasSigningConfig = keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null
 
-    inputs.file(credentialsFile)
-    outputs.file(outFile)
-
+tasks.register("generateReleaseCredentials") {
     doLast {
+        val outDir = generatedDir.get().asFile
+        outDir.mkdirs()
+        val outFile = File(outDir, "ReleaseCredentials.kt")
+
         if (!credentialsFile.exists()) {
             // No credentials file: generate an empty placeholder so the
             // build succeeds. The app will show a clear error if no
@@ -65,7 +77,7 @@ internal object ReleaseCredentials {
             return@doLast
         }
 
-        val props = java.util.Properties()
+        val props = Properties()
         credentialsFile.inputStream().use { props.load(it) }
         val arenaKey = props.getProperty("ANOX_ARENA_KEY", "").trim()
         val tavilyKey = props.getProperty("ANOX_TAVILY_KEY", "").trim()
@@ -73,8 +85,8 @@ internal object ReleaseCredentials {
         fun obfuscate(s: String): String {
             if (s.isEmpty()) return ""
             val bytes = s.toByteArray(Charsets.UTF_8)
-            val obf = bytes.map { it xor xorKey }
-            return obf.joinToString(",") { (it.toInt() and 0xFF).toString() }
+            val obf = bytes.map { (it.toInt() xor xorKeyByte.toInt()) and 0xFF }
+            return obf.joinToString(",") { it.toString() }
         }
 
         val content = """package com.anox.ai.core.security
@@ -113,34 +125,18 @@ android {
         testInstrumentationRunner = "com.anox.ai.HiltTestRunner"
     }
 
-    // --- Release signing (M6) ---
-    // Signing material is provided via GitHub Actions Secrets or local
-    // gradle.properties. The keystore file itself is never committed.
     signingConfigs {
         create("release") {
-            // Read from gradle.properties (local) or environment variables
-            // (CI). The keystore path and passwords are never in source.
-            val keystorePath = providers.gradleProperty("ANOX_KEYSTORE_PATH")
-                .orNull ?: System.getenv("ANOX_KEYSTORE_PATH")
-            val keystorePassword = providers.gradleProperty("ANOX_KEYSTORE_PASSWORD")
-                .orNull ?: System.getenv("ANOX_KEYSTORE_PASSWORD")
-            val keyAlias = providers.gradleProperty("ANOX_KEY_ALIAS")
-                .orNull ?: System.getenv("ANOX_KEY_ALIAS") ?: "anox"
-            val keyPassword = providers.gradleProperty("ANOX_KEY_PASSWORD")
-                .orNull ?: System.getenv("ANOX_KEY_PASSWORD")
-
-            if (keystorePath != null && keystorePassword != null && keyPassword != null) {
-                // Decode base64 keystore if provided via CI secret
-                val keystoreFile = File(keystorePath)
+            if (hasSigningConfig) {
+                val keystoreFile = File(keystorePathProp)
                 if (!keystoreFile.exists()) {
-                    // Try base64-decoded from env
-                    val decoded = java.util.Base64.getDecoder().decode(keystorePath)
+                    val decoded = Base64.getDecoder().decode(keystorePathProp)
                     keystoreFile.writeBytes(decoded)
                 }
                 storeFile(keystoreFile)
-                storePassword(keystorePassword)
-                keyAlias(keyAlias)
-                keyPassword(keyPassword)
+                storePassword(keystorePasswordProp)
+                keyAlias(keyAliasProp)
+                keyPassword(keyPasswordProp)
             }
         }
     }
@@ -155,11 +151,7 @@ android {
                 "proguard-rules.pro",
             )
             // Use release signing only when signing material is available.
-            // If not provided, the build produces an unsigned APK.
-            signingConfig = if (
-                providers.gradleProperty("ANOX_KEYSTORE_PATH").isPresent ||
-                System.getenv("ANOX_KEYSTORE_PATH") != null
-            ) {
+            signingConfig = if (hasSigningConfig) {
                 signingConfigs.getByName("release")
             } else {
                 null
