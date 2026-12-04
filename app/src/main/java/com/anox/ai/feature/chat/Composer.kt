@@ -137,10 +137,36 @@ fun Composer(
 
         // Listening indicator (requirements §14: premium listening UI)
         if (isListening) {
-            ListeningIndicator(
-                modifier = Modifier
-                    .padding(horizontal = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
+            val motion = LocalMotionSettings.current
+            val listeningTransition = rememberInfiniteTransition(label = "listening")
+            val listeningPulse by listeningTransition.animateFloat(
+                initialValue = 0.6f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(800),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "listeningPulse",
             )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(palette.inkPrimary.copy(alpha = if (motion.animationsEnabled) listeningPulse else 1f)),
+                )
+                Spacer(Modifier.size(AnoxSpacing.xs))
+                Text(
+                    text = "Listening…",
+                    style = AnoxTypography.labelMedium,
+                    color = palette.inkSecondary,
+                )
+            }
         }
 
         Row(
@@ -321,45 +347,5 @@ private fun ComposerIconBtn(
         contentAlignment = Alignment.Center,
     ) {
         icon()
-    }
-}
-
-/**
- * Compact "Listening…" indicator with a subtle monochrome pulse.
- * Animations are gated on [MotionSettings.animationsEnabled] to respect
- * the system reduced-motion preference (DESIGN_SYSTEM §7.6).
- */
-@Composable
-private fun ListeningIndicator(
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalAnoxPalette.current
-    val motion = LocalMotionSettings.current
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val transition = rememberInfiniteTransition(label = "listening")
-        val pulse by transition.animateFloat(
-            initialValue = 0.6f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(800),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "pulse",
-        )
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(palette.inkPrimary.copy(alpha = if (motion.animationsEnabled) pulse else 1f)),
-        )
-        Spacer(Modifier.size(AnoxSpacing.xs))
-        Text(
-            text = "Listening…",
-            style = AnoxTypography.labelMedium,
-            color = palette.inkSecondary,
-        )
     }
 }
