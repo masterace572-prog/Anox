@@ -139,7 +139,6 @@ fun Composer(
         // Listening indicator (requirements §14: premium listening UI)
         if (isListening) {
             ListeningIndicator(
-                motion = motion,
                 modifier = Modifier
                     .padding(horizontal = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
             )
@@ -333,10 +332,10 @@ private fun ComposerIconBtn(
  */
 @Composable
 private fun ListeningIndicator(
-    motion: MotionSettings,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
+    val motion = LocalMotionSettings.current
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

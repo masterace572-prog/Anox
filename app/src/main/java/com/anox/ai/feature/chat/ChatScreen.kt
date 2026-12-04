@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,11 +160,9 @@ private fun ChatBody(
     val voicePartial by voiceInputController.partial.collectAsState()
 
     // Runtime RECORD_AUDIO permission launcher (requirements §14).
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val permissionLauncher = remember(context) {
-        androidx.activity.result.contract.ActivityResultContracts
-            .RequestPermission()
-    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { _ -> }
     val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
         context, android.Manifest.permission.RECORD_AUDIO,
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
