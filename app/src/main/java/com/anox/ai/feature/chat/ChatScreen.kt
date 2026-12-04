@@ -160,6 +160,7 @@ private fun ChatBody(
     val voicePartial by voiceInputController.partial.collectAsState()
 
     // Runtime RECORD_AUDIO permission launcher (requirements §14).
+    val context = androidx.compose.ui.platform.LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
     ) { _ -> }
