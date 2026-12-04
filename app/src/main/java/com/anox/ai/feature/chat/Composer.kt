@@ -57,7 +57,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
 import com.anox.ai.core.designsystem.animation.LocalMotionSettings
-import com.anox.ai.core.designsystem.animation.MotionSettings
 import com.anox.ai.core.designsystem.components.AnoxIcon
 import com.anox.ai.core.designsystem.components.AttachmentChip
 import com.anox.ai.core.designsystem.components.rememberTickHaptic
