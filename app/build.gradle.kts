@@ -11,6 +11,10 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+hilt {
+    enableAggregatingTask = false
+}
+
 android {
     namespace = "com.anox.ai"
     compileSdk = 35
