@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -161,19 +162,22 @@ class UiComponentRegressionTest {
         // Button geometry is tested via an isolated test composable that
         // renders the button variants directly (UI Preview screen removed
         // in M5.2; the test composable preserves the regression coverage).
-        composeRule.setContent {
+        // Uses a standalone compose rule — the app's MainActivity already
+        // sets its own content via createAndroidComposeRule.
+        val rule = createComposeRule()
+        rule.setContent {
             ButtonGeometryTestComposable()
         }
-        composeRule.waitForIdle()
+        rule.waitForIdle()
 
         // Swapping the label for the loading indicator must not change the
         // button's width or height.
-        val idleSize = composeRule.onAllNodesWithTag("btn_width_idle")
+        val idleSize = rule.onAllNodesWithTag("btn_width_idle")
             .fetchSemanticsNodes().first().size
-        val loadingSize = composeRule.onAllNodesWithTag("btn_width_loading")
+        val loadingSize = rule.onAllNodesWithTag("btn_width_loading")
             .fetchSemanticsNodes().first().size
-        composeRule.onNodeWithTag("btn_width_idle").assertHeightIsAtLeast(44.dp)
-        composeRule.onNodeWithTag("btn_width_loading").assertHeightIsAtLeast(44.dp)
+        rule.onNodeWithTag("btn_width_idle").assertHeightIsAtLeast(44.dp)
+        rule.onNodeWithTag("btn_width_loading").assertHeightIsAtLeast(44.dp)
         assertEquals(
             "loading button must keep the idle button width",
             idleSize.width,
@@ -186,9 +190,9 @@ class UiComponentRegressionTest {
         )
 
         // Primary / outline / disabled variants share the same height.
-        composeRule.onNodeWithTag("btn_primary").assertHeightIsAtLeast(44.dp)
-        composeRule.onNodeWithTag("btn_outline").assertHeightIsAtLeast(44.dp)
-        composeRule.onNodeWithTag("btn_disabled").assertHeightIsAtLeast(44.dp)
+        rule.onNodeWithTag("btn_primary").assertHeightIsAtLeast(44.dp)
+        rule.onNodeWithTag("btn_outline").assertHeightIsAtLeast(44.dp)
+        rule.onNodeWithTag("btn_disabled").assertHeightIsAtLeast(44.dp)
     }
 
     @Test
