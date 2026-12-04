@@ -151,7 +151,7 @@ fun Composer(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
+                    .padding(start = AnoxSpacing.xs, end = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
