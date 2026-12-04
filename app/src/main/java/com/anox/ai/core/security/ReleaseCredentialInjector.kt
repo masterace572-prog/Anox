@@ -71,13 +71,14 @@ class ReleaseCredentialInjector @Inject constructor(
     private fun deobfuscate(obfuscated: String): String {
         if (obfuscated.isEmpty()) return ""
         val bytes = obfuscated.split(",").map { it.toInt() }
-            .map { (it xor OBF_KEY.toInt() and 0xFF).toByte() }
+            .map { (it xor OBF_KEY and 0xFF).toByte() }
             .toByteArray()
         return String(bytes, Charsets.UTF_8)
     }
 
     companion object {
-        /** Must match the XOR key in build.gradle.kts generateReleaseCredentials. */
-        private val OBF_KEY: Byte = 0x5A.toByte() xor 0x3F.toByte()
+        /** Must match the XOR key in build.gradle.kts generateReleaseCredentials.
+         * 0x5A ^ 0x3F = 0x65 (101). */
+        private val OBF_KEY: Int = 0x65
     }
 }
