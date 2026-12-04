@@ -126,17 +126,20 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
-                val keystoreFile = File(keystorePathProp)
+        if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
+            val path = keystorePathProp
+            val password = keystorePasswordProp
+            val pwd = keyPasswordProp
+            create("release") {
+                val keystoreFile = File(path)
                 if (!keystoreFile.exists()) {
-                    val decoded = Base64.getDecoder().decode(keystorePathProp)
+                    val decoded = Base64.getDecoder().decode(path)
                     keystoreFile.writeBytes(decoded)
                 }
                 storeFile(keystoreFile)
-                storePassword(keystorePasswordProp)
+                storePassword(password)
                 keyAlias(keyAliasProp)
-                keyPassword(keyPasswordProp)
+                keyPassword(pwd)
             }
         }
     }
@@ -150,7 +153,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Use release signing only when signing material is available.
             signingConfig = if (
                 keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null
             ) {
