@@ -45,9 +45,26 @@ class SearchCredentialStoreTest {
     }
 
     @Test
-    fun `brave search provider constants`() {
-        assertEquals("https://api.search.brave.com", BraveSearchProvider.DEFAULT_BASE_URL)
-        assertEquals(10, BraveSearchProvider.MAX_RESULTS)
+    fun `tavily search provider constants`() {
+        assertEquals("https://api.tavily.com", TavilySearchProvider.DEFAULT_BASE_URL)
+        assertEquals(5, TavilySearchProvider.MAX_RESULTS)
+    }
+
+    @Test
+    fun `tavily search provider free-credit optimization caps at 5`() {
+        assertEquals(5, TavilySearchProvider.MAX_RESULTS)
+    }
+
+    @Test
+    fun `search result includes published date field`() {
+        val result = SearchResult(
+            title = "Test",
+            url = "https://example.com",
+            snippet = "snippet",
+            siteName = "example.com",
+            publishedAt = "2026-12-01",
+        )
+        assertEquals("2026-12-01", result.publishedAt)
     }
 
     @Test

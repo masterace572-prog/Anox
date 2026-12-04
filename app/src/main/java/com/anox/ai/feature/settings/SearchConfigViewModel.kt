@@ -22,7 +22,7 @@ data class SearchConfigUiState(
 /**
  * Search credential provisioning (requirements §3, §9, §13).
  *
- * Lets the owner add / remove a Brave Search token. The token is stored
+ * Lets the owner add / remove a Tavily API key. The token is stored
  * encrypted in the Keystore-backed [SearchCredentialStore] and is never
  * logged or embedded in the APK.
  */

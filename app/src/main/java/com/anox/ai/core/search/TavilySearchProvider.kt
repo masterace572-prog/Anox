@@ -64,7 +64,7 @@ class TavilySearchProvider(
                 if (!response.isSuccessful) {
                     // Log only the HTTP status code — never the API key or body.
                     if (com.anox.ai.BuildConfig.DEBUG) {
-                        com.anox.ai.core.debug.CrashReporter.log(
+                        com.anox.ai.core.debug.CrashReporter.note(
                             "[TavilySearchProvider] HTTP ${response.code}",
                         )
                     }
@@ -75,14 +75,14 @@ class TavilySearchProvider(
                     json.decodeFromString(TavilyResponse.serializer(), body)
                 } catch (e: Exception) {
                     if (com.anox.ai.BuildConfig.DEBUG) {
-                        com.anox.ai.core.debug.CrashReporter.log(
+                        com.anox.ai.core.debug.CrashReporter.note(
                             "[TavilySearchProvider] parse error: ${e.javaClass.simpleName}",
                         )
                     }
                     return@use emptyList()
                 }
                 if (com.anox.ai.BuildConfig.DEBUG) {
-                    com.anox.ai.core.debug.CrashReporter.log(
+                    com.anox.ai.core.debug.CrashReporter.note(
                         "[TavilySearchProvider] results=${parsed.results.size}",
                     )
                 }

@@ -48,7 +48,7 @@ Legend: **✅ Implemented** · **🔬 Automated test** · **👁 Manual verify**
 
 **✅ Implemented · 👁 Manual verify**
 
-- `BraveSearchProvider` integrated with real Brave Search API calls.
+- `TavilySearchProvider` integrated with real Tavily Search API calls.
 - `SearchConfigScreen` + `SearchConfigViewModel` for owner-only token
   provisioning (encrypted via `SearchCredentialStore`).
 - Control: **Auto / Search / Off** in settings (`searchBehavior`).
@@ -66,7 +66,7 @@ Legend: **✅ Implemented** · **🔬 Automated test** · **👁 Manual verify**
   — never crashes, never fabricates results.
 - Bounded search: `MAX_SOURCES = 5` per request.
 - Missing search credentials do NOT prevent ordinary Arena conversations.
-- **Manual verify:** Configure Brave token → send time-sensitive query →
+- **Manual verify:** Configure Tavily key → send time-sensitive query →
   observe search progress → verify sources render with clickable links.
 
 ## 4. TTS Pronunciation
@@ -275,19 +275,19 @@ web search, document intelligence, markdown rendering, and settings.
    encrypted on the device.
 5. The app opens directly into chat.
 
-### Brave Search Token (optional, both devices)
+### Tavily Search Token (optional, both devices)
 
-1. Go to `https://api-dashboard.search.brave.com/` and create a
+1. Go to `https://app.tavily.com/` and create a
    subscription token.
 2. In Anox → Settings → Web search → tap the row to open the search
    configuration screen.
-3. Paste the Brave Search token and tap **Save search token**.
+3. Paste the Tavily Search token and tap **Save search token**.
 4. Set search behaviour to Auto, Search, or Off in Settings.
 
 ### Per Applicable Usage Terms
 
 - Arena API key: subject to Arena Router's terms of service and rate limits.
-- Brave Search token: subject to Brave Search API terms of service.
+- Tavily Search token: subject to Tavily Search API terms of service.
 - Both credentials are stored encrypted on-device only. Anox never uploads
-  credentials to any server other than Arena (for inference) and Brave
+  credentials to any server other than Arena (for inference) and Tavily
   Search (for search queries when enabled).

@@ -294,8 +294,8 @@ unchanged.
    (best-effort PDF text), `FileContentReader` interface +
    `ContentResolverFileReader` (ContentResolver + filesDir). 20 MB
    attachment cap in `AttachmentSheet`.
-5. **Web search (§9)** — `SearchProvider` interface, `BraveSearchProvider`
-   (Brave Search API, `X-Subscription-Token` header),
+5. **Web search (§9)** — `SearchProvider` interface, `TavilySearchProvider`
+   (Tavily Search API, `X-Subscription-Token` header),
    `SearchCredentialStore` (Keystore-backed, mirrors `ApiKeyStore`),
    `PageFetcher`, `SearchDecision` (OFF/AUTO/ALWAYS), `SearchModule`.
 6. **Conversation presets (§5/§7/§8/§15)** — `ConversationPreset` enum
@@ -472,7 +472,7 @@ are not reachable from this dev sandbox).
    provisioning, app opens directly into chat. API key controls hidden in
    normal settings. Credentials never in source/commits/logs/APK.
 
-3. **Complete web search (req 3)** — `BraveSearchProvider` with real API
+3. **Complete web search (req 3)** — `TavilySearchProvider` with real API
    calls. `SearchConfigScreen` for owner-only token provisioning.
    Auto/Search/Off control. `SearchDecision` heuristic for AUTO mode.
    Search progress states (Searching/Reading) shown as inline banner.
@@ -541,12 +541,12 @@ are not reachable from this dev sandbox).
    → chat smoke test + UI component regression tests all passed,
     screenshots captured (onboarding, chat_empty, drawer, preview_buttons,
     chat_with_reply). Live on-device testing on Samsung Galaxy S24 pending
-    user device run with real Arena key + Brave Search token.
+    user device run with real Arena key + Tavily Search token.
 
 ### Known issues / blockers
 
 - **Manual live testing pending** — requires installation on Samsung
-  Galaxy S24 with real Arena API key + Brave Search token. CI builds
+  Galaxy S24 with real Arena API key + Tavily Search token. CI builds
   are fully green (unit + instrumentation); authenticated inference and
   live search need on-device verification per requirements §1/§3/§12.
 - Local `./gradlew` runs impossible in sandbox; CI-only verification.

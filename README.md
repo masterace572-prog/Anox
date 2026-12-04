@@ -20,7 +20,7 @@ Kotlin and Jetpack Compose, powered exclusively by the Arena AI Router.
   parser.
 - **Room + DataStore local storage**: API key encrypted with Android
   Keystore (AES-GCM), entered at runtime — never committed.
-- **Web search**: Brave Search integration with Auto/Search/Off control,
+- **Web search**: Tavily Search integration with Auto/Search/Off control,
   real source citations, and bounded search usage.
 - **TTS pronunciation**: Read AI responses aloud with selectable
   India/UK/US voices and normal/slower speeds.
@@ -56,9 +56,9 @@ Locally (JDK 17 + Android SDK 35 required):
 2. Open Anox → onboarding screen → enter the key → tap **Connect**.
 3. The key is validated against Arena and stored encrypted on-device.
 
-### Brave Search Token (optional)
+### Tavily Search Token (optional)
 
-1. Create a subscription token at `https://api-dashboard.search.brave.com/`.
+1. Create a subscription token at `https://app.tavily.com/`.
 2. Anox → Settings → Web search → paste token → **Save search token**.
 3. Set search behaviour (Auto/Search/Off) in Settings.
 

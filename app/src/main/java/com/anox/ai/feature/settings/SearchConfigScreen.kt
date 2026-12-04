@@ -48,9 +48,9 @@ import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 
 /**
- * Brave Search credential provisioning (requirements §3, §9, §13).
+ * Tavily Search credential provisioning (requirements §3, §9, §13).
  *
- * Owner-only screen: enter / remove a Brave Search subscription token.
+ * Owner-only screen: enter / remove a Tavily API key.
  * The token is encrypted on the device and never embedded in the APK.
  */
 @Composable
@@ -222,7 +222,7 @@ fun SearchConfigScreen(
                 onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://api-dashboard.search.brave.com/")),
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://app.tavily.com/")),
                         )
                     }
                 },

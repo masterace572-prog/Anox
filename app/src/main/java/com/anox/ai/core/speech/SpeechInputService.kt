@@ -1,6 +1,5 @@
 package com.anox.ai.core.speech
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -21,6 +20,10 @@ import com.anox.ai.core.debug.CrashReporter
  *
  * No pronunciation-accuracy claims are made: transcription ≠ pronunciation.
  * No auto-send: recognised text is inserted into the composer for editing.
+ *
+ * All errors are surfaced through the callback — none are silently swallowed.
+ * Sanitized diagnostics (no audio content, no credentials) are routed to
+ * [CrashReporter] for debug builds only.
  */
 class SpeechInputService(private val context: Context) {
 
@@ -30,7 +33,12 @@ class SpeechInputService(private val context: Context) {
 
     /** Whether a recognition service is available on this device. */
     val isRecognitionAvailable: Boolean
-        get() = android.speech.SpeechRecognizer.isRecognitionAvailable(context)
+        get() = runCatching {
+            android.speech.SpeechRecognizer.isRecognitionAvailable(context)
+        }.getOrElse {
+            log("isRecognitionAvailable threw: ${it.javaClass.simpleName}")
+            false
+        }
 
     /** Whether the mic permission has been granted. */
     val hasMicPermission: Boolean
@@ -43,6 +51,7 @@ class SpeechInputService(private val context: Context) {
      * permission denied — the caller should show the appropriate message.
      */
     fun startListening(callback: Callback): Boolean {
+        log("startListening: available=${isRecognitionAvailable}, hasPermission=${hasMicPermission}")
         if (!isRecognitionAvailable) {
             callback.onError(SpeechError.UNAVAILABLE)
             return false
@@ -52,29 +61,45 @@ class SpeechInputService(private val context: Context) {
             return false
         }
         stopListening()
-        recognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(context)
+        val newRecognizer = try {
+            android.speech.SpeechRecognizer.createSpeechRecognizer(context)
+        } catch (e: Exception) {
+            log("createSpeechRecognizer failed: ${e.javaClass.simpleName}")
+            callback.onError(SpeechError.INIT_FAILED)
+            return false
+        }
+        recognizer = newRecognizer
         this.callback = callback
         active = true
-        recognizer?.setRecognitionListener(object : android.speech.RecognitionListener {
+        newRecognizer.setRecognitionListener(object : android.speech.RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
+                log("onReadyForSpeech")
                 callback.onReady()
             }
 
             override fun onBeginningOfSpeech() {
+                log("onBeginningOfSpeech")
                 callback.onListeningStarted()
             }
 
-            override fun onRmsChanged(rms: Float) {}
+            override fun onRmsChanged(rms: Float) {
+                // RMS level — used for potential waveform visualization.
+            }
 
-            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onBufferReceived(buffer: ByteArray?) {
+                // Audio buffer — not forwarded (privacy: never log audio).
+            }
 
             override fun onEndOfSpeech() {
+                log("onEndOfSpeech")
                 callback.onListeningEnded()
             }
 
             override fun onError(error: Int) {
                 active = false
-                callback.onError(mapError(error))
+                val mapped = mapError(error)
+                log("onError: code=$error mapped=$mapped")
+                callback.onError(mapped)
             }
 
             override fun onResults(bundle: Bundle?) {
@@ -83,31 +108,55 @@ class SpeechInputService(private val context: Context) {
                     android.speech.SpeechRecognizer.RESULTS_RECOGNITION,
                 ) ?: emptyList()
                 val text = matches.firstOrNull().orEmpty()
+                log("onResults: text length=${text.length}")
                 callback.onResult(text)
             }
 
-            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onPartialResults(partialResults: Bundle?) {
+                val matches = partialResults?.getStringArrayList(
+                    android.speech.SpeechRecognizer.RESULTS_RECOGNITION,
+                ) ?: return
+                val text = matches.firstOrNull().orEmpty()
+                callback.onPartialResult(text)
+            }
 
-            override fun onEvent(eventType: Int, params: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {
+                // Not used.
+            }
         })
-        recognizer?.startListening(createRecognitionIntent())
+        try {
+            newRecognizer.startListening(createRecognitionIntent())
+            log("startListening: recognizer started")
+        } catch (e: Exception) {
+            log("startListening threw: ${e.javaClass.simpleName}")
+            active = false
+            callback.onError(SpeechError.INIT_FAILED)
+            return false
+        }
         return true
     }
 
-    /** Stop any active recognition session. */
+    /** Stop any active recognition session without releasing resources. */
     fun stopListening() {
         if (!active) return
         runCatching { recognizer?.stopListening() }
-        active = false
-        callback = null
+        log("stopListening called")
     }
 
     /** Cancel and release the recognizer. */
     fun cancel() {
-        runCatching { recognizer?.cancel() }
+        if (recognizer != null) {
+            runCatching { recognizer?.cancel() }
+            log("cancel called")
+        }
         active = false
         callback = null
         recognizer = null
+    }
+
+    /** Release the recognizer. Call from the UI lifecycle when leaving the screen. */
+    fun shutdown() {
+        cancel()
     }
 
     private fun createRecognitionIntent(): Intent {
@@ -133,6 +182,14 @@ class SpeechInputService(private val context: Context) {
         else -> SpeechError.UNKNOWN
     }
 
+    private fun log(message: String) {
+        // Sanitized diagnostics only — never logs audio, credentials, or
+        // conversation content. Restricted to debug builds via CrashReporter.
+        if (com.anox.ai.BuildConfig.DEBUG) {
+            CrashReporter.note("[SpeechInputService] $message")
+        }
+    }
+
     /** Recognition errors. */
     sealed interface SpeechError {
         data object UNAVAILABLE : SpeechError
@@ -144,6 +201,7 @@ class SpeechInputService(private val context: Context) {
         data object NETWORK : SpeechError
         data object SERVER_ERROR : SpeechError
         data object BUSY : SpeechError
+        data object INIT_FAILED : SpeechError
         data object UNKNOWN : SpeechError
     }
 
@@ -152,6 +210,7 @@ class SpeechInputService(private val context: Context) {
         fun onReady()
         fun onListeningStarted()
         fun onListeningEnded()
+        fun onPartialResult(text: String)
         fun onResult(text: String)
         fun onError(error: SpeechError)
     }
@@ -162,12 +221,6 @@ class SpeechInputService(private val context: Context) {
          * The caller must use startActivityForResult / ActivityResultContracts.
          */
         fun createPermissionIntent(context: Context): Intent {
-            val activity = context as? Activity
-            if (activity != null) {
-                return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                }
-            }
             return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.fromParts("package", context.packageName, null)
             }

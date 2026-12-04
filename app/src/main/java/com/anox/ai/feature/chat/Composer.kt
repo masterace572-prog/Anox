@@ -2,6 +2,10 @@ package com.anox.ai.feature.chat
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -52,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
 import com.anox.ai.core.designsystem.animation.LocalMotionSettings
+import com.anox.ai.core.designsystem.animation.MotionSettings
 import com.anox.ai.core.designsystem.components.AnoxIcon
 import com.anox.ai.core.designsystem.components.AttachmentChip
 import com.anox.ai.core.designsystem.components.rememberTickHaptic
@@ -82,6 +88,7 @@ fun Composer(
     onStop: () -> Unit,
     onVoiceInput: (() -> Unit)? = null,
     isListening: Boolean = false,
+    voicePartial: String = "",
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
@@ -129,6 +136,15 @@ fun Composer(
             }
         }
 
+        // Listening indicator (requirements §14: premium listening UI)
+        if (isListening) {
+            ListeningIndicator(
+                motion = motion,
+                modifier = Modifier
+                    .padding(horizontal = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
+            )
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -169,7 +185,7 @@ fun Composer(
 
             // Input
             BasicTextField(
-                value = draft,
+                value = if (isListening && draft.isEmpty()) voicePartial else draft,
                 onValueChange = onDraftChange,
                 enabled = !generating,
                 textStyle = AnoxTypography.titleLarge.copy(color = palette.inkPrimary),
@@ -188,7 +204,7 @@ fun Composer(
                     .heightIn(min = 36.dp, max = 160.dp),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (draft.isEmpty()) {
+                        if (draft.isEmpty() && voicePartial.isEmpty()) {
                             Text(
                                 text = "Message Anox",
                                 style = AnoxTypography.titleLarge,
@@ -308,4 +324,46 @@ private fun ComposerIconBtn(
     ) {
         icon()
     }
+
+
+/**
+ * Compact "Listening…" indicator with a subtle monochrome pulse.
+ * Animations are gated on [MotionSettings.animationsEnabled] to respect
+ * the system reduced-motion preference (DESIGN_SYSTEM §7.6).
+ */
+@Composable
+private fun ListeningIndicator(
+    motion: MotionSettings,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAnoxPalette.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val transition = rememberInfiniteTransition(label = "listening")
+        val pulse by transition.animateFloat(
+            initialValue = 0.6f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(800),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "pulse",
+        )
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(palette.inkPrimary.copy(alpha = if (motion.animationsEnabled) pulse else 1f)),
+        )
+        Spacer(Modifier.size(AnoxSpacing.xs))
+        Text(
+            text = "Listening…",
+            style = AnoxTypography.labelMedium,
+            color = palette.inkSecondary,
+        )
+    }
+}
+
 }

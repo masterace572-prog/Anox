@@ -1,6 +1,9 @@
 package com.anox.ai.feature.chat
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,6 +155,18 @@ private fun ChatBody(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var showAttachmentSheet by rememberSaveable { mutableStateOf(false) }
+    val voiceError by voiceInputController.error.collectAsState()
+    val voicePartial by voiceInputController.partial.collectAsState()
+
+    // Runtime RECORD_AUDIO permission launcher (requirements §14).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permissionLauncher = remember(context) {
+        androidx.activity.result.contract.ActivityResultContracts
+            .RequestPermission()
+    }
+    val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
+        context, android.Manifest.permission.RECORD_AUDIO,
+    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.anox.ai.core.debug.CrashReporter.note("chat.first_frame")
@@ -252,6 +268,34 @@ private fun ChatBody(
             )
         }
 
+        // Voice input error feedback (requirements §14: every interaction
+        // must produce visible feedback).
+        if (voiceError != null) {
+            val errorTitle = when (voiceError) {
+                "permission_required" -> stringResource(R.string.tts_permission_required)
+                "permission_denied" -> stringResource(R.string.tts_permission_denied)
+                "not_available" -> stringResource(R.string.tts_not_available)
+                "no_match" -> stringResource(R.string.voice_error_no_match)
+                "timeout" -> stringResource(R.string.voice_error_timeout)
+                "audio_error" -> stringResource(R.string.voice_error_audio)
+                "busy" -> stringResource(R.string.voice_error_busy)
+                else -> stringResource(R.string.voice_error_unknown)
+            }
+            InlineBanner(
+                title = errorTitle,
+                description = "",
+                iconRes = R.drawable.ic_mic,
+                modifier = Modifier.padding(
+                    horizontal = AnoxSpacing.md,
+                    vertical = AnoxSpacing.xs,
+                ),
+            )
+            LaunchedEffect(voiceError) {
+                delay(4000)
+                voiceInputController.clearError()
+            }
+        }
+
         Composer(
             draft = state.draft,
             onDraftChange = viewModel::onDraftChange,
@@ -265,15 +309,22 @@ private fun ChatBody(
                 if (isListening) {
                     voiceInputController.stopListening()
                 } else {
-                    voiceInputController.startListening { text ->
-                        val current = state.draft
-                        val newDraft = if (current.isBlank()) text
-                        else "$current $text"
-                        viewModel.onDraftChange(newDraft)
+                    if (!hasMicPermission) {
+                        permissionLauncher.launch(
+                            android.Manifest.permission.RECORD_AUDIO,
+                        )
+                    } else {
+                        voiceInputController.startListening { text ->
+                            val current = state.draft
+                            val newDraft = if (current.isBlank()) text
+                            else "$current $text"
+                            viewModel.onDraftChange(newDraft)
+                        }
                     }
                 }
             },
             isListening = isListening,
+            voicePartial = voicePartial,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = AnoxSpacing.md)

@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Networking (Arena API). -->
+    <!-- Networking (Arena API + Tavily Search). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Required by ConnectivityManager#activeNetwork / #getNetworkCapabilities /
          #registerDefaultNetworkCallback used by ConnectivityObserver. Without it
          the first chat composition throws SecurityException (M1.1 root cause). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Voice input (requirements §14): microphone access for speech recognition. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+ package visibility: SpeechRecognizer requires an explicit
+         query for the system RecognitionService to see installed recognizers. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:name=".AnoxApplication"
