@@ -20,11 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 
 /**
- * The Anox logomark — an original geometric abstract "A" built from a
- * triangle outline, a center stem and a crossbar (M1.2 redesign;
- * DESIGN_SYSTEM §2.1, PRD 3). Drawn in Compose from the same vertex math
- * as `drawable/anox_mark.xml` so every rendering stays identical:
- * monochrome, rounded strokes, no gradients.
+ * The Anox logomark (M5.2 redesign): a bold geometric "A" letterform
+ * built from thick rounded strokes — left leg, right leg and crossbar.
+ * Clean, distinctive silhouette that reads as a letterform rather than a
+ * geometric triangle, eliminating any warning-sign association. Drawn in
+ * Compose from the same vertex math as `drawable/anox_mark.xml` so every
+ * rendering stays identical: monochrome, rounded strokes, no gradients.
  *
  * @param size edge length of the square canvas (adaptive-safe: the mark
  *   occupies the middle band so launcher masks never clip it).
@@ -36,8 +37,12 @@ fun AnoxMark(
     color: Color = Color.White,
     contentDescription: String? = null,
 ) {
-    val strokePx = with(LocalDensity.current) { size.toPx() } * (2.4f / 24f)
-    val stroke = Stroke(width = strokePx)
+    val strokePx = with(LocalDensity.current) { size.toPx() } * (2.8f / 24f)
+    val stroke = Stroke(
+        width = strokePx,
+        cap = StrokeCap.Round,
+        join = StrokeJoin.Round,
+    )
     Box(
         modifier = modifier
             .size(size)
@@ -53,22 +58,20 @@ fun AnoxMark(
             val s = this.size.minDimension / 24f
             // Same vertices as drawable/anox_mark.xml; round caps/joins
             // stay inside the box (verified margin in DESIGN_SYSTEM §2.1).
-            val triangle = Path().apply {
-                moveTo(12f * s, 2.8f * s)
-                lineTo(4.2f * s, 20.6f * s)
-                lineTo(19.8f * s, 20.6f * s)
-                close()
+            val leftLeg = Path().apply {
+                moveTo(4.5f * s, 21f * s)
+                lineTo(12f * s, 3.5f * s)
             }
-            val stem = Path().apply {
-                moveTo(12f * s, 2.8f * s)
-                lineTo(12f * s, 20.6f * s)
+            val rightLeg = Path().apply {
+                moveTo(19.5f * s, 21f * s)
+                lineTo(12f * s, 3.5f * s)
             }
             val crossbar = Path().apply {
-                moveTo(7.4f * s, 14f * s)
-                lineTo(16.6f * s, 14f * s)
+                moveTo(7.8f * s, 14.5f * s)
+                lineTo(16.2f * s, 14.5f * s)
             }
-            drawPath(triangle, color, style = stroke)
-            drawPath(stem, color, style = stroke)
+            drawPath(leftLeg, color, style = stroke)
+            drawPath(rightLeg, color, style = stroke)
             drawPath(crossbar, color, style = stroke)
         }
     }

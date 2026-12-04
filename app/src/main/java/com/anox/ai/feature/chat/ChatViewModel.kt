@@ -149,11 +149,6 @@ class ChatViewModel @Inject constructor(
         pendingAttachments.value = emptyList()
     }
 
-    fun sendSuggestion(prompt: String) {
-        if (uiState.value.generation != GenerationState.IDLE) return
-        engine.send(prompt, emptyList())
-    }
-
     fun stopGeneration() = engine.stop()
 
     fun regenerate() = engine.regenerate()

@@ -60,7 +60,6 @@ fun ChatDrawer(
     onDeleteConversation: (String) -> Unit,
     onRenameConversation: (String, String) -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenPreview: (() -> Unit)?,
 ) {
     val palette = LocalAnoxPalette.current
     val tick = rememberTickHaptic()
@@ -94,17 +93,6 @@ fun ChatDrawer(
                 },
                 testTag = "drawer_new_chat",
             )
-
-            // UI Preview (debug showcase; kept at the top so it is always
-            // reachable without scrolling the conversation list).
-            if (onOpenPreview != null) {
-                DrawerActionRow(
-                    icon = R.drawable.ic_monitor,
-                    label = "UI Preview",
-                    onClick = onOpenPreview,
-                    tint = palette.inkMuted,
-                )
-            }
 
             // Search
             AnoxTextField(

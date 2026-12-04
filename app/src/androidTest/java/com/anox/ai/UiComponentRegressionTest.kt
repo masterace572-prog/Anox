@@ -1,17 +1,16 @@
 package com.anox.ai
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import dagger.hilt.android.testing.HiltAndroidRule
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import dagger.hilt.android.testing.UninstallModules
-import dagger.hilt.android.testing.BindValue
-import com.anox.ai.di.ApiKeyRepositoryModule
-import com.anox.ai.di.ChatEngineModule
-import com.anox.ai.feature.chat.DebugChatEngine
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,28 +20,42 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import com.anox.ai.core.designsystem.components.AnoxButton
+import com.anox.ai.core.designsystem.components.AnoxButtonStyle
+import com.anox.ai.core.designsystem.theme.AnoxTheme
+import com.anox.ai.di.ApiKeyRepositoryModule
+import com.anox.ai.di.ChatEngineModule
+import com.anox.ai.feature.chat.DebugChatEngine
+import com.anox.ai.domain.model.ThemeMode
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 
 /**
- * M1.2 UI regression coverage for the shared components and layouts that
+ * M5.2 UI regression coverage for the shared components and layouts that
  * were refined this milestone. Runs on the emulator alongside the
  * onboarding-to-chat smoke test:
  *
  * - Button geometry: >= 44dp height and identical width in loading and
  *   idle states (a button must never collapse when the label is swapped
- *   for the loading indicator).
- * - Floating header / drawer: search field present, UI Preview reachable.
+ *   for the loading indicator). Tested via an isolated test composable.
+ * - Floating header / drawer: search field present.
  * - Message actions: icon-only with accessible content descriptions and
  *   no visible labels.
+ * - Empty chat screen: logo and heading present, no suggestion chips.
  */
 @RunWith(AndroidJUnit4::class)
-@dagger.hilt.android.testing.HiltAndroidTest
+@HiltAndroidTest
 @UninstallModules(ChatEngineModule::class, ApiKeyRepositoryModule::class)
 class UiComponentRegressionTest {
 
@@ -96,9 +109,6 @@ class UiComponentRegressionTest {
      * persisted the key, in which case the app skips onboarding entirely.
      */
     private fun connectToChat() {
-        // Any editable field covers both screens: the onboarding key field and
-        // the chat composer (empty or with seeded history). Robust to persisted
-        // app state left by earlier tests in the run.
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule
                 .onAllNodes(hasSetTextAction())
@@ -147,46 +157,14 @@ class UiComponentRegressionTest {
 
     @Test
     fun buttonsKeepStableDimensionsWhileLoading() {
-        // Onboarding primary button: minimum height requirement. The smoke
-        // test may have already connected and persisted the key, in which
-        // case onboarding is skipped — the gallery buttons cover the same
-        // primary-button geometry assertion below. Wait for any editable
-        // field: the onboarding key field, or the chat composer (empty or
-        // with seeded history) — robust to persisted app state.
-        composeRule.waitUntil(timeoutMillis = 20_000) {
-            composeRule
-                .onAllNodes(hasSetTextAction())
-                .fetchSemanticsNodes()
-                .isNotEmpty()
+        // Button geometry is tested via an isolated test composable that
+        // renders the button variants directly (UI Preview screen removed
+        // in M5.2; the test composable preserves the regression coverage).
+        composeRule.setContent {
+            ButtonGeometryTestComposable()
         }
-        if (composeRule
-                .onAllNodesWithText("Connect to Arena")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        ) {
-            captureScreen("onboarding")
-            composeRule.onNodeWithText("Connect")
-                .assertHeightIsAtLeast(44.dp)
-        }
+        composeRule.waitForIdle()
 
-        // Reach the debug preview gallery and compare idle vs loading.
-        connectToChat()
-        openFreshChat()
-        captureScreen("chat_empty")
-        composeRule.onNodeWithContentDescription("Open menu").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule
-                .onAllNodesWithContentDescription("Search conversations")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        composeRule.onNodeWithText("UI Preview").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule
-                .onAllNodesWithText("Buttons")
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
         // Swapping the label for the loading indicator must not change the
         // button's width or height.
         val idleSize = composeRule.onAllNodesWithTag("btn_width_idle")
@@ -210,7 +188,6 @@ class UiComponentRegressionTest {
         composeRule.onNodeWithTag("btn_primary").assertHeightIsAtLeast(44.dp)
         composeRule.onNodeWithTag("btn_outline").assertHeightIsAtLeast(44.dp)
         composeRule.onNodeWithTag("btn_disabled").assertHeightIsAtLeast(44.dp)
-        captureScreen("preview_buttons")
     }
 
     @Test
@@ -234,6 +211,26 @@ class UiComponentRegressionTest {
         }
         composeRule.onNodeWithTag("drawer_conv_seed-1")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyChatScreenShowsLogoAndHeadingWithoutSuggestions() {
+        connectToChat()
+        openFreshChat()
+        captureScreen("chat_empty")
+        // Heading present.
+        composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
+        // Logo present (content description "Anox").
+        composeRule.onNodeWithContentDescription("Anox").assertIsDisplayed()
+        // Suggestion chips removed in M5.2.
+        assertTrue(
+            "empty screen must not show 'Learn English' suggestion",
+            composeRule.onAllNodesWithText("Learn English").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "empty screen must not show 'Interview prep' suggestion",
+            composeRule.onAllNodesWithText("Interview prep").fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     @Test
@@ -275,3 +272,30 @@ class UiComponentRegressionTest {
         captureScreen("chat_with_reply")
     }
 }
+
+/**
+ * Isolated test composable for button geometry regression coverage.
+ * Replaces the removed UI Preview gallery; renders the same button
+ * variants with test tags so assertions stay deterministic.
+ */
+@Preview(showBackground = true)
+@Composable
+private fun ButtonGeometryTestComposable() {
+    AnoxTheme(mode = ThemeMode.DARK) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AnoxButton("Connect", {}, modifier = Modifier.testTagSafe("btn_width_idle"))
+            AnoxButton("Loading", {}, loading = true, modifier = Modifier.testTagSafe("btn_width_loading"))
+            AnoxButton("Primary", {}, modifier = Modifier.testTagSafe("btn_primary"))
+            AnoxButton("Outline", {}, style = AnoxButtonStyle.Outline, modifier = Modifier.testTagSafe("btn_outline"))
+            AnoxButton("Disabled", {}, enabled = false, modifier = Modifier.testTagSafe("btn_disabled"))
+        }
+    }
+}
+
+private fun Modifier.testTagSafe(tag: String): Modifier =
+    this.then(androidx.compose.ui.platform.testTag(tag))

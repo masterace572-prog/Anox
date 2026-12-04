@@ -11,7 +11,8 @@ class TtsServiceTest {
     @Test
     fun `tts speed enum has correct labels`() {
         assertEquals("Normal", TtsSpeed.NORMAL.label)
-        assertEquals("Slower", TtsSpeed.SLOWER.label)
+        assertEquals("Slow", TtsSpeed.SLOW.label)
+        assertEquals("Fast", TtsSpeed.FAST.label)
     }
 
     @Test

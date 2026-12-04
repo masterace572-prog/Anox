@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
@@ -50,13 +49,11 @@ import com.anox.ai.core.designsystem.components.AnoxIcon
 import com.anox.ai.core.designsystem.components.AnoxWordmark
 import com.anox.ai.core.designsystem.components.FloatingIconButton
 import com.anox.ai.core.designsystem.components.InlineBanner
-import com.anox.ai.core.designsystem.components.SuggestionChip
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.search.SearchSource
-import com.anox.ai.feature.chat.mock.MockContent
 import com.anox.ai.core.tts.TtsService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -71,7 +68,6 @@ import kotlinx.coroutines.launch
 fun ChatScreen(
     viewModel: ChatViewModel,
     onOpenSettings: () -> Unit,
-    onOpenPreview: (() -> Unit)?,
     onOpenAttachment: (EngineAttachment) -> Unit,
     ttsController: TtsController,
     voiceInputController: VoiceInputController,
@@ -105,12 +101,6 @@ fun ChatScreen(
                 onOpenSettings = {
                     scope.launchClose(drawerState)
                     onOpenSettings()
-                },
-                onOpenPreview = onOpenPreview?.let { open ->
-                    {
-                        scope.launchClose(drawerState)
-                        open()
-                    }
                 },
             )
         },
@@ -192,11 +182,6 @@ private fun ChatBody(
             onNewChat = { viewModel.newChat() },
         )
 
-        PresetChips(
-            current = state.preset,
-            onSelect = viewModel::setPreset,
-        )
-
         // Web search progress (requirements §10): genuine progress states
         // shown while search/reading is in progress.
         if (state.searchPhase != null) {
@@ -216,7 +201,7 @@ private fun ChatBody(
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.isEmptyConversation && state.generation == GenerationState.IDLE) {
-                EmptyChatState(onSuggestion = viewModel::sendSuggestion)
+                EmptyChatState()
             } else {
                 MessageList(
                     state = state,
@@ -400,52 +385,6 @@ private fun ChatHeader(
     }
 }
 
-// ----------------------------------------------------------------------------
-
-/**
- * Conversation preset chips (requirements §15): General / English Tutor /
- * Cabin Crew / Study. These are prompt presets over the same router — no
- * model selector. A subtle indicator shows the active preset.
- */
-@Composable
-private fun PresetChips(
-    current: ConversationPreset,
-    onSelect: (ConversationPreset) -> Unit,
-) {
-    val palette = LocalAnoxPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = AnoxSpacing.md, vertical = AnoxSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xs),
-    ) {
-        ConversationPreset.entries.forEach { preset ->
-            val selected = preset == current
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(AnoxShape.radiusXs))
-                    .background(
-                        if (selected) palette.surfaceContainerHighest
-                        else palette.surfaceContainer,
-                    )
-                    .clickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = null,
-                        onClick = { onSelect(preset) },
-                    )
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(preset.shortLabelRes),
-                    style = AnoxTypography.labelMedium,
-                    color = if (selected) palette.inkPrimary else palette.inkSecondary,
-                )
-            }
-        }
-    }
-}
-
 /**
  * Compact collapsed sources section (requirements §13): real retrieved
  * links shown under an assistant answer. Only links actually retrieved are
@@ -514,7 +453,7 @@ fun SourcesSection(
 // -----------------------------------------------------------------------------
 
 @Composable
-private fun EmptyChatState(onSuggestion: (String) -> Unit) {
+private fun EmptyChatState() {
     val palette = LocalAnoxPalette.current
     Column(
         Modifier
@@ -535,30 +474,7 @@ private fun EmptyChatState(onSuggestion: (String) -> Unit) {
             color = palette.inkPrimary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(AnoxSpacing.xl))
-        val suggestions = MockContent.suggestions
-        for (rowChunk in suggestions.chunked(2)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xs),
-                modifier = Modifier.padding(vertical = AnoxSpacing.xxs),
-            ) {
-                rowChunk.forEach { suggestion ->
-                    SuggestionChip(
-                        text = stringResource(suggestion.labelRes),
-                        iconRes = suggestionIcon(suggestion.icon),
-                        onClick = { onSuggestion(suggestion.prompt) },
-                    )
-                }
-            }
-        }
     }
-}
-
-private fun suggestionIcon(name: String): Int = when (name) {
-    "ic_lightbulb" -> R.drawable.ic_lightbulb
-    "ic_pen_line" -> R.drawable.ic_pen_line
-    "ic_code" -> R.drawable.ic_code
-    else -> R.drawable.ic_file_text
 }
 
 // Small string helpers keep the file readable; they resolve via strings.xml.

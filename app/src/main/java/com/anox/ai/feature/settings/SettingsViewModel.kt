@@ -7,54 +7,31 @@ import com.anox.ai.core.tts.TtsSpeed
 import com.anox.ai.core.tts.TtsVoice
 import com.anox.ai.data.local.SettingsDataStore
 import com.anox.ai.domain.model.AnoxSettings
-import com.anox.ai.domain.model.EnglishDifficulty
-import com.anox.ai.domain.model.ExplanationLanguage
 import com.anox.ai.domain.model.ThemeMode
-import com.anox.ai.domain.repository.ApiKeyRepository
 import com.anox.ai.domain.repository.SettingsRepository
 import com.anox.ai.feature.chat.ChatEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Settings presentation (PRD 11, requirements §3/§18): theme / text size /
- * haptics, learning options, search behaviour, masked key status, data
- * actions (clear history via the real engine in M2).
+ * Settings presentation (M5.2 simplified): theme, text size, vibration,
+ * voice, search, data actions and about. No learning options, no API
+ * key or provider configuration in the normal user interface.
  */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     settingsDataStore: SettingsDataStore,
-    private val apiKeyRepository: ApiKeyRepository,
     private val chatEngine: ChatEngine,
     application: android.app.Application,
 ) : AndroidViewModel(application) {
 
     val settings: StateFlow<AnoxSettings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnoxSettings())
-
-    /** True once an Arena credential has been provisioned (requirements §3). */
-    val hasKey: StateFlow<Boolean> = apiKeyRepository.hasKeyFlow()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    private val _keyLabel = MutableStateFlow<String?>(null)
-    val keyLabel: StateFlow<String?> = _keyLabel
-
-    init {
-        viewModelScope.launch { refreshKeyLabel() }
-    }
-
-    fun refreshKeyLabel() {
-        viewModelScope.launch {
-            _keyLabel.value = apiKeyRepository.maskedKey()
-        }
-    }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
@@ -66,14 +43,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setHapticsEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setHapticsEnabled(enabled) }
-    }
-
-    fun setExplanationLanguage(language: ExplanationLanguage) {
-        viewModelScope.launch { settingsRepository.setExplanationLanguage(language) }
-    }
-
-    fun setEnglishDifficulty(difficulty: EnglishDifficulty) {
-        viewModelScope.launch { settingsRepository.setEnglishDifficulty(difficulty) }
     }
 
     fun setSearchBehavior(behavior: SearchBehavior) {

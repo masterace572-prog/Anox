@@ -10,8 +10,9 @@ import java.util.Locale
 
 /** Playback speed options (requirements §14). */
 enum class TtsSpeed(val label: String) {
+    SLOW("Slow"),
     NORMAL("Normal"),
-    SLOWER("Slower"),
+    FAST("Fast"),
 }
 
 /** Voice preference for pronunciation (requirements §14). */

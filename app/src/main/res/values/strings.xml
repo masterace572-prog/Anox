@@ -13,12 +13,19 @@
 
     
     <string name="empty_heading">What can I help with?</string>
+    <!-- removed M5.2: empty_suggestion_summarize -->
     <string name="empty_suggestion_summarize">Summarize</string>
+    <!-- removed M5.2: empty_suggestion_draft -->
     <string name="empty_suggestion_draft">Draft</string>
+    <!-- removed M5.2: empty_suggestion_code -->
     <string name="empty_suggestion_code">Write code</string>
+    <!-- removed M5.2: empty_suggestion_explain -->
     <string name="empty_suggestion_explain">Explain</string>
+    <!-- removed M5.2: empty_suggestion_learn_english -->
     <string name="empty_suggestion_learn_english">Learn English</string>
+    <!-- removed M5.2: empty_suggestion_interview_prep -->
     <string name="empty_suggestion_interview_prep">Interview prep</string>
+    <!-- removed M5.2: empty_suggestion_study -->
     <string name="empty_suggestion_study">Study</string>
 
     
@@ -30,7 +37,6 @@
     <string name="preset_cabin_crew_short">Crew</string>
     <string name="preset_study">Study Assistant</string>
     <string name="preset_study_short">Study</string>
-    <string name="preset_indicator_label">Mode</string>
 
     
     <string name="search_label">Web search</string>
@@ -69,7 +75,7 @@
 
     
     <string name="privacy_disclosure_title">Privacy</string>
-    <string name="privacy_disclosure">Anox keeps conversations and attachments on this device only. No analytics or remote crash reporting is used. Your prompts and document text are sent to Arena for processing; when web search is enabled, search queries may be sent to the search provider. Search is never enabled with a shared credential.</string>
+    <string name="privacy_disclosure">Your chat history and files are stored on this device. Submitted messages and document content are sent to online services to generate responses. When web search is enabled, search queries and retrieved content are processed by the search provider. No credentials are ever stored in the open or sent beyond what each service requires.</string>
 
     
     <string name="composer_placeholder">Message Anox</string>
@@ -199,4 +205,13 @@
     
     <string name="preview_title">UI Preview</string>
     <string name="preview_disclaimer">Preview build — mock content only. Responses are canned and use no Arena credits.</string>
-<string name="tts_settings_section">Speech</string><string name="tts_voice_auto">Automatic</string><string name="tts_voice_india">India</string><string name="tts_voice_uk">United Kingdom</string><string name="tts_voice_us">United States</string><string name="tts_listening">Listening…</string><string name="tts_listening_hint">Speak now. Recognised text will be added to the message for editing.</string><string name="tts_permission_required">Microphone permission is required for voice input.</string><string name="tts_permission_denied">Microphone permission was denied. Grant it in system settings to use voice input.</string><string name="tts_not_available">Voice input is not available on this device.</string><string name="tts_remote_disclosure">The speech recognition service on this device may process speech remotely. Your audio is not stored by Anox.</string><string name="tts_read_response">Read response aloud</string><string name="tts_stop_reading">Stop reading</string><string name="tts_read_sample">Read sample answer</string><string name="tts_unavailable_toast">Voice playback is not available on this device</string><string name="settings_export_conversations">Export conversations</string><string name="settings_export_success">Conversations exported</string><string name="settings_export_failed">Export failed</string><string name="settings_storage_info">Local storage</string><string name="settings_storage_info_desc">All conversations and attachments stay on this device.</string><string name="search_config_title">Web search setup</string><string name="search_config_subtitle">Optional. Add a Tavily API key to let Anox look up current information.</string><string name="search_config_token_hint">Tavily API key</string><string name="search_config_save">Save Tavily key</string><string name="search_config_remove">Remove key</string><string name="search_config_saved">Tavily key saved</string><string name="search_config_invalid">That API key doesn\'t look right. Check and paste it again.</string><string name="search_config_get_token">Get a free Tavily API key</string><string name="search_config_disclosure">Your Tavily API key is encrypted on this device and sent only to Tavily for search queries. Arena remains the sole AI inference provider.</string><string name="search_config_configured">Web search is configured</string><string name="search_config_not_configured">Web search is not configured</string><string name="search_config_learn_more">Learn more about Tavily</string><string name="settings_search_configure">Configure search</string><string name="search_phase_searching">Searching the web</string><string name="search_phase_reading">Reading sources</string><string name="search_config_invalid_key">Tavily rejected this key. Verify it and try again.</string><string name="search_config_quota_exhausted">Tavily free credits are exhausted. Live search is temporarily unavailable.</string><string name="search_config_rate_limited">Tavily rate limit reached. Please try again shortly.</string><string name="voice_error_no_match">No speech detected. Try speaking again.</string><string name="voice_error_timeout">Speech recognition timed out. Try again.</string><string name="voice_error_audio">Microphone is unavailable. Check your device.</string><string name="voice_error_busy">Speech recognizer is busy. Try again shortly.</string><string name="voice_error_unknown">Voice input failed. Please try again.</string></resources>
+<string name="tts_settings_section">Speech</string><string name="tts_voice_auto">Automatic</string><string name="tts_voice_india">India</string><string name="tts_voice_uk">United Kingdom</string><string name="tts_voice_us">United States</string><string name="tts_listening">Listening…</string><string name="tts_listening_hint">Speak now. Recognised text will be added to the message for editing.</string><string name="tts_permission_required">Microphone permission is required for voice input.</string><string name="tts_permission_denied">Microphone permission was denied. Grant it in system settings to use voice input.</string><string name="tts_not_available">Voice input is not available on this device.</string><string name="tts_remote_disclosure">The speech recognition service on this device may process speech remotely. Your audio is not stored by Anox.</string><string name="tts_read_response">Read response aloud</string><string name="tts_stop_reading">Stop reading</string><string name="tts_read_sample">Read sample answer</string><string name="tts_unavailable_toast">Voice playback is not available on this device</string><string name="settings_export_conversations">Export conversations</string><string name="settings_export_success">Conversations exported</string><string name="settings_export_failed">Export failed</string><string name="settings_storage_info">Local storage</string><string name="settings_storage_info_desc">All conversations and attachments stay on this device.</string><string name="search_config_title">Web search setup</string><string name="search_config_subtitle">Optional. Add a Tavily API key to let Anox look up current information.</string><string name="search_config_token_hint">Tavily API key</string><string name="search_config_save">Save Tavily key</string><string name="search_config_remove">Remove key</string><string name="search_config_saved">Tavily key saved</string><string name="search_config_invalid">That API key doesn\'t look right. Check and paste it again.</string><string name="search_config_get_token">Get a free Tavily API key</string><string name="search_config_disclosure">Your Tavily API key is encrypted on this device and sent only to Tavily for search queries. Arena remains the sole AI inference provider.</string><string name="search_config_configured">Web search is configured</string><string name="search_config_not_configured">Web search is not configured</string><string name="search_config_learn_more">Learn more about Tavily</string><string name="settings_search_configure">Configure search</string><string name="search_phase_searching">Searching the web</string><string name="search_phase_reading">Reading sources</string><string name="search_config_invalid_key">Tavily rejected this key. Verify it and try again.</string><string name="search_config_quota_exhausted">Tavily free credits are exhausted. Live search is temporarily unavailable.</string><string name="search_config_rate_limited">Tavily rate limit reached. Please try again shortly.</string><string name="voice_error_no_match">No speech detected. Try speaking again.</string><string name="voice_error_timeout">Speech recognition timed out. Try again.</string><string name="voice_error_audio">Microphone is unavailable. Check your device.</string><string name="voice_error_busy">Speech recognizer is busy. Try again shortly.</string><string name="voice_error_unknown">Voice input failed. Please try again.</string>    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_extra_large">Extra large</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_section_voice">Voice</string>
+    <string name="search_automatic">Automatic search</string>
+    <string name="tts_speed_slow">Slow</string>
+    <string name="tts_speed_fast">Fast</string>
+</resources>

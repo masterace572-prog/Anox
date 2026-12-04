@@ -455,17 +455,9 @@ class ArenaChatEngine @Inject constructor(
     }
 
     private suspend fun buildSystemPrompt(preset: ConversationPreset): String {
-        val base = PresetSystemPrompts.forPreset(preset)
-        val settings = settingsRepository.settings.first()
-        val extra = StringBuilder()
-        if (preset == ConversationPreset.ENGLISH_TUTOR) {
-            extra.append("\n\nThe learner's preferred explanation language is ")
-                .append(settings.explanationLanguage.name.lowercase())
-                .append(", and their current practice level is ")
-                .append(settings.englishDifficulty.name.lowercase())
-                .append(".")
-        }
-        return base + extra.toString()
+        // M5.2: all presets use the same adaptive general-purpose
+        // instruction. The preset is retained for database migration.
+        return PresetSystemPrompts.forPreset(preset)
     }
 
     // --- document extraction ----------------------------------------------

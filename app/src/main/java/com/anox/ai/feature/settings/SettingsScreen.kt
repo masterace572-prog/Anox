@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,25 +38,22 @@ import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
-import com.anox.ai.domain.model.EnglishDifficulty
-import com.anox.ai.domain.model.ExplanationLanguage
-import com.anox.ai.domain.model.ThemeMode
 import com.anox.ai.core.search.SearchBehavior
 import com.anox.ai.core.tts.TtsSpeed
 import com.anox.ai.core.tts.TtsVoice
+import com.anox.ai.domain.model.ThemeMode
 
 /**
- * Settings (PRD 11): concise grouped rows on the page background —
- * appearance, Arena connection, data & storage, about. No account,
- * subscription or model selection anywhere.
+ * Settings (M5.2 simplified): concise grouped rows on the page background —
+ * Appearance, Voice, Web search, Data & privacy, About. No learning section,
+ * no technical endpoint info, no API key or provider configuration entries
+ * in the normal user interface. Credential provisioning remains available
+ * through a private developer-controlled mechanism until final release.
  */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onOpenApiKey: () -> Unit,
     onOpenLicenses: () -> Unit,
-    onOpenSearchConfig: () -> Unit,
-    onOpenPreview: (() -> Unit)?,
     onCleared: () -> Unit,
     onExported: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -65,19 +61,11 @@ fun SettingsScreen(
     val palette = LocalAnoxPalette.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val keyLabel by viewModel.keyLabel.collectAsStateWithLifecycle()
-    val hasKey by viewModel.hasKey.collectAsStateWithLifecycle()
-
-    // Re-read the masked key whenever this screen (re)appears, e.g. after
-    // returning from the API key editor.
-    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshKeyLabel() }
 
     var showThemeDialog by remember { mutableStateOf(false) }
     var showTextDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
-    var showLanguageDialog by remember { mutableStateOf(false) }
-    var showDifficultyDialog by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
     var showTtsVoiceDialog by remember { mutableStateOf(false) }
     var showTtsSpeedDialog by remember { mutableStateOf(false) }
@@ -111,12 +99,12 @@ fun SettingsScreen(
             SettingsRow(
                 iconRes = R.drawable.ic_type,
                 title = stringResource(R.string.settings_text_size),
-                value = "${(settings.textScale * 100).toInt()}%",
+                value = textSizeLabel(settings.textScale),
                 onClick = { showTextDialog = true },
             )
             SettingsRow(
                 iconRes = R.drawable.ic_vibrate,
-                title = stringResource(R.string.settings_haptics),
+                title = stringResource(R.string.settings_vibration),
                 showDivider = false,
                 trailing = {
                     AnoxSwitch(
@@ -126,31 +114,7 @@ fun SettingsScreen(
                 },
             )
 
-            SectionHeader(stringResource(R.string.settings_section_learning))
-
-            SettingsRow(
-                iconRes = R.drawable.ic_globe,
-                title = stringResource(R.string.settings_explanation_language),
-                value = when (settings.explanationLanguage) {
-                    ExplanationLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
-                    ExplanationLanguage.HINDI -> stringResource(R.string.settings_language_hindi)
-                    ExplanationLanguage.PUNJABI -> stringResource(R.string.settings_language_punjabi)
-                },
-                onClick = { showLanguageDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_book_open,
-                title = stringResource(R.string.settings_english_difficulty),
-                value = when (settings.englishDifficulty) {
-                    EnglishDifficulty.BEGINNER -> stringResource(R.string.settings_difficulty_beginner)
-                    EnglishDifficulty.INTERMEDIATE -> stringResource(R.string.settings_difficulty_intermediate)
-                    EnglishDifficulty.ADVANCED -> stringResource(R.string.settings_difficulty_advanced)
-                },
-                showDivider = false,
-                onClick = { showDifficultyDialog = true },
-            )
-
-            SectionHeader(stringResource(R.string.tts_settings_section))
+            SectionHeader(stringResource(R.string.settings_section_voice))
 
             SettingsRow(
                 iconRes = R.drawable.ic_volume,
@@ -167,8 +131,9 @@ fun SettingsScreen(
                 iconRes = R.drawable.ic_volume,
                 title = stringResource(R.string.tts_speed_label),
                 value = when (settings.ttsSpeed) {
+                    TtsSpeed.SLOW -> stringResource(R.string.tts_speed_slow)
                     TtsSpeed.NORMAL -> stringResource(R.string.tts_speed_normal)
-                    TtsSpeed.SLOWER -> stringResource(R.string.tts_speed_slower)
+                    TtsSpeed.FAST -> stringResource(R.string.tts_speed_fast)
                 },
                 showDivider = false,
                 onClick = { showTtsSpeedDialog = true },
@@ -178,38 +143,19 @@ fun SettingsScreen(
 
             SettingsRow(
                 iconRes = R.drawable.ic_search,
-                title = stringResource(R.string.search_behavior),
-                value = when (settings.searchBehavior) {
-                    SearchBehavior.AUTO -> stringResource(R.string.search_behavior_auto)
-                    SearchBehavior.SEARCH -> stringResource(R.string.search_behavior_search)
-                    SearchBehavior.OFF -> stringResource(R.string.search_behavior_off)
-                },
-                onClick = { showSearchDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_info,
-                title = stringResource(R.string.search_label),
-                subtitle = if (settings.searchAvailable) {
-                    stringResource(R.string.search_config_configured)
-                } else {
-                    stringResource(R.string.search_unavailable)
-                },
+                title = stringResource(R.string.search_automatic),
                 showDivider = false,
-                onClick = onOpenSearchConfig,
+                trailing = {
+                    AnoxSwitch(
+                        checked = settings.searchBehavior == SearchBehavior.AUTO,
+                        onCheckedChange = { enabled ->
+                            viewModel.setSearchBehavior(
+                                if (enabled) SearchBehavior.AUTO else SearchBehavior.OFF,
+                            )
+                        },
+                    )
+                },
             )
-
-            // The API key row is shown only before provisioning. Once a key
-            // is stored, no API-key controls appear in normal settings
-            // (requirements §3).
-            if (!hasKey) {
-                SectionHeader(stringResource(R.string.settings_section_connection))
-                SettingsRow(
-                    iconRes = R.drawable.ic_key,
-                    title = stringResource(R.string.settings_arena_key),
-                    value = keyLabel ?: stringResource(R.string.onboarding_key_hint),
-                    onClick = onOpenApiKey,
-                )
-            }
 
             SectionHeader(stringResource(R.string.settings_section_data))
 
@@ -217,7 +163,6 @@ fun SettingsScreen(
                 iconRes = R.drawable.ic_database,
                 title = stringResource(R.string.settings_storage_info),
                 subtitle = stringResource(R.string.settings_storage_info_desc),
-                showDivider = false,
                 onClick = { /* Storage info is informational */ },
             )
             SettingsRow(
@@ -276,30 +221,10 @@ fun SettingsScreen(
             SettingsRow(
                 iconRes = R.drawable.ic_book_open,
                 title = stringResource(R.string.settings_licenses),
-                showDivider = onOpenPreview == null,
+                showDivider = false,
                 onClick = onOpenLicenses,
             )
 
-            if (onOpenPreview != null) {
-                SettingsRow(
-                    iconRes = R.drawable.ic_monitor,
-                    title = "UI Preview",
-                    subtitle = "Debug build only — mock content, no Arena credits",
-                    showDivider = false,
-                    onClick = onOpenPreview,
-                )
-            }
-
-            // Technical endpoint details live in their own section so the
-            // main screen stays focused on user-facing actions.
-            SectionHeader(stringResource(R.string.settings_section_advanced))
-
-            SettingsRow(
-                iconRes = R.drawable.ic_server,
-                title = stringResource(R.string.settings_arena_endpoint),
-                value = stringResource(R.string.settings_arena_endpoint_value),
-                showDivider = false,
-            )
             Spacer(Modifier.height(AnoxSpacing.xxxl))
         }
     }
@@ -350,57 +275,6 @@ fun SettingsScreen(
         )
     }
 
-    if (showLanguageDialog) {
-        OptionPickerDialog(
-            title = stringResource(R.string.settings_explanation_language),
-            options = listOf(
-                ExplanationLanguage.ENGLISH to stringResource(R.string.settings_language_english),
-                ExplanationLanguage.HINDI to stringResource(R.string.settings_language_hindi),
-                ExplanationLanguage.PUNJABI to stringResource(R.string.settings_language_punjabi),
-            ),
-            current = settings.explanationLanguage,
-            onDismiss = { showLanguageDialog = false },
-            onSelect = {
-                viewModel.setExplanationLanguage(it)
-                showLanguageDialog = false
-            },
-        )
-    }
-
-    if (showDifficultyDialog) {
-        OptionPickerDialog(
-            title = stringResource(R.string.settings_english_difficulty),
-            options = listOf(
-                EnglishDifficulty.BEGINNER to stringResource(R.string.settings_difficulty_beginner),
-                EnglishDifficulty.INTERMEDIATE to stringResource(R.string.settings_difficulty_intermediate),
-                EnglishDifficulty.ADVANCED to stringResource(R.string.settings_difficulty_advanced),
-            ),
-            current = settings.englishDifficulty,
-            onDismiss = { showDifficultyDialog = false },
-            onSelect = {
-                viewModel.setEnglishDifficulty(it)
-                showDifficultyDialog = false
-            },
-        )
-    }
-
-    if (showSearchDialog) {
-        OptionPickerDialog(
-            title = stringResource(R.string.search_behavior),
-            options = listOf(
-                SearchBehavior.AUTO to stringResource(R.string.search_behavior_auto),
-                SearchBehavior.SEARCH to stringResource(R.string.search_behavior_search),
-                SearchBehavior.OFF to stringResource(R.string.search_behavior_off),
-            ),
-            current = settings.searchBehavior,
-            onDismiss = { showSearchDialog = false },
-            onSelect = {
-                viewModel.setSearchBehavior(it)
-                showSearchDialog = false
-            },
-        )
-    }
-
     if (showTtsVoiceDialog) {
         OptionPickerDialog(
             title = stringResource(R.string.tts_voice_label),
@@ -423,8 +297,9 @@ fun SettingsScreen(
         OptionPickerDialog(
             title = stringResource(R.string.tts_speed_label),
             options = listOf(
+                TtsSpeed.SLOW to stringResource(R.string.tts_speed_slow),
                 TtsSpeed.NORMAL to stringResource(R.string.tts_speed_normal),
-                TtsSpeed.SLOWER to stringResource(R.string.tts_speed_slower),
+                TtsSpeed.FAST to stringResource(R.string.tts_speed_fast),
             ),
             current = settings.ttsSpeed,
             onDismiss = { showTtsSpeedDialog = false },
@@ -435,6 +310,18 @@ fun SettingsScreen(
         )
     }
 }
+
+/** Convert a text-scale float to a simple descriptive label. */
+private fun textSizeLabel(scale: Float): String = when {
+    scale <= 0.9f -> stringResourceLocal(R.string.text_size_small)
+    scale <= 1.0f -> stringResourceLocal(R.string.text_size_default)
+    scale <= 1.2f -> stringResourceLocal(R.string.text_size_large)
+    else -> stringResourceLocal(R.string.text_size_extra_large)
+}
+
+@Composable
+private fun stringResourceLocal(res: Int): String =
+    androidx.compose.ui.res.stringResource(res)
 
 @Composable
 fun SettingsHeader(title: String, onBack: () -> Unit) {
@@ -461,7 +348,7 @@ fun SettingsHeader(title: String, onBack: () -> Unit) {
     }
 }
 
-// -----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 
 @Composable
 private fun ThemePickerDialog(
@@ -546,6 +433,7 @@ private fun TextSizeDialog(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SettingsViewModel.TEXT_SCALES.forEach { scale ->
                     val selected = kotlin.math.abs(scale - current) < 0.01f
+                    val label = textSizeLabel(scale)
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -563,7 +451,7 @@ private fun TextSizeDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "${(scale * 100).toInt()}%",
+                            text = label,
                             style = AnoxTypography.titleSmall,
                             color = palette.inkPrimary,
                             modifier = Modifier.weight(1f),
@@ -584,8 +472,7 @@ private fun TextSizeDialog(
 }
 
 /**
- * Reusable single-choice picker dialog for learning and search settings
- * (requirements §18): a list of options with a check on the current one.
+ * Reusable single-choice picker dialog for voice and search settings.
  */
 @Composable
 private fun <T> OptionPickerDialog(

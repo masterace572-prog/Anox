@@ -16,7 +16,6 @@ import com.anox.ai.feature.chat.ChatScreen
 import com.anox.ai.feature.chat.ChatViewModel
 import com.anox.ai.feature.docpreview.DocPreviewScreen
 import com.anox.ai.feature.onboarding.OnboardingScreen
-import com.anox.ai.feature.preview.PreviewGalleryScreen
 import com.anox.ai.feature.settings.ApiKeyScreen
 import com.anox.ai.feature.settings.LicensesScreen
 import com.anox.ai.feature.settings.SearchConfigScreen
@@ -30,16 +29,16 @@ object Routes {
     const val SETTINGS = "settings"
     const val API_KEY = "api_key"
     const val LICENSES = "licenses"
-    const val PREVIEW = "preview"
     const val SEARCH_CONFIG = "search_config"
     const val DOC_PREVIEW = "doc_preview/{uri}/{name}"
     fun docPreview(uri: String, name: String) = "doc_preview/${Uri.encode(uri)}/${Uri.encode(name)}"
 }
 
 /**
- * App navigation graph (PRD 12): splash decides onboarding vs chat on the
- * first frame; settings/key/licenses sit above chat; the debug preview
- * gallery is only linked when [debug] is true.
+ * App navigation graph (M5.2): splash decides onboarding vs chat on the
+ * first frame; settings and licenses sit above chat. API key and search
+ * config routes remain registered for developer access but are not linked
+ * from normal settings. UI Preview has been removed.
  */
 @Composable
 fun AnoxNavHost(
@@ -73,11 +72,6 @@ fun AnoxNavHost(
             ChatScreen(
                 viewModel = viewModel,
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onOpenPreview = if (debug) {
-                    { navController.navigate(Routes.PREVIEW) }
-                } else {
-                    null
-                },
                 onOpenAttachment = { attachment ->
                     attachment.uri?.let { uri ->
                         navController.navigate(Routes.docPreview(uri, attachment.name))
@@ -91,14 +85,7 @@ fun AnoxNavHost(
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
-                onOpenApiKey = { navController.navigate(Routes.API_KEY) },
                 onOpenLicenses = { navController.navigate(Routes.LICENSES) },
-                onOpenSearchConfig = { navController.navigate(Routes.SEARCH_CONFIG) },
-                onOpenPreview = if (debug) {
-                    { navController.navigate(Routes.PREVIEW) }
-                } else {
-                    null
-                },
                 onCleared = {
                     Toast.makeText(context, R.string.settings_cleared, Toast.LENGTH_SHORT).show()
                 },
@@ -115,12 +102,6 @@ fun AnoxNavHost(
 
         composable(Routes.LICENSES) {
             LicensesScreen(onBack = { navController.popBackStack() })
-        }
-
-        if (debug) {
-            composable(Routes.PREVIEW) {
-                PreviewGalleryScreen(onBack = { navController.popBackStack() })
-            }
         }
 
         composable(
