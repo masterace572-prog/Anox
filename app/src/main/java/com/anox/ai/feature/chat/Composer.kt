@@ -324,7 +324,7 @@ private fun ComposerIconBtn(
     ) {
         icon()
     }
-
+}
 
 /**
  * Compact "Listening…" indicator with a subtle monochrome pulse.
@@ -364,6 +364,4 @@ private fun ListeningIndicator(
             color = palette.inkSecondary,
         )
     }
-}
-
 }
