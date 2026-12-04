@@ -5,9 +5,9 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidJUnit4
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.UninstallModules
-import dagger.hilt.testing.BindValue
+import dagger.hilt.android.testing.BindValue
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,15 +31,17 @@ import org.junit.runner.RunWith
  * ACCESS_NETWORK_STATE SecurityException), the process dies and this test
  * fails, catching what JVM unit tests cannot.
  */
-@RunWith(HiltAndroidJUnit4::class)
+@RunWith(AndroidJUnit4::class)
 @dagger.hilt.android.testing.HiltAndroidTest
 @UninstallModules(ChatEngineModule::class, ApiKeyRepositoryModule::class)
 class OnboardingToChatSmokeTest {
 
     @BindValue
+    @JvmField
     val chatEngine: com.anox.ai.feature.chat.ChatEngine = DebugChatEngine()
 
     @BindValue
+    @JvmField
     val apiKeyRepository: com.anox.ai.domain.repository.ApiKeyRepository =
         TestApiKeyRepository()
 

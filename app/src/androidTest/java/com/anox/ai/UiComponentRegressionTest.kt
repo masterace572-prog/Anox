@@ -6,9 +6,9 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidJUnit4
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.UninstallModules
-import dagger.hilt.testing.BindValue
+import dagger.hilt.android.testing.BindValue
 import com.anox.ai.di.ApiKeyRepositoryModule
 import com.anox.ai.di.ChatEngineModule
 import com.anox.ai.feature.chat.DebugChatEngine
@@ -41,15 +41,17 @@ import java.io.File
  * - Message actions: icon-only with accessible content descriptions and
  *   no visible labels.
  */
-@RunWith(HiltAndroidJUnit4::class)
+@RunWith(AndroidJUnit4::class)
 @dagger.hilt.android.testing.HiltAndroidTest
 @UninstallModules(ChatEngineModule::class, ApiKeyRepositoryModule::class)
 class UiComponentRegressionTest {
 
     @BindValue
+    @JvmField
     val chatEngine: com.anox.ai.feature.chat.ChatEngine = DebugChatEngine()
 
     @BindValue
+    @JvmField
     val apiKeyRepository: com.anox.ai.domain.repository.ApiKeyRepository =
         TestApiKeyRepository()
 
