@@ -8,8 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.StrokeCap
-import androidx.compose.ui.graphics.drawscope.StrokeJoin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,11 +38,7 @@ fun AnoxMark(
     contentDescription: String? = null,
 ) {
     val strokePx = with(LocalDensity.current) { size.toPx() } * (2.8f / 24f)
-    val stroke = Stroke(
-        width = strokePx,
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
+    val stroke = Stroke(width = strokePx)
     Box(
         modifier = modifier
             .size(size)
