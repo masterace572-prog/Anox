@@ -128,7 +128,7 @@ android {
     signingConfigs {
         create("release") {
             if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
-                val keystoreFile = java.io.File(keystorePathProp)
+                val keystoreFile = File(keystorePathProp)
                 if (!keystoreFile.exists()) {
                     val decoded = Base64.getDecoder().decode(keystorePathProp)
                     keystoreFile.writeBytes(decoded)
