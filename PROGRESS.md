@@ -581,13 +581,79 @@ are not reachable from this dev sandbox).
 4. **CI status** — CI run #111 (commit `4d0fe9a`): **SUCCESS**. All unit
    tests + debug APK + instrumentation smoke tests pass.
 
+### M5.2 — Final UI Simplification and Branding (completed)
+
+1. **Remove conversation mode tabs** — Preset chips (General / Tutor /
+   Crew / Study) completely removed from `ChatScreen.kt`. No replacement
+   selector. General-purpose conversation is the default experience.
+   `ConversationPreset` enum retained for database migration; existing
+   conversations with stored presets remain readable.
+
+2. **Remove home suggestion chips** — All suggestion chips (Learn English,
+   Interview prep, Summarize, Study) removed from empty chat state. Empty
+   screen now contains only: menu icon, Anox wordmark, new-chat icon, new
+   logomark, "What can I help with?" heading, and composer.
+
+3. **Redesign Anox branding** — New bold geometric "A" letterform logomark
+   with thick rounded strokes (left leg, right leg, crossbar). Replaces
+   the triangular outline that had a warning-sign appearance. Updated in:
+   Compose `AnoxMark`, vector drawable `anox_mark.xml`, Lottie splash
+   animation, and launcher icons (adaptive + round + monochrome). Matte
+   black background, white logomark. Transparent in-app logomark adapts
+   to dark/light themes.
+
+4. **Simplify general assistant behavior** — Single adaptive
+   general-purpose system instruction replaces the four preset-specific
+   prompts. The assistant naturally adapts to English teaching, interview
+   prep, study, coding, documents, and web research based on the
+   conversation. No forced grammar correction during ordinary chat.
+   `ArenaChatEngine.buildSystemPrompt()` simplified.
+
+5. **Refine message composer** — Preserved existing composer (attachment,
+   text, mic, send/stop). Compact layout maintained. No model selector or
+   mode selector added.
+
+6. **Simplify settings** — Reorganized into: Appearance (Theme, Text
+   size, Vibration), Voice (Voice, Speaking speed with Slow/Normal/Fast),
+   Web search (Automatic search On/Off), Data & privacy (Export, Delete,
+   Storage, Privacy), About (About Anox, Version, Licenses). Removed
+   Learning section, Explanation language, English difficulty, endpoint
+   info, API key entry, and search provider config from normal UI.
+   Destructive actions protected by confirmation dialogs.
+
+7. **Remove unnecessary settings** — Removed Learning section, language
+   config, difficulty config, technical endpoint info, advanced section,
+   API credential entries, search provider credential entries, and
+   developer descriptions from normal settings. Credentials preserved in
+   storage; routes kept for developer access. No credentials embedded in
+   source or APK.
+
+8. **Remove UI Preview** — Removed from conversation drawer, settings,
+   navigation routes, and user-facing menus. `PreviewGalleryScreen.kt`
+   deleted. Button geometry regression test migrated to isolated
+   `ButtonGeometryTest.kt` composable. Compose previews in
+   `ComponentPreviews.kt` preserved as test fixtures.
+
+9. **Privacy wording** — Updated to: "Your chat history and files are
+   stored on this device. Submitted messages and document content are sent
+   to online services to generate responses. When web search is enabled,
+   search queries and retrieved content are processed by the search
+   provider. No credentials are ever stored in the open or sent beyond
+   what each service requires."
+
+10. **TtsSpeed updated** — Slow / Normal / Fast (replaced Normal / Slower).
+
+11. **CI status** — CI run #119 (commit `82d2771`): **SUCCESS**. All unit
+    tests + debug APK + instrumentation smoke tests pass. Screenshots
+    captured (onboarding, chat_empty, drawer, chat_with_reply).
+
 ### Known issues / blockers
 
-- **Physical device testing pending** — M5.1 microphone fix and Tavily
-  search need physical testing on Samsung Galaxy S24. CI builds are fully
-  green (unit + instrumentation); authenticated Tavily search and physical
-  mic functionality need on-device verification per requirements §1/§3/§12.
+- **Physical device testing pending** — M5.2 UI simplification and new
+  branding need physical testing on Samsung Galaxy S24. CI builds are
+  fully green (unit + instrumentation); visual and interaction changes
+  need on-device verification before signed release.
 - Local `./gradlew` runs impossible in sandbox; CI-only verification.
-- **APK artifact** available from GitHub Actions run #111
+- **APK artifact** available from GitHub Actions run #119
   (`anox-debug-apk` artifact); sandbox cannot download Azure-hosted
   artifacts, but the APK is built and hosted on the GitHub Actions run.

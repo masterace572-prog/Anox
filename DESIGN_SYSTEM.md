@@ -135,8 +135,8 @@ Fonts (bundled locally, licensed for redistribution — bundled in M1):
 
 ### Empty state
 
-- Small logomark + "What can I help with?" + up to four compact suggestion
-  buttons with outline icons. Whitespace-heavy; no card grids.
+- New Anox logomark (M5.2 bold geometric "A" letterform) + "What can I
+  help with?" heading. Whitespace-heavy; no suggestion chips or cards.
 
 ## 7. Motion
 
@@ -262,22 +262,24 @@ security or data changes — pure UI refinement on the existing components.
   input).
 
 ### Branding
-- **Logomark redesigned** (`anox_mark.xml` + `AnoxMark` + splash Lottie):
-  a distinctive geometric abstract "A" — triangle outline, center stem and
-  crossbar on the 24-grid, stroke 2.4, round caps/joins. Monochrome, flat,
-  recognizable at small sizes; the same vertex math is drawn by the
-  launcher icon, splash, onboarding and empty chat. Splash animation
-  re-authored to match (triangle draw-in → stem draw-in → crossbar settle,
-  700ms).
+- **Logomark redesigned** (M5.2, `anox_mark.xml` + `AnoxMark` + splash Lottie):
+  a bold geometric "A" letterform built from thick rounded strokes —
+  left leg, right leg and crossbar on the 24-grid, stroke 2.8. Clean,
+  distinctive silhouette that reads as a letterform rather than a
+  geometric triangle, eliminating any warning-sign association.
+  Monochrome, flat, recognizable at small sizes; the same vertex math is
+  drawn by the launcher icon, splash, onboarding and empty chat. Splash
+  animation re-authored to match (left leg draw-in → right leg draw-in →
+  crossbar draw-in, 700ms).
 - **Wordmark** letter tracking refined to +0.18em.
 
 ### Screens
 - **Floating header**: 40dp discs, 20dp glyphs, centered title with
   ellipsis, consistent 8dp side margins; header stays floating and fixed.
   The modal drawer scrim keeps the chat uninteractable while open.
-- **Empty chat**: standalone logomark (background container removed),
-  shorter suggestion labels (Summarize / Write code / Draft / Explain)
-  resolved from strings, compact outline chips, lighter chip borders.
+- **Empty chat**: standalone new logomark (M5.2 bold "A" letterform),
+  "What can I help with?" heading only. Suggestion chips removed in
+  M5.2 — general-purpose conversation is the default experience.
 - **Conversation**: icon-only message actions (Copy / Regenerate / Share /
   More) with content descriptions, 40dp targets; more comfortable user
   bubble padding (16×11dp). Markdown: blockquote rail now spans the full
