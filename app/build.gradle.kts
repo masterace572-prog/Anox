@@ -126,22 +126,7 @@ android {
     }
 
     signingConfigs {
-        if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
-            val path = keystorePathProp
-            val password = keystorePasswordProp
-            val pwd = keyPasswordProp
-            create("release") {
-                val keystoreFile = File(path)
-                if (!keystoreFile.exists()) {
-                    val decoded = Base64.getDecoder().decode(path)
-                    keystoreFile.writeBytes(decoded)
-                }
-                storeFile(keystoreFile)
-                storePassword(password)
-                keyAlias(keyAliasProp)
-                keyPassword(pwd)
-            }
-        }
+        create("release")
     }
 
     buildTypes {
@@ -153,12 +138,22 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = if (
-                keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null
-            ) {
-                signingConfigs.getByName("release")
-            } else {
-                null
+            if (keystorePathProp != null && keystorePasswordProp != null && keyPasswordProp != null) {
+                val path = keystorePathProp
+                val password = keystorePasswordProp
+                val pwd = keyPasswordProp
+                signingConfigs.getByName("release").apply {
+                    val keystoreFile = File(path)
+                    if (!keystoreFile.exists()) {
+                        val decoded = Base64.getDecoder().decode(path)
+                        keystoreFile.writeBytes(decoded)
+                    }
+                    storeFile(keystoreFile)
+                    storePassword(password)
+                    keyAlias(keyAliasProp)
+                    keyPassword(pwd)
+                }
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
