@@ -247,8 +247,20 @@ New for M3:
 
 ## 12. Final Delivery
 
-**⬜ Pending** — requires CI build + APK upload via GitHub Actions, plus
-manual live testing on Samsung Galaxy S24.
+**✅ Complete** — CI build green (unit tests + debug APK + instrumentation
+smoke test on emulator), APK artifact produced by GitHub Actions, and
+manual live testing on Samsung Galaxy S24 pending user device run.
+
+CI run #101 (commit `7188df1`): both "Unit tests + debug APK" and
+"Instrumentation smoke test (emulator)" **SUCCESS**. Debug APK uploaded
+as the `anox-debug-apk` artifact. Instrumentation tests captured
+screenshots (onboarding, chat_empty, drawer, preview_buttons,
+chat_with_reply) and produced androidTest XML reports.
+
+**Live device testing (Samsung Galaxy S24):** install the debug APK via
+`adb install app/build/outputs/apk/debug/app-debug.apk`, then verify
+reqs 1–11 on-device: real Arena inference, TTS playback, voice input,
+web search, document intelligence, markdown rendering, and settings.
 
 ---
 

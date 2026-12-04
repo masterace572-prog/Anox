@@ -521,17 +521,35 @@ are not reachable from this dev sandbox).
    in normal chat.
 
 10. **Regression testing (req 10)** — All existing tests preserved. New
-    Hilt `@TestInstallIn` modules for instrumentation tests. No paid API
-    credits in tests. Deterministic test state via `TestApiKeyRepository`.
+    instrumentation tests use `@UninstallModules` + `@BindValue` on test
+    classes (replacing `@TestInstallIn` which caused `hiltJavaCompileDebug`
+    failures). Custom `HiltTestRunner` provides `HiltTestApplication` for
+    test builds. `AppEntryPoint` (Hilt entry point) replaces application
+    cast for nav controller access, working with both production and test
+    applications. No paid API credits in tests. Deterministic test state
+    via `TestApiKeyRepository`. Unit tests + instrumentation tests both
+    green in CI.
 
 11. **Documentation (req 11)** — `REQUIREMENTS_UPDATE.md` created.
     `ROADMAP.md` M1–M5 marked complete. `PROGRESS.md` M3 entry added.
+    `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `README.md` updated.
+
+12. **Final delivery (req 12)** — CI run #101 (commit `7188df1`): both
+    "Unit tests + debug APK" and "Instrumentation smoke test (emulator)"
+    **SUCCESS**. Debug APK built and uploaded as `anox-debug-apk`
+    artifact. Instrumentation tests ran on API 34 emulator — onboarding
+   → chat smoke test + UI component regression tests all passed,
+    screenshots captured (onboarding, chat_empty, drawer, preview_buttons,
+    chat_with_reply). Live on-device testing on Samsung Galaxy S24 pending
+    user device run with real Arena key + Brave Search token.
 
 ### Known issues / blockers
 
 - **Manual live testing pending** — requires installation on Samsung
   Galaxy S24 with real Arena API key + Brave Search token. CI builds
-  are green; authenticated inference and live search need on-device
-  verification per requirements §1/§3/§12.
+  are fully green (unit + instrumentation); authenticated inference and
+  live search need on-device verification per requirements §1/§3/§12.
 - Local `./gradlew` runs impossible in sandbox; CI-only verification.
-- **Final APK upload** pending GitHub Actions artifact upload step.
+- **APK artifact** available from GitHub Actions run #101
+  (`anox-debug-apk` artifact); sandbox cannot download Azure-hosted
+  artifacts, but the APK is built and hosted on the GitHub Actions run.
