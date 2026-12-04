@@ -647,13 +647,76 @@ are not reachable from this dev sandbox).
     tests + debug APK + instrumentation smoke tests pass. Screenshots
     captured (onboarding, chat_empty, drawer, chat_with_reply).
 
+### M6 — Final Signed Private Release (completed)
+
+1. **Final launch experience** — Splash → Chat → start chatting. Removed
+   ALL normal-user configuration screens: API key onboarding, Arena
+   config, Tavily config, connection setup, API key management,
+   login/registration, technical settings. `OnboardingScreen.kt`,
+   `ApiKeyScreen.kt`, `SearchConfigScreen.kt`, `SearchConfigViewModel.kt`
+   deleted. `MockContent.kt` and `PreviewGalleryScreen.kt` deleted
+   (dead code). Onboarding strings removed from `strings.xml`.
+   `onboardingComplete` flag removed from `SettingsDataStore`.
+   `AnoxNavHost` now routes: splash → chat → settings → licenses.
+
+2. **Developer credential provisioning** — New `ReleaseCredentialInjector`
+   reads XOR-obfuscated Arena + Tavily credentials generated at build
+   time from `app/credentials.properties` (gitignored, template provided
+   as `credentials.properties.template`). Credentials auto-provisioned
+   into Android Keystore on first launch via `AnoxApplication.onCreate()`.
+   No user-facing configuration. **Security note**: obfuscation + signing
+   reduces casual extraction but does NOT make embedded APK credentials
+   impossible to extract. Appropriate for private two-person deployment
+   where APK is distributed directly by developer. No paid hosting or
+   gateway activated.
+
+3. **Final logo redesign** — New "A" letterform with a gently curved
+   arc crossbar. The arc is the distinctive element — reads as a
+   letterform but avoids generic "A" and warning-sign associations.
+   Updated in: Compose `AnoxMark`, vector drawable `anox_mark.xml`,
+   Lottie `anox_splash.json`. Consistent across launcher icon, splash
+   animation, empty chat, and About screen.
+
+4. **Release build configuration** — `versionCode = 2`, `versionName =
+   "1.0.0"`, `isMinifyEnabled = true` (R8), `isShrinkResources = true`,
+   `isDebuggable = false`. Signing config reads from Gradle properties
+   or environment variables (GitHub Actions Secrets). Proguard rules
+   added for Hilt, serialization, Room, credential classes.
+
+5. **GitHub Actions release workflow** — `.github/workflows/release.yml`:
+   unit tests → instrumentation tests → release APK build → apksigner
+   signature verification → SHA-256 checksum → artifact upload.
+   Artifact name `anox-v1.0.0-release`, APK filename
+   `Anox-v1.0.0.apk`. Not published publicly.
+
+6. **Instrumentation tests updated** — `OnboardingToChatSmokeTest`
+   updated for splash → chat flow (no onboarding step).
+   `UiComponentRegressionTest.connectToChat()` simplified to wait for
+   chat screen directly. `OnboardingViewModelTest` deleted.
+
+7. **CI status** — CI run #128 (commit `e6512cc`): **SUCCESS**. Both
+   "Unit tests + debug APK" and "Instrumentation smoke test (emulator)"
+   pass. Unit tests green, instrumentation tests green (splash → chat
+   smoke test + UI component regression tests on API 34 emulator).
+
 ### Known issues / blockers
 
-- **Physical device testing pending** — M5.2 UI simplification and new
-  branding need physical testing on Samsung Galaxy S24. CI builds are
-  fully green (unit + instrumentation); visual and interaction changes
-  need on-device verification before signed release.
+- **Physical device testing pending** — M6 final branding, splash → chat
+  flow, and credential provisioning need physical testing on Samsung
+  Galaxy S24. CI builds are fully green (unit + instrumentation); visual
+  and interaction changes need on-device verification.
+- **Signing certificate not yet configured** — The release signing
+  keystore and GitHub Actions Secrets must be set up by the developer
+  before the release workflow can produce a signed APK. See README.md
+  for exact steps.
+- **Credentials not yet provisioned** — The developer must create
+  `app/credentials.properties` with real Arena + Tavily keys before
+  building the release APK. See README.md for exact steps.
+- **Installation compatibility** — The release signing certificate will
+  differ from the debug certificate. Users must uninstall the debug
+  build before installing the release build. Export conversations via
+  Settings → Export conversations before uninstalling.
 - Local `./gradlew` runs impossible in sandbox; CI-only verification.
-- **APK artifact** available from GitHub Actions run #119
+- **Debug APK artifact** available from GitHub Actions runs
   (`anox-debug-apk` artifact); sandbox cannot download Azure-hosted
   artifacts, but the APK is built and hosted on the GitHub Actions run.
