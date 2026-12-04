@@ -10,6 +10,7 @@ import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.android.testing.BindValue
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
 import com.anox.ai.di.ApiKeyRepositoryModule
 import com.anox.ai.di.ChatEngineModule
 import com.anox.ai.feature.chat.DebugChatEngine
