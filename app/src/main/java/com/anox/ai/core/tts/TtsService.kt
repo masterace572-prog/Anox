@@ -94,7 +94,11 @@ class TtsService(context: Context) {
         t.stop()
         _speakingId.value = messageId
         val queueMode = TextToSpeech.QUEUE_FLUSH
-        val speedFactor = if (speed == TtsSpeed.SLOWER) 0.6f else 1.0f
+        val speedFactor = when (speed) {
+            TtsSpeed.SLOW -> 0.6f
+            TtsSpeed.NORMAL -> 1.0f
+            TtsSpeed.FAST -> 1.5f
+        }
         return runCatching {
             t.setLanguage(resolveLocale(voice))
             t.setSpeechRate(speedFactor)

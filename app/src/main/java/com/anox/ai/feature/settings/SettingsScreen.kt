@@ -312,6 +312,7 @@ fun SettingsScreen(
 }
 
 /** Convert a text-scale float to a simple descriptive label. */
+@Composable
 private fun textSizeLabel(scale: Float): String = when {
     scale <= 0.9f -> stringResourceLocal(R.string.text_size_small)
     scale <= 1.0f -> stringResourceLocal(R.string.text_size_default)
