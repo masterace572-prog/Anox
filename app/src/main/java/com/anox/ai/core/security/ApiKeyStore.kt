@@ -66,7 +66,7 @@ class ApiKeyStore @Inject constructor(
     suspend fun read(): String? {
         val prefs = dataStore.data.first()
         // Try encrypted blob first.
-        val encryptedBlob = prefs[BLOB]
+        val encryptedBlob = prefs[BLOB] as? String
         if (encryptedBlob != null) {
             return try {
                 keyCipher.decrypt(encryptedBlob)
