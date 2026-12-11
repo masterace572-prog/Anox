@@ -720,3 +720,78 @@ are not reachable from this dev sandbox).
 - **Debug APK artifact** available from GitHub Actions runs
   (`anox-debug-apk` artifact); sandbox cannot download Azure-hosted
   artifacts, but the APK is built and hosted on the GitHub Actions run.
+
+---
+
+## Session 2026-12-11 — Chat polish: collapsed sources, gap fix, auto-scroll, icons
+
+### Completed
+
+1. **Collapsed sources (was: fully expanded list)** — `SourcesSection` in
+   `ChatScreen.kt` is now collapsed by default: a compact "Sources · N"
+   header row (globe icon + chevron) that expands/collapses with animation.
+   Expanded rows show a number chip (matches the model's `[n]` numbering),
+   title, domain, and external-link icon; duplicate URLs are deduped; a
+   failed browser open copies the URL instead of failing silently. New
+   string `search_sources_count`. Chat stays clean like ChatGPT/Grok.
+2. **Citation markers + big empty gap fixed** — new pure-Kotlin
+   `CitationCleaner` (`core/markdown/CitationCleaner.kt`) strips `[1]`-style
+   search markers before rendering (never inside fenced/inline code, links,
+   or task markers; 1–2 digit indices only so `[100]`/`[2024]` survive).
+   Citation-only lines become empty and are skipped by the parser.
+   `MarkdownText` also filters blank blocks and renders nothing for blank
+   content; `AssistantBlock` decides visibility from the cleaned text, so
+   empty/citation-only AI messages leave no paragraph, spacer, or gap.
+   Covered by `CitationCleanerTest` (12 cases).
+3. **Markdown rhythm + inline rendering** — paragraph padding 12dp→4dp,
+   heading/code/table/rule spacing tightened (≈10dp between paragraphs
+   instead of ≈26dp); per-span `FlowRow` boxes replaced with a single
+   `ClickableText` paragraph (link annotations), so sentences wrap as one
+   paragraph without artificial gaps between bold/italic/link spans.
+4. **Auto-scroll (ChatGPT/Grok behaviour)** — replaced the broken
+   `lastVisibleIndex >= total-2` check (wrong for a reversed list) with a
+   proper `isAtBottom` (`firstVisibleItemIndex == 0`) follow model:
+   jump to bottom on conversation open, glide on new messages, instant
+   follow while streaming (40ms batches), stop following when the user
+   scrolls up; scroll-to-bottom button fades in only when away from bottom.
+5. **Composer + icons** — fixed triple-stacked IME/navigation insets (now
+   applied once via `ime ∪ navigationBars`); plus is a plain 22dp icon
+   button (filled circle reserved for send/stop); send/stop is a 40dp disc
+   with 20dp glyph and press scale; placeholder uses muted ink; input
+   min-height 40dp aligns with the buttons. `ic_send`/`ic_plus` strokes
+   bolded (2.2/2.0), `ic_stop` enlarged to a 12dp rounded square.
+6. **Header + launcher icon** — header is now a solid bar with a hairline
+   divider (no translucency bleed, no shadow) and plain 44dp/22dp icon
+   buttons instead of circled controls. Launcher foreground
+   (`anox_icon_a.xml`) redesigned: single bold "A" (48×52dp, 6.5dp stroke)
+   centered in the adaptive-icon safe zone — the old tiny "ANOX" text was
+   illegible and mask-clipped at launcher size.
+7. **Message polish + error handling** — user bubble max-width 320dp with
+   blank-message suppression; action row spaced; "More" menu themed to the
+   palette; waiting row fades instead of scaling (no list jump); link
+   taps fall back to clipboard when no browser is available.
+
+### Decisions
+
+- No interface/engine changes: `ChatEngine`, repositories, and Room schema
+  untouched, so all existing fakes/tests compile unchanged. The inert
+  "Delete from here" menu item was left as-is (pre-existing; implementing
+  it needs an engine method — noted as a follow-up, not done here to keep
+  this change low-risk).
+- Local-first storage unchanged (Room + DataStore, no server) — verified
+  against `AGENTS.md` constraints; no new permissions, SDKs, or backends.
+
+### Build & test results
+
+- Sandbox has no JDK/Android SDK, so `./gradlew` cannot run here (same as
+  prior sessions). Verification is CI-only: push triggers the Android CI
+  workflow (unit tests + debug APK + instrumentation on emulator).
+- New JVM tests: `CitationCleanerTest` (12 cases). Existing suites
+  untouched and expected green.
+
+### Known issues / follow-ups
+
+- On-device visual check still needed for: collapsed sources expand/collapse,
+  streaming follow vs. manual scroll-up, new launcher icon under different
+  masks, and composer with keyboard open.
+- "Delete from here" in the message "More" menu is still inert (pre-existing).

@@ -19,19 +19,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -48,6 +44,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -92,11 +90,11 @@ fun Composer(
         generation == GenerationState.IDLE
     val generating = generation != GenerationState.IDLE
 
+    // Insets applied exactly once (ime ∪ navigationBars). The old code
+    // stacked the union plus two more paddings, so the composer jumped
+    // when the keyboard opened.
     Column(
-        modifier = modifier
-            .windowInsetsPaddingSafe()
-            .navigationBarsPadding()
-            .imePadding(),
+        modifier = modifier.windowInsetsPaddingSafe(),
     ) {
         AnimatedVisibility(
             visible = attachments.isNotEmpty(),
@@ -134,10 +132,11 @@ fun Composer(
                 .clip(containerShape)
                 .background(palette.surfaceContainer)
                 .border(AnoxBorder.thin, palette.border, containerShape)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Attachment control — circular button, same style as send
+            // Attachment control — plain icon button (no disc), like
+            // ChatGPT/Grok. The filled circle is reserved for send/stop.
             ComposerIconBtn(
                 onClick = onAttach,
                 contentDescription = "Attach",
@@ -145,7 +144,7 @@ fun Composer(
             ) {
                 AnoxIcon(
                     R.drawable.ic_plus,
-                    size = 20.dp,
+                    size = 22.dp,
                     tint = if (generating) palette.inkTertiary else palette.inkSecondary,
                 )
             }
@@ -167,15 +166,15 @@ fun Composer(
                 modifier = Modifier
                     .weight(1f)
                     .testTag("composer_input")
-                    .padding(horizontal = AnoxSpacing.xs)
-                    .heightIn(min = 36.dp, max = 160.dp),
+                    .padding(horizontal = 4.dp)
+                    .heightIn(min = 40.dp, max = 160.dp),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (draft.isEmpty()) {
                             Text(
                                 text = "Message Anox",
                                 style = AnoxTypography.titleLarge,
-                                color = palette.inkSecondary,
+                                color = palette.inkMuted,
                             )
                         }
                         inner()
@@ -183,10 +182,17 @@ fun Composer(
                 },
             )
 
-            // Send / stop
+            // Send / stop — the one filled circle in the composer.
+            // 40dp disc, 20dp glyph, press scale. Disabled state is a
+            // quiet matte disc (no border) so it reads as "inactive"
+            // without looking broken.
+            val sendInteraction = remember { MutableInteractionSource() }
+            val sendPressed by sendInteraction.collectIsPressedAsState()
+            val sendEnabled = generating || canSend
             Box(
                 modifier = Modifier
                     .size(40.dp)
+                    .scale(if (sendPressed && sendEnabled) 0.92f else 1f)
                     .clip(CircleShape)
                     .background(
                         when {
@@ -195,21 +201,10 @@ fun Composer(
                             else -> palette.surfaceContainerHighest
                         },
                     )
-                    .then(
-                        if (!generating && !canSend) {
-                            Modifier.border(
-                                AnoxBorder.thin,
-                                palette.border,
-                                CircleShape,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
                     .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = sendInteraction,
                         indication = null,
-                        enabled = generating || canSend,
+                        enabled = sendEnabled,
                         role = Role.Button,
                         onClick = {
                             tick()
@@ -233,14 +228,14 @@ fun Composer(
                     if (isStop) {
                         AnoxIcon(
                             R.drawable.ic_stop,
-                            size = 18.dp,
+                            size = 20.dp,
                             tint = palette.inkOnPrimary,
                             contentDescription = "Stop generating",
                         )
                     } else {
                         AnoxIcon(
                             R.drawable.ic_send,
-                            size = 18.dp,
+                            size = 20.dp,
                             tint = if (canSend) palette.inkOnPrimary else palette.inkTertiary,
                             contentDescription = "Send",
                         )
@@ -267,33 +262,17 @@ private fun ComposerIconBtn(
     enabled: Boolean,
     icon: @Composable () -> Unit,
 ) {
-    val palette = LocalAnoxPalette.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
 
+    // Plain 40dp touch target with a press scale — no filled disc, so the
+    // plus reads as a quiet tool next to the one filled send circle.
     Box(
         Modifier
             .size(40.dp)
-            .scale(if (pressed && enabled) 0.94f else 1f)
+            .scale(if (pressed && enabled) 0.92f else 1f)
             .clip(CircleShape)
-            .background(
-                when {
-                    pressed && enabled -> palette.surfaceContainerHighest
-                    enabled -> palette.surfaceContainerHighest
-                    else -> palette.surfaceContainer
-                },
-            )
-            .then(
-                if (!enabled) {
-                    Modifier.border(
-                        AnoxBorder.thin,
-                        palette.border,
-                        CircleShape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
+            .semantics { this.contentDescription = contentDescription }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

@@ -7,8 +7,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withAnnotation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -67,13 +67,40 @@ fun MarkdownText(
     copyCode: Boolean = true,
     onLinkClick: ((String) -> Unit)? = null,
 ) {
-    val blocks = remember(content) { MarkdownParser.parse(content) }
+    // Strip search-citation markers ([1], [2], …) first — the retrieved
+    // sources themselves live in the collapsed Sources section, so the raw
+    // markers are noise. A citation-only line becomes empty and the parser
+    // skips it, which removes the stray-paragraph "big empty gap".
+    val blocks = remember(content) {
+        MarkdownParser.parse(CitationCleaner.clean(content))
+            .filterNot { isBlankBlock(it) }
+    }
+    // Blank / citation-only content renders nothing at all — no empty
+    // Column, no padding, no gap. Callers show their own waiting/error
+    // state for empty messages.
+    if (blocks.isEmpty()) return
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         blocks.forEach { block -> MarkdownBlock(block, copyCode, onLinkClick) }
     }
+}
+
+/** True for blocks that would render as blank space (defensive: the parser
+ *  already skips empty lines, but a cleaned citation-only paragraph could
+ *  still slip through with empty spans). */
+private fun isBlankBlock(block: MdBlock): Boolean = when (block) {
+    is MdBlock.Paragraph -> block.spans.all { it.text.isBlank() }
+    is MdBlock.Heading -> block.spans.all { it.text.isBlank() }
+    is MdBlock.BulletItem -> block.spans.all { it.text.isBlank() }
+    is MdBlock.NumberedItem -> block.spans.all { it.text.isBlank() }
+    is MdBlock.TaskItem -> block.spans.all { it.text.isBlank() }
+    is MdBlock.CodeBlock -> block.code.isBlank()
+    is MdBlock.Table -> block.header.all { cell -> cell.all { it.text.isBlank() } } &&
+        block.rows.all { row -> row.all { cell -> cell.all { it.text.isBlank() } } }
+    is MdBlock.ThematicBreak -> false
+    is MdBlock.Image -> false
 }
 
 @Composable
@@ -109,15 +136,13 @@ private fun HeadingBlock(block: MdBlock.Heading) {
         2 -> AnoxTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
         else -> AnoxTypography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
     }
-    // Consistent vertical rhythm: a heading's top pad matches the paragraph
-    // bottom pad so there is no perceived "blank area" before a heading
-    // (requirements §17 A — root-cause fix).
-    val topPad = AnoxSpacing.sm
+    // Vertical rhythm: a little more space above a heading than below it,
+    // but tight enough that headings never read as a "blank area".
     Text(
         text = buildSpans(block.spans, palette.inkPrimary, style),
         style = style,
         color = palette.inkPrimary,
-        modifier = Modifier.padding(top = topPad, bottom = AnoxSpacing.xs),
+        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
     )
 }
 
@@ -126,19 +151,21 @@ private fun ParagraphBlock(block: MdBlock.Paragraph, onLinkClick: ((String) -> U
     val palette = LocalAnoxPalette.current
     val base = AnoxTypography.bodyLarge
     val content = @Composable {
-        FlowingSpans(
+        InlineSpansText(
             spans = block.spans,
             baseColor = palette.inkPrimary,
             baseStyle = base,
             onLinkClick = onLinkClick,
         )
     }
+    // Tight rhythm: 4dp top/bottom + 2dp column spacing ≈ 10dp between
+    // paragraphs — clean like ChatGPT/Grok, without the old 26dp gaps.
     if (block.quoteDepth > 0) {
         QuoteRow(depth = block.quoteDepth) {
-            Column(Modifier.fillMaxWidth().padding(vertical = AnoxSpacing.sm)) { content() }
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) { content() }
         }
     } else {
-        Column(Modifier.fillMaxWidth().padding(vertical = AnoxSpacing.sm)) { content() }
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) { content() }
     }
 }
 
@@ -171,7 +198,7 @@ private fun ListItemBlock(block: MdBlock, onLinkClick: ((String) -> Unit)?) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 3.dp),
+                .padding(vertical = 2.dp),
         ) {
             Text(
                 text = marker,
@@ -183,7 +210,7 @@ private fun ListItemBlock(block: MdBlock, onLinkClick: ((String) -> Unit)?) {
                 ),
             )
             Box(Modifier.weight(1f)) {
-                FlowingSpans(
+                InlineSpansText(
                     spans = spans,
                     baseColor = palette.inkPrimary,
                     baseStyle = base,
@@ -208,7 +235,7 @@ private fun TaskItemBlock(block: MdBlock.TaskItem, onLinkClick: ((String) -> Uni
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 3.dp),
+                .padding(vertical = 2.dp),
         ) {
             AnoxIcon(
                 resId = if (block.checked) R.drawable.ic_check else R.drawable.ic_square,
@@ -221,7 +248,7 @@ private fun TaskItemBlock(block: MdBlock.TaskItem, onLinkClick: ((String) -> Uni
                 ),
             )
             Box(Modifier.weight(1f)) {
-                FlowingSpans(
+                InlineSpansText(
                     spans = block.spans,
                     baseColor = if (block.checked) palette.inkMuted else palette.inkPrimary,
                     baseStyle = base,
@@ -262,7 +289,7 @@ private fun ThematicBreakView() {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = AnoxSpacing.md)
+            .padding(vertical = 10.dp)
             .height(1.dp)
             .background(palette.border),
     )
@@ -316,7 +343,7 @@ private fun TableView(block: MdBlock.Table) {
         Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(vertical = AnoxSpacing.sm),
+            .padding(vertical = 6.dp),
     ) {
         Row(Modifier.fillMaxWidth()) {
             block.header.forEach { cell ->
@@ -382,7 +409,7 @@ private fun CodeBlockView(block: MdBlock.CodeBlock, copyCode: Boolean) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = AnoxSpacing.sm)
+            .padding(vertical = 6.dp)
             .clip(shape)
             .background(palette.surfaceElevated)
             .border(AnoxBorder.thin, palette.border, shape),
@@ -512,45 +539,70 @@ fun buildSpans(
 }
 
 /**
- * Renders a list of spans as flowing text, where link spans are rendered
- * as separate clickable Text elements. Uses FlowRow so text wraps naturally
- * and links can be tapped to open in the browser.
+ * Renders inline spans as a single flowing text. Link spans carry a
+ * string annotation so the whole paragraph wraps and selects as one
+ * paragraph (like ChatGPT/Grok) instead of breaking into per-span boxes
+ * with artificial gaps between them.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlowingSpans(
+private fun InlineSpansText(
     spans: List<MdSpan>,
     baseColor: Color,
     baseStyle: androidx.compose.ui.text.TextStyle,
     onLinkClick: ((String) -> Unit)?,
 ) {
     val palette = LocalAnoxPalette.current
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        spans.forEach { span ->
-            val isLink = span.link != null
-            Text(
-                text = span.text,
-                style = baseStyle.copy(
-                    color = if (span.code || isLink) palette.inkPrimary else baseColor,
-                    fontWeight = if (span.bold) FontWeight.SemiBold else null,
-                    fontStyle = if (span.italic) FontStyle.Italic else null,
-                    textDecoration = when {
-                        isLink -> TextDecoration.Underline
-                        span.strike -> TextDecoration.LineThrough
-                        else -> null
-                    },
-                    fontFamily = if (span.code) AnoxFonts.Mono else null,
-                    fontSize = if (span.code) AnoxTypeScale.code else TextUnit.Unspecified,
-                ),
-                modifier = if (isLink && onLinkClick != null) {
-                    Modifier.clickable { onLinkClick(span.link!!) }
-                } else {
-                    Modifier
-                },
-            )
+    val annotated = remember(spans, baseColor, palette) {
+        buildClickableAnnotatedString(spans, baseColor, palette)
+    }
+    val hasLink = spans.any { it.link != null }
+    if (hasLink && onLinkClick != null) {
+        ClickableText(
+            text = annotated,
+            style = baseStyle.copy(color = baseColor),
+            onClick = { offset ->
+                annotated
+                    .getStringAnnotations(LINK_ANNOTATION, offset, offset)
+                    .firstOrNull()
+                    ?.item
+                    ?.let(onLinkClick)
+            },
+        )
+    } else {
+        Text(
+            text = annotated,
+            style = baseStyle.copy(color = baseColor),
+        )
+    }
+}
+
+private const val LINK_ANNOTATION = "anox_link"
+
+private fun buildClickableAnnotatedString(
+    spans: List<MdSpan>,
+    baseColor: Color,
+    palette: AnoxPalette,
+): AnnotatedString = buildAnnotatedString {
+    spans.forEach { span ->
+        val style = SpanStyle(
+            color = if (span.code || span.link != null) palette.inkPrimary else baseColor,
+            fontWeight = if (span.bold) FontWeight.SemiBold else null,
+            fontStyle = if (span.italic) FontStyle.Italic else null,
+            textDecoration = when {
+                span.link != null -> TextDecoration.Underline
+                span.strike -> TextDecoration.LineThrough
+                else -> null
+            },
+            fontFamily = if (span.code) AnoxFonts.Mono else null,
+            fontSize = if (span.code) AnoxTypeScale.code else TextUnit.Unspecified,
+            background = if (span.code) palette.surfaceElevated else Color.Unspecified,
+        )
+        if (span.link != null) {
+            withAnnotation(LINK_ANNOTATION, span.link) {
+                withStyle(style) { append(span.text) }
+            }
+        } else {
+            withStyle(style) { append(span.text) }
         }
     }
 }

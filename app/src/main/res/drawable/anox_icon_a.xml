@@ -4,29 +4,36 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <!--
-      Anox launcher icon (M6): bold "ANOX" text in white.
-      Clean, premium letterforms on a pure black background
-      (background color provided by adaptive icon XML).
+      Anox launcher foreground: a single bold "A" mark centered in the
+      adaptive-icon safe zone (66dp circle, 21–87). The mark itself is
+      48×52dp (30–78 × 28–80) so no mask (circle, squircle, rounded
+      square) ever clips it, and the 6.5dp stroke stays legible at
+      launcher size. Same letterform as anox_mark.xml / AnoxMark, drawn
+      bolder for small sizes. White on transparent — the black tile
+      comes from @color/ic_launcher_background.
     -->
     <path
-        android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M21,34 L12,74 L30,74 Z M21,46 L17,60 L25,60 Z" />
+        android:name="leftLeg"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,80 L54,28" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,74 L34,34 L38,34 L38,74 Z" />
+        android:name="rightLeg"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M78,80 L54,28" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,34 L42,34 L52,74 L48,74 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M48,74 L48,34 L52,34 L52,74 Z" />
-    <path
-        android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M65,34 A11,20 0 1,0 65,74 A11,20 0 1,0 65,34 Z M65,38 A7,14 0 1,0 65,70 A7,14 0 1,0 65,38 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M78,34 L82,34 L96,74 L92,74 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M92,34 L96,34 L78,74 L82,74 Z" />
+        android:name="crossbar"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M44.4,61 Q54,55.2 63.6,61" />
 </vector>

@@ -100,10 +100,10 @@ fun MessageList(
         contentPadding = PaddingValues(
             start = AnoxSpacing.messageGutter,
             end = AnoxSpacing.messageGutter,
-            top = AnoxSpacing.sm,
-            bottom = AnoxSpacing.sm,
+            top = 8.dp,
+            bottom = 8.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(AnoxSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         reverseLayout = true,
     ) {
         items(
@@ -123,13 +123,11 @@ fun MessageList(
         ) { row ->
             when (row) {
                 ListRow.Waiting -> {
+                    // Fade only — scaling the waiting row shifts the whole
+                    // list and reads as a jump while the user is watching.
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(tween(AnoxMotion.conversationChange)) +
-                            scaleIn(
-                                initialScale = 0.95f,
-                                animationSpec = tween(AnoxMotion.conversationChange),
-                            ),
+                        enter = fadeIn(tween(AnoxMotion.conversationChange)),
                     ) { WaitingIndicator() }
                 }
                 is ListRow.Message -> MessageRow(
@@ -181,25 +179,29 @@ private fun UserBubble(
         horizontalAlignment = Alignment.End,
     ) {
         if (message.attachments.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(AnoxSpacing.xxs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 message.attachments.forEach { attachment ->
                     AttachmentChipStatic(attachment, onOpenAttachment)
                 }
             }
-            Spacer(Modifier.height(AnoxSpacing.xxs))
+            Spacer(Modifier.height(6.dp))
         }
-        Box(
-            Modifier
-                .widthIn(max = 300.dp)
-                .clip(RoundedCornerShape(AnoxShape.userBubble))
-                .background(palette.userMessage)
-                .padding(horizontal = 16.dp, vertical = 11.dp),
-        ) {
-            Text(
-                text = message.content,
-                style = AnoxTypography.bodyMedium,
-                color = palette.inkPrimary,
-            )
+        // Skip the bubble entirely for a blank user message (e.g. an
+        // attachment-only send) so no empty pill is left behind.
+        if (message.content.isNotBlank()) {
+            Box(
+                Modifier
+                    .widthIn(max = 320.dp)
+                    .clip(RoundedCornerShape(AnoxShape.userBubble))
+                    .background(palette.userMessage)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = message.content,
+                    style = AnoxTypography.bodyMedium,
+                    color = palette.inkPrimary,
+                )
+            }
         }
     }
 }
@@ -253,25 +255,38 @@ private fun AssistantBlock(
     onStopSpeak: () -> Unit = {},
     speakingId: String? = null,
 ) {
-    val palette = LocalAnoxPalette.current
+    // Cleaned content decides what is actually visible: a message that is
+    // only citation markers ("[1]") cleans to blank and must render as
+    // nothing (or the waiting indicator while streaming) — never as an
+    // empty paragraph with padding, which is the "big empty gap" bug.
+    val displayContent = remember(message.content) {
+        com.anox.ai.core.markdown.CitationCleaner.clean(message.content)
+    }
+    val hasContent = displayContent.isNotBlank()
+    val showError = message.status == MessageStatus.INTERRUPTED ||
+        (message.status == MessageStatus.FAILED && message.errorKind != null)
 
     Column(Modifier.fillMaxWidth()) {
-        if (message.content.isEmpty() && message.status == MessageStatus.STREAMING) {
+        if (!hasContent && message.status == MessageStatus.STREAMING) {
             WaitingIndicator()
-        } else {
+        } else if (hasContent) {
             val linkContext = androidx.compose.ui.platform.LocalContext.current
+            val clipboard = LocalClipboardManager.current
             MarkdownText(
-                content = message.content,
+                content = displayContent,
                 copyCode = true,
                 onLinkClick = { url ->
-                    runCatching {
+                    val opened = runCatching {
                         linkContext.startActivity(
                             android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse(url),
                             ),
                         )
-                    }
+                    }.isSuccess
+                    // No browser available: copy the link instead of failing
+                    // silently, so the tap still does something useful.
+                    if (!opened) clipboard.setText(AnnotatedString(url))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -279,9 +294,11 @@ private fun AssistantBlock(
                 StreamingCaret()
             }
         }
+        // !hasContent + COMPLETE renders nothing here — no empty text,
+        // no spacer, no gap. Sources/errors below still show on their own.
 
         if (message.status == MessageStatus.INTERRUPTED) {
-            Spacer(Modifier.height(AnoxSpacing.sm))
+            if (hasContent) Spacer(Modifier.height(8.dp))
             ErrorStateCompact(
                 kind = com.anox.ai.core.designsystem.components.AnoxErrorKind.INTERRUPTED,
                 actionLabel = androidx.compose.ui.res.stringResource(R.string.action_retry),
@@ -290,7 +307,7 @@ private fun AssistantBlock(
         }
 
         if (message.status == MessageStatus.FAILED && message.errorKind != null) {
-            Spacer(Modifier.height(AnoxSpacing.sm))
+            if (hasContent) Spacer(Modifier.height(8.dp))
             ErrorStateCompact(
                 kind = message.errorKind,
                 actionLabel = null,
@@ -298,8 +315,8 @@ private fun AssistantBlock(
             )
         }
 
-        if (message.status == MessageStatus.COMPLETE && message.content.isNotEmpty()) {
-            Spacer(Modifier.height(AnoxSpacing.xs))
+        if (message.status == MessageStatus.COMPLETE && hasContent) {
+            Spacer(Modifier.height(4.dp))
             MessageActions(
                 content = message.content,
                 isLastAssistant = isLastAssistant,
@@ -311,7 +328,7 @@ private fun AssistantBlock(
         }
 
         if (message.sources.isNotEmpty()) {
-            Spacer(Modifier.height(AnoxSpacing.sm))
+            if (hasContent || showError) Spacer(Modifier.height(8.dp))
             SourcesSection(message.sources)
         }
     }
@@ -355,7 +372,10 @@ private fun MessageActions(
     val tick = rememberTickHaptic()
     var menuOpen by remember { mutableStateOf(false) }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         ActionButton(
             icon = R.drawable.ic_copy,
             description = "Copy response",
@@ -401,9 +421,17 @@ private fun MessageActions(
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
+                containerColor = palette.surface,
+                shape = RoundedCornerShape(AnoxShape.radiusSm),
             ) {
                 DropdownMenuItem(
-                    text = { Text("Delete from here") },
+                    text = {
+                        Text(
+                            "Delete from here",
+                            style = AnoxTypography.titleSmall,
+                            color = palette.inkPrimary,
+                        )
+                    },
                     leadingIcon = {
                         AnoxIcon(R.drawable.ic_trash, size = 18.dp, tint = palette.inkSecondary)
                     },

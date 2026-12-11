@@ -48,6 +48,7 @@
     <string name="search_status_reading">Reading sources</string>
     <string name="search_status_preparing">Preparing response</string>
     <string name="search_sources_header">Sources</string>
+    <string name="search_sources_count">%1$d</string>
     <string name="search_sources_empty">No sources retrieved</string>
     <string name="search_unavailable">Web search is not configured</string>
     <string name="search_configure">Configure search</string>

@@ -1,8 +1,17 @@
 package com.anox.ai.feature.chat
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +22,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
@@ -26,6 +33,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,9 +57,10 @@ import com.anox.ai.core.designsystem.components.FloatingIconButton
 import com.anox.ai.core.designsystem.components.InlineBanner
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxMotion
+import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.search.SearchSource
-import com.anox.ai.core.tts.TtsService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -146,21 +158,44 @@ private fun ChatBody(
         com.anox.ai.core.debug.CrashReporter.note("chat.tts_wired")
     }
 
-    // Smooth auto-scroll to the newest message when content changes.
-    // Only scrolls if the user is already near the bottom (not fighting
-    // a manual scroll-up to read history).
-    LaunchedEffect(state.messages.size, state.generation) {
-        if (!state.isEmptyConversation && listState.layoutInfo.totalItemsCount > 0) {
-            // If user is near the bottom (or at the top of a reversed list),
-            // smoothly scroll to the newest item.
-            val lastVisibleIndex = listState.layoutInfo
-                .visibleItemsInfo
-                .lastOrNull()?.index ?: 0
-            val total = listState.layoutInfo.totalItemsCount
-            val nearBottom = lastVisibleIndex >= total - 2
-            if (nearBottom) {
-                listState.animateScrollToItem(0)
-            }
+    // --- Auto-scroll (ChatGPT/Grok behaviour) ------------------------------
+    // The list is reversed, so index 0 is the newest message at the bottom.
+    // "At bottom" means the first visible item is index 0. We follow the
+    // bottom while the user is there, and stop following the moment they
+    // scroll up to read history (the scroll-to-bottom button appears).
+    val isAtBottom by remember {
+        derivedStateOf { listState.firstVisibleItemIndex == 0 }
+    }
+
+    // Opening / switching a conversation: jump straight to the newest
+    // message (no animation — the user expects to land at the bottom).
+    LaunchedEffect(state.activeId) {
+        if (listState.layoutInfo.totalItemsCount > 0) {
+            listState.scrollToItem(0)
+        }
+    }
+
+    // A new message was added (user sent, or the assistant placeholder
+    // appeared): glide to the bottom if we were already following it.
+    LaunchedEffect(state.messages.size) {
+        if (!state.isEmptyConversation &&
+            listState.layoutInfo.totalItemsCount > 0 &&
+            isAtBottom
+        ) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
+    // Streaming follow: as the assistant text grows token-by-token, keep
+    // the newest line in view with an instant scroll (animating every
+    // 40ms batch would stutter and cancel itself). Only while following.
+    val lastMessageLength = state.messages.lastOrNull()?.content?.length ?: 0
+    LaunchedEffect(lastMessageLength, state.generation) {
+        if (state.generation != GenerationState.IDLE &&
+            listState.layoutInfo.totalItemsCount > 0 &&
+            isAtBottom
+        ) {
+            listState.scrollToItem(0)
         }
     }
 
@@ -205,27 +240,28 @@ private fun ChatBody(
                 )
             }
 
-            // Scroll-to-bottom control (PRD 8.2)
-            val fabVisible =
-                !state.isEmptyConversation && listState.firstVisibleItemIndex > 0
-            if (fabVisible) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
-                ) {
-                    FloatingIconButton(
-                        onClick = { scope.launch { listState.animateScrollToItem(0) } },
-                        contentDescription = "Scroll to latest",
-                        icon = {
-                            AnoxIcon(
-                                R.drawable.ic_arrow_down,
-                                size = 20.dp,
-                                tint = palette.inkPrimary,
-                            )
-                        },
-                    )
-                }
+            // Scroll-to-bottom control (PRD 8.2): appears only when the
+            // user has scrolled away from the newest message.
+            val fabVisible = !state.isEmptyConversation && !isAtBottom
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn(tween(AnoxMotion.iconTransition)),
+                exit = fadeOut(tween(AnoxMotion.iconTransition)),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
+            ) {
+                FloatingIconButton(
+                    onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                    contentDescription = "Scroll to latest",
+                    icon = {
+                        AnoxIcon(
+                            R.drawable.ic_arrow_down,
+                            size = 20.dp,
+                            tint = palette.inkPrimary,
+                        )
+                    },
+                )
             }
         }
 
@@ -286,54 +322,99 @@ private fun ChatHeader(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        // Semi-transparent bar with a soft bottom shadow for a premium look.
+        // Solid bar with a hairline divider — no translucency (scrolling
+        // text never bleeds through) and no shadow (Anox Mono uses borders,
+        // not elevation). Plain icon buttons like ChatGPT/Grok instead of
+        // circled controls, for a cleaner top bar.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeaderIconButton(
+                onClick = onMenu,
+                contentDescription = stringResourceMenu(),
+                iconRes = R.drawable.ic_menu,
+            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                if (!isEmpty && !title.isNullOrBlank()) {
+                    Text(
+                        text = title,
+                        style = AnoxTypography.titleMedium,
+                        color = palette.inkPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = AnoxSpacing.sm),
+                    )
+                }
+            }
+            HeaderIconButton(
+                onClick = onNewChat,
+                contentDescription = stringResourceNewChat(),
+                iconRes = R.drawable.ic_square_pen,
+            )
+        }
         Box(
             Modifier
                 .fillMaxWidth()
-                .shadow(2.dp)
-                .background(palette.background.copy(alpha = 0.85f)),
-        ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .padding(horizontal = AnoxSpacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FloatingIconButton(
-                    onClick = onMenu,
-                    contentDescription = stringResourceMenu(),
-                    icon = { AnoxIcon(R.drawable.ic_menu, size = 20.dp, tint = palette.inkPrimary) },
-                )
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    if (!isEmpty && !title.isNullOrBlank()) {
-                        Text(
-                            text = title,
-                            style = AnoxTypography.titleMedium,
-                            color = palette.inkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = AnoxSpacing.sm),
-                        )
-                    }
-                }
-                FloatingIconButton(
-                    onClick = onNewChat,
-                    contentDescription = stringResourceNewChat(),
-                    icon = { AnoxIcon(R.drawable.ic_square_pen, size = 20.dp, tint = palette.inkPrimary) },
-                )
-            }
-        }
+                .height(1.dp)
+                .background(palette.border),
+        )
     }
 }
 
 /**
- * Compact collapsed sources section (requirements §13): real retrieved
- * links shown under an assistant answer. Only links actually retrieved are
- * ever displayed — never fabricated.
+ * Plain header icon button: 44dp touch target, 22dp glyph, press scale —
+ * no disc, no border. Keeps the top bar light like the apps Anox is
+ * measured against.
+ */
+@Composable
+private fun HeaderIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    iconRes: Int,
+) {
+    val palette = LocalAnoxPalette.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = tween(AnoxMotion.buttonPress),
+        label = "headerIconScale",
+    )
+    Box(
+        Modifier
+            .size(44.dp)
+            .scale(scale)
+            .clip(RoundedCornerShape(AnoxShape.radiusSm))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnoxIcon(
+            iconRes,
+            size = 22.dp,
+            tint = palette.inkPrimary,
+            contentDescription = contentDescription,
+        )
+    }
+}
+
+/**
+ * Collapsed sources section (requirements §13): real retrieved links under
+ * an assistant answer, collapsed by default so the chat stays clean like
+ * ChatGPT/Grok. Tap the header to expand/collapse. Only links actually
+ * retrieved are ever displayed — never fabricated. Duplicate URLs are
+ * shown once.
  */
 @Composable
 fun SourcesSection(
@@ -342,58 +423,160 @@ fun SourcesSection(
 ) {
     if (sources.isEmpty()) return
     val palette = LocalAnoxPalette.current
+    val uniqueSources = remember(sources) {
+        sources.distinctBy { it.url }
+    }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(AnoxMotion.iconTransition),
+        label = "sourcesChevron",
+    )
+    val headerLabel = stringResource(R.string.search_sources_header)
+    val countLabel = stringResource(R.string.search_sources_count, uniqueSources.size)
+
     Column(modifier) {
-        Text(
-            text = stringResource(R.string.search_sources_header),
-            style = AnoxTypography.labelSmall,
-            color = palette.inkMuted,
-            modifier = Modifier.padding(top = AnoxSpacing.sm, bottom = AnoxSpacing.xs),
-        )
-        sources.forEach { source ->
-            val clickContext = androidx.compose.ui.platform.LocalContext.current
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = null,
-                        onClick = {
-                            runCatching {
-                                clickContext.startActivity(
-                                    android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(source.url),
-                                    ),
-                                )
-                            }
-                        },
-                    )
-                    .padding(vertical = AnoxSpacing.xxs),
-            ) {
-                AnoxIcon(
-                    R.drawable.ic_external_link,
-                    size = 14.dp,
-                    tint = palette.inkMuted,
+        // Header row: always visible, compact. "Sources · 3" + chevron.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(AnoxShape.radiusXs))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = { expanded = !expanded },
                 )
-                Column(Modifier.padding(start = 6.dp)) {
-                    Text(
-                        text = source.title.ifBlank { source.url },
-                        style = AnoxTypography.labelSmall,
-                        color = palette.inkSecondary,
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = source.url,
-                        style = AnoxTypography.labelSmall,
-                        color = palette.inkMuted,
-                        maxLines = 1,
+                .testTag("sources_header")
+                .padding(vertical = 6.dp),
+        ) {
+            AnoxIcon(
+                R.drawable.ic_globe,
+                size = 14.dp,
+                tint = palette.inkMuted,
+            )
+            Text(
+                text = "$headerLabel · $countLabel",
+                style = AnoxTypography.labelMedium,
+                color = palette.inkMuted,
+                modifier = Modifier.padding(start = 6.dp),
+            )
+            Box(Modifier.weight(1f))
+            AnoxIcon(
+                R.drawable.ic_chevron_down,
+                size = 16.dp,
+                tint = palette.inkMuted,
+                modifier = Modifier.rotate(chevronRotation),
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(AnoxMotion.iconTransition)) +
+                expandVertically(tween(AnoxMotion.iconTransition)),
+            exit = fadeOut(tween(AnoxMotion.iconTransition)) +
+                shrinkVertically(tween(AnoxMotion.iconTransition)),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp, bottom = 4.dp),
+            ) {
+                uniqueSources.forEachIndexed { index, source ->
+                    SourceRow(
+                        number = index + 1,
+                        source = source,
                     )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun SourceRow(
+    number: Int,
+    source: SearchSource,
+) {
+    val palette = LocalAnoxPalette.current
+    val clickContext = androidx.compose.ui.platform.LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val domain = remember(source.url) { domainOf(source.url) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(AnoxShape.radiusXs))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = {
+                    val opened = runCatching {
+                        clickContext.startActivity(
+                            android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(source.url),
+                            ),
+                        )
+                    }.isSuccess
+                    if (!opened) {
+                        clipboard.setText(
+                            androidx.compose.ui.text.AnnotatedString(source.url),
+                        )
+                    }
+                },
+            )
+            .padding(vertical = 6.dp),
+    ) {
+        // Number chip matches the [n] citation numbering the model uses.
+        Box(
+            Modifier
+                .size(22.dp)
+                .clip(RoundedCornerShape(AnoxShape.radiusXs))
+                .background(palette.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number.toString(),
+                style = AnoxTypography.labelSmall,
+                color = palette.inkSecondary,
+            )
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(start = 10.dp),
+        ) {
+            Text(
+                text = source.title.ifBlank { domain.ifBlank { source.url } },
+                style = AnoxTypography.labelMedium,
+                color = palette.inkSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = domain.ifBlank { source.url },
+                style = AnoxTypography.labelSmall,
+                color = palette.inkMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        AnoxIcon(
+            R.drawable.ic_external_link,
+            size = 14.dp,
+            tint = palette.inkMuted,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
+/** Host part of a URL for the compact source row ("example.com"). */
+private fun domainOf(url: String): String = runCatching {
+    android.net.Uri.parse(url).host.orEmpty()
+}.getOrDefault("")
 
 // -----------------------------------------------------------------------------
 
