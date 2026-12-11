@@ -68,14 +68,16 @@ class ApiKeyStore @Inject constructor(
         // Try encrypted blob first.
         val encryptedBlob = prefs[BLOB] as? String
         if (encryptedBlob != null) {
-            return try {
+            val decrypted: String? = try {
                 keyCipher.decrypt(encryptedBlob)
             } catch (e: Exception) {
                 // Undecryptable blob (keystore invalidated): drop it and try
                 // the plain fallback.
                 Log.w(TAG, "Keystore decryption failed, trying plain fallback: ${e.message}")
                 clearEncrypted()
+                null
             }
+            if (decrypted != null) return decrypted
         }
         // Fallback: plain storage (Keystore was unavailable at save time).
         return prefs[PLAIN_BLOB] as? String
