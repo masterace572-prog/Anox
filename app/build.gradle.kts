@@ -58,7 +58,7 @@ tasks.register("generateReleaseCredentials") {
         // The developer adds repo secrets; CI passes them as env vars.
         // No credentials file or env vars → empty placeholder (build succeeds,
         // but the app cannot reach Arena/Tavily until credentials are provided).
-        val arenaKey = System.getenv("ANOX_ARENA_KEY")?.trim()
+        val arenaKey: String = System.getenv("ANOX_ARENA_KEY")?.trim()
             ?: run {
                 credentialsFile.takeIf { it.exists() }?.let { f ->
                     val props = Properties()
@@ -66,9 +66,9 @@ tasks.register("generateReleaseCredentials") {
                     props.getProperty("ANOX_ARENA_KEY", "").trim()
                 }
             }
-            ?.orEmpty()
+            ?: ""
 
-        val tavilyKey = System.getenv("ANOX_TAVILY_KEY")?.trim()
+        val tavilyKey: String = System.getenv("ANOX_TAVILY_KEY")?.trim()
             ?: run {
                 credentialsFile.takeIf { it.exists() }?.let { f ->
                     val props = Properties()
@@ -76,7 +76,7 @@ tasks.register("generateReleaseCredentials") {
                     props.getProperty("ANOX_TAVILY_KEY", "").trim()
                 }
             }
-            ?.orEmpty()
+            ?: ""
 
         fun obfuscate(s: String): String {
             if (s.isEmpty()) return ""
