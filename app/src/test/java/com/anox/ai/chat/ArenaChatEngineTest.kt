@@ -211,13 +211,14 @@ class ArenaChatEngineTest {
             .readTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(5, TimeUnit.SECONDS)
             .build()
+        val apiKeyProvider = object : ApiKeyProvider {
+            override suspend fun getApiKey(): String? = "test-key"
+        }
         val arenaClient = DefaultArenaClient(
             okHttpClient = okHttpClient,
             json = ArenaJson.default,
             baseUrl = server.url("/v1").toString(),
-            apiKeyProvider = object : ApiKeyProvider {
-                override suspend fun getApiKey(): String? = "test-key"
-            },
+            apiKeyProvider = apiKeyProvider,
         )
         return ArenaChatEngine(
             arenaClient = arenaClient,
@@ -229,6 +230,7 @@ class ArenaChatEngineTest {
             settingsRepository = FakeSettingsRepository(),
             documentExtractor = DocumentExtractor(),
             fileReader = FakeFileReader(),
+            apiKeyProvider = apiKeyProvider,
         )
     }
 

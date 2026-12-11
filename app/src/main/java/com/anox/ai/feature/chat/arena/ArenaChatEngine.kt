@@ -75,7 +75,7 @@ class ArenaChatEngine @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val documentExtractor: DocumentExtractor,
     private val fileReader: FileContentReader,
-    private val apiKeyStore: com.anox.ai.core.security.ApiKeyStore,
+    private val apiKeyProvider: com.anox.ai.core.network.ApiKeyProvider,
 ) : ChatEngine {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -446,7 +446,7 @@ class ArenaChatEngine @Inject constructor(
      * Used to show a visible error before attempting a request that would
      * otherwise fail silently with a missing-key error.
      */
-    private fun apiKeyProviderReady(): Boolean = runBlocking { apiKeyStore.hasKey() }
+    private fun apiKeyProviderReady(): Boolean = runBlocking { apiKeyProvider.getApiKey().isNullOrBlank().not() }
 
     // --- request assembly --------------------------------------------------
 
