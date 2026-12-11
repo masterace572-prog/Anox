@@ -87,7 +87,6 @@ fun MessageList(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
-    val motion = LocalMotionSettings.current
     val rows = remember(state.messages, state.generation) {
         buildList {
             if (state.generation == GenerationState.WAITING) add(ListRow.Waiting)
@@ -162,24 +161,12 @@ private fun MessageRow(
     onStopSpeak: () -> Unit = {},
     speakingId: String? = null,
 ) {
-    val motion = LocalMotionSettings.current
-    val enterSpec = tween(AnoxMotion.conversationChange)
-    AnimatedVisibility(
-        visible = true,
-        enter = fadeIn(enterSpec) + scaleIn(
-            initialScale = 0.96f,
-            animationSpec = enterSpec,
-        ),
-    ) {
-        Box {
-            when (message.role) {
-                ChatRole.USER -> UserBubble(message, onOpenAttachment)
-                ChatRole.ASSISTANT -> AssistantBlock(
-                    message, isLastAssistant, onRegenerate, onRetry,
-                    onSpeak, onStopSpeak, speakingId,
-                )
-            }
-        }
+    when (message.role) {
+        ChatRole.USER -> UserBubble(message, onOpenAttachment)
+        ChatRole.ASSISTANT -> AssistantBlock(
+            message, isLastAssistant, onRegenerate, onRetry,
+            onSpeak, onStopSpeak, speakingId,
+        )
     }
 }
 
