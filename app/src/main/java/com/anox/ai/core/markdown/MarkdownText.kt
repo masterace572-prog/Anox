@@ -1,5 +1,6 @@
 package com.anox.ai.core.markdown
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -544,6 +546,7 @@ fun buildSpans(
  * paragraph (like ChatGPT/Grok) instead of breaking into per-span boxes
  * with artificial gaps between them.
  */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalTextApi::class)
 @Composable
 private fun InlineSpansText(
     spans: List<MdSpan>,
@@ -578,6 +581,7 @@ private fun InlineSpansText(
 
 private const val LINK_ANNOTATION = "anox_link"
 
+@OptIn(ExperimentalTextApi::class)
 private fun buildClickableAnnotatedString(
     spans: List<MdSpan>,
     baseColor: Color,

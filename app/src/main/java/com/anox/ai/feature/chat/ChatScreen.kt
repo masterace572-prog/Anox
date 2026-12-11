@@ -241,27 +241,33 @@ private fun ChatBody(
             }
 
             // Scroll-to-bottom control (PRD 8.2): appears only when the
-            // user has scrolled away from the newest message.
+            // user has scrolled away from the newest message. The align
+            // modifier lives on the outer Box (BoxScope) — putting it on
+            // AnimatedVisibility itself fails to compile because the
+            // AnimatedVisibilityScope lambda is a different receiver.
             val fabVisible = !state.isEmptyConversation && !isAtBottom
-            AnimatedVisibility(
-                visible = fabVisible,
-                enter = fadeIn(tween(AnoxMotion.iconTransition)),
-                exit = fadeOut(tween(AnoxMotion.iconTransition)),
-                modifier = Modifier
+            Box(
+                Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
             ) {
-                FloatingIconButton(
-                    onClick = { scope.launch { listState.animateScrollToItem(0) } },
-                    contentDescription = "Scroll to latest",
-                    icon = {
-                        AnoxIcon(
-                            R.drawable.ic_arrow_down,
-                            size = 20.dp,
-                            tint = palette.inkPrimary,
-                        )
-                    },
-                )
+                AnimatedVisibility(
+                    visible = fabVisible,
+                    enter = fadeIn(tween(AnoxMotion.iconTransition)),
+                    exit = fadeOut(tween(AnoxMotion.iconTransition)),
+                ) {
+                    FloatingIconButton(
+                        onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                        contentDescription = "Scroll to latest",
+                        icon = {
+                            AnoxIcon(
+                                R.drawable.ic_arrow_down,
+                                size = 20.dp,
+                                tint = palette.inkPrimary,
+                            )
+                        },
+                    )
+                }
             }
         }
 
