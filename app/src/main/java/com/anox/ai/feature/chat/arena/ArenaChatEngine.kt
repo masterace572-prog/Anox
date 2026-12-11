@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
@@ -74,6 +75,7 @@ class ArenaChatEngine @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val documentExtractor: DocumentExtractor,
     private val fileReader: FileContentReader,
+    private val apiKeyStore: com.anox.ai.core.security.ApiKeyStore,
 ) : ChatEngine {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -209,7 +211,27 @@ class ArenaChatEngine @Inject constructor(
         if (trimmed.isEmpty() && attachments.isEmpty()) return
         if (_state.value.generation != GenerationState.IDLE) return
 
+        // Pre-send check: if no Arena API key is available, show a visible
+        // error immediately instead of silently failing in the stream.
         val activeId = _state.value.activeId ?: createConversation()
+        if (!apiKeyProviderReady()) {
+            _state.update {
+                it.copy(
+                    messages = it.messages + (activeId to listOf(
+                        EngineMessage(
+                            id = UUID.randomUUID().toString(),
+                            role = ChatRole.ASSISTANT,
+                            content = "",
+                            status = EngineStatus.FAILED,
+                            createdAt = System.currentTimeMillis(),
+                            errorKind = com.anox.ai.core.designsystem.components.AnoxErrorKind.INVALID_API_KEY,
+                        ),
+                    )),
+                )
+            }
+            return
+        }
+
         val now = System.currentTimeMillis()
 
         val userMessage = EngineMessage(
@@ -416,6 +438,15 @@ class ArenaChatEngine @Inject constructor(
         }
         send(edited[idx].content, edited[idx].attachments)
     }
+
+    // --- pre-send check ---------------------------------------------------
+
+    /**
+     * Returns true if an Arena API key is available in secure storage.
+     * Used to show a visible error before attempting a request that would
+     * otherwise fail silently with a missing-key error.
+     */
+    private fun apiKeyProviderReady(): Boolean = runBlocking { apiKeyStore.hasKey() }
 
     // --- request assembly --------------------------------------------------
 

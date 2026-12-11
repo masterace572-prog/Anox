@@ -3,9 +3,7 @@ package com.anox.ai.core.security
 import com.anox.ai.core.search.SearchCredentialStore
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * Developer credential provisioning (M6 final release).
@@ -18,7 +16,7 @@ import kotlinx.coroutines.launch
  *
  * No user-facing configuration screens exist. The developer provides
  * credentials via `app/credentials.properties` (gitignored) before building
- * the release APK.
+ * the release APK, or via GitHub Actions Secrets for CI builds.
  *
  * **Security note:** Obfuscation and signing reduce casual extraction but
  * do NOT make credentials embedded in an APK impossible to extract. This
@@ -28,6 +26,10 @@ import kotlinx.coroutines.launch
  *
  * Credentials are only provisioned if they are not already stored — existing
  * conversations and credentials are never overwritten.
+ *
+ * Provisioning is **synchronous** ([runBlocking]) so credentials are ready
+ * before the user can send the first message — no race condition where the
+ * API key is still null when a chat request fires.
  */
 @Singleton
 class ReleaseCredentialInjector @Inject constructor(
@@ -35,16 +37,16 @@ class ReleaseCredentialInjector @Inject constructor(
     private val searchCredentialStore: SearchCredentialStore,
 ) {
 
-    private val scope = CoroutineScope(Dispatchers.IO)
     private val provisioned = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
-     * Provisions developer-provided credentials on first launch.
+     * Provisions developer-provided credentials synchronously on first launch.
      * Safe to call multiple times — only provisions once per process.
+     * Blocks until done so the API key is available before the first message.
      */
     fun provisionIfNeeded() {
         if (provisioned.getAndSet(true)) return
-        scope.launch {
+        runBlocking {
             try {
                 // Only provision if not already stored (preserves existing
                 // credentials and conversations across updates).
@@ -67,6 +69,13 @@ class ReleaseCredentialInjector @Inject constructor(
             }
         }
     }
+
+    /**
+     * Returns true if an Arena API key is available (provisioned and stored).
+     * Used by the UI to show a visible error banner when credentials are
+     * missing rather than silently failing.
+     */
+    fun isArenaKeyAvailable(): Boolean = runBlocking { apiKeyStore.hasKey() }
 
     private fun deobfuscate(obfuscated: String): String {
         if (obfuscated.isEmpty()) return ""

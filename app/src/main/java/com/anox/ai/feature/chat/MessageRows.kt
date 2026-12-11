@@ -278,6 +278,15 @@ private fun AssistantBlock(
             )
         }
 
+        if (message.status == MessageStatus.FAILED && message.errorKind != null) {
+            Spacer(Modifier.height(AnoxSpacing.sm))
+            ErrorStateCompact(
+                kind = message.errorKind,
+                actionLabel = null,
+                onAction = null,
+            )
+        }
+
         if (message.status == MessageStatus.COMPLETE && message.content.isNotEmpty()) {
             Spacer(Modifier.height(AnoxSpacing.xs))
             MessageActions(
