@@ -137,3 +137,4 @@ green with unit tests, instrumentation tests, and debug APK artifact.
 Release workflow ready for signed APK builds. See
 `REQUIREMENTS_UPDATE.md` for the full V1 feature matrix and
 `PROGRESS.md` for the session log.
+<!-- Trigger CI re-run for transient KSP resolution failure -->
