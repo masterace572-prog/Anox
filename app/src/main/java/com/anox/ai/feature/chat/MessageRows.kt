@@ -164,7 +164,7 @@ private fun MessageRow(
 ) {
     val motion = LocalMotionSettings.current
     val enterSpec = tween(AnoxMotion.conversationChange)
-    AnimatedVisibility(
+    AnimatedVisibility<Unit>(
         visible = true,
         enter = fadeIn(enterSpec) + scaleIn(
             initialScale = 0.96f,
