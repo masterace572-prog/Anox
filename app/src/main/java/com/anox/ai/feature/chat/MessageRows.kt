@@ -164,14 +164,14 @@ private fun MessageRow(
 ) {
     val motion = LocalMotionSettings.current
     val enterSpec = tween(AnoxMotion.conversationChange)
-    AnimatedVisibility<Unit>(
+    AnimatedVisibility(
         visible = true,
         enter = fadeIn(enterSpec) + scaleIn(
             initialScale = 0.96f,
             animationSpec = enterSpec,
         ),
     ) {
-        Column {
+        Box {
             when (message.role) {
                 ChatRole.USER -> UserBubble(message, onOpenAttachment)
                 ChatRole.ASSISTANT -> AssistantBlock(
