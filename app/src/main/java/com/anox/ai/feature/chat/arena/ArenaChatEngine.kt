@@ -36,6 +36,7 @@ import com.anox.ai.feature.chat.MessageStatus as EngineStatus
 import com.anox.ai.feature.chat.PresetSystemPrompts
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.jvm.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,6 +92,9 @@ class ArenaChatEngine @Inject constructor(
     private var streamConversationId = ""
     private var streamReasoning = StringBuilder()
 
+    /** Guards against repeated auto-restore calls from the reactive flow. */
+    @Volatile private var autoRestoreDone = false
+
     init {
         // Load the conversation list from Room into the engine state.
         scope.launch {
@@ -104,6 +108,16 @@ class ArenaChatEngine @Inject constructor(
                             c.id to ConversationPreset.fromName(c.presetName)
                         } + it.presets,
                     )
+                }
+                // Auto-restore: if no conversation is active yet and there are
+                // existing conversations, open the most recently updated one so
+                // the user continues their last chat on app relaunch.
+                if (!autoRestoreDone && _state.value.activeId == null && conversations.isNotEmpty()) {
+                    autoRestoreDone = true
+                    val latest = conversations.maxByOrNull { it.updatedAt }
+                    if (latest != null) {
+                        openConversation(latest.id)
+                    }
                 }
             }
         }
