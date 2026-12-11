@@ -259,13 +259,13 @@ private fun AssistantBlock(
         if (message.content.isEmpty() && message.status == MessageStatus.STREAMING) {
             WaitingIndicator()
         } else {
+            val linkContext = androidx.compose.ui.platform.LocalContext.current
             MarkdownText(
                 content = message.content,
                 copyCode = true,
                 onLinkClick = { url ->
                     runCatching {
-                        val ctx = androidx.compose.ui.platform.LocalContext.current
-                        ctx.startActivity(
+                        linkContext.startActivity(
                             android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse(url),
