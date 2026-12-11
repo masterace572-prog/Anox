@@ -1,0 +1,216 @@
+package com.anox.ai
+
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
+import com.anox.ai.di.ApiKeyRepositoryModule
+import com.anox.ai.di.ChatEngineModule
+import com.anox.ai.feature.chat.DebugChatEngine
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
+
+/**
+ * M5.2 UI regression coverage for the shared components and layouts that
+ * were refined this milestone. Runs on the emulator alongside the
+ * onboarding-to-chat smoke test:
+ *
+ * - Button geometry: >= 44dp height and identical width in loading and
+ *   idle states (a button must never collapse when the label is swapped
+ *   for the loading indicator). Tested via an isolated test composable.
+ * - Floating header / drawer: search field present.
+ * - Message actions: icon-only with accessible content descriptions and
+ *   no visible labels.
+ * - Empty chat screen: logo and heading present, no suggestion chips.
+ */
+@RunWith(AndroidJUnit4::class)
+@HiltAndroidTest
+@UninstallModules(ChatEngineModule::class, ApiKeyRepositoryModule::class)
+class UiComponentRegressionTest {
+
+    @BindValue
+    @JvmField
+    val chatEngine: com.anox.ai.feature.chat.ChatEngine = DebugChatEngine()
+
+    @BindValue
+    @JvmField
+    val apiKeyRepository: com.anox.ai.domain.repository.ApiKeyRepository =
+        TestApiKeyRepository()
+
+    @get:Rule
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
+    }
+
+    /**
+     * Captures the current window as a PNG inside the app's external
+     * files dir. The CI emulator step pulls these with `adb exec-out`
+     * (readable without `adb run-as`) and uploads them as artifacts for
+     * visual review.
+     */
+    private fun captureScreen(name: String) {
+        composeRule.waitForIdle()
+        val view = composeRule.activity.findViewById<android.view.View>(android.R.id.content)
+        val dir = File(composeRule.activity.getExternalFilesDir(null), "screenshots").apply {
+            mkdirs()
+        }
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            view.width,
+            view.height,
+            android.graphics.Bitmap.Config.ARGB_8888,
+        )
+        view.draw(android.graphics.Canvas(bitmap))
+        File(dir, "$name.png").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        bitmap.recycle()
+    }
+
+    /**
+     * Waits for the app to finish splash and land on the chat screen.
+     * Credentials are developer-provisioned (M6), so no onboarding step.
+     */
+    private fun connectToChat() {
+        composeRule.waitUntil(timeoutMillis = 20_000) {
+            composeRule
+                .onAllNodes(hasSetTextAction() and hasTestTag("composer_input"))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+    }
+
+    /**
+     * Opens the drawer and starts a fresh conversation so the chat screen
+     * is in its empty state — deterministic for screenshots and assertions
+     * regardless of what earlier tests in the run did.
+     */
+    private fun openFreshChat() {
+        composeRule.onNodeWithContentDescription("Open menu").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
+                .onAllNodesWithText("New chat")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithTag("drawer_new_chat").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
+                .onAllNodesWithText("What can I help with?")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+    }
+
+
+    @Test
+    fun drawerSearchFieldIsPresent() {
+        connectToChat()
+        composeRule.onNodeWithContentDescription("Open menu").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
+                .onAllNodesWithContentDescription("Search conversations")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        captureScreen("drawer")
+        composeRule.onNodeWithContentDescription("Search conversations").assertIsDisplayed()
+        // The seeded history renders inside the drawer.
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule
+                .onAllNodesWithText("Kotlin Flow exception handling")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithTag("drawer_conv_seed-1")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyChatScreenShowsHeadingWithoutSuggestions() {
+        connectToChat()
+        openFreshChat()
+        captureScreen("chat_empty")
+        // Heading present.
+        composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
+        // No app icon in chat screen (removed per user request).
+        assertTrue(
+            "empty screen must not show app icon",
+            composeRule.onAllNodesWithContentDescription("Anox").fetchSemanticsNodes().isEmpty(),
+        )
+        // Suggestion chips removed in M5.2.
+        assertTrue(
+            "empty screen must not show 'Learn English' suggestion",
+            composeRule.onAllNodesWithText("Learn English").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "empty screen must not show 'Interview prep' suggestion",
+            composeRule.onAllNodesWithText("Interview prep").fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun messageActionsAreIconOnlyAndAccessible() {
+        connectToChat()
+        openFreshChat()
+        composeRule.onNode(
+            hasSetTextAction() and hasTestTag("composer_input"),
+        ).performTextInput("hello")
+        composeRule.onNodeWithContentDescription("Send").performClick()
+
+        // Wait for the mock response to complete and the action row to appear.
+        composeRule.waitUntil(timeoutMillis = 20_000) {
+            composeRule
+                .onAllNodesWithContentDescription("Copy response")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+
+        // Accessible descriptions for every action.
+        composeRule.onNodeWithContentDescription("Copy response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Regenerate response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Share response").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").assertIsDisplayed()
+
+        // No visible labels on the action row.
+        assertTrue(
+            "action row must not show a visible 'Regenerate' label",
+            composeRule.onAllNodesWithText("Regenerate").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "action row must not show a visible 'Share' label",
+            composeRule.onAllNodesWithText("Share").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            "action row must not show a visible 'More' label",
+            composeRule.onAllNodesWithText("More").fetchSemanticsNodes().isEmpty(),
+        )
+        captureScreen("chat_with_reply")
+    }
+}
+

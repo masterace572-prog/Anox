@@ -1,0 +1,203 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Anox</string>
+
+    
+    <string name="nav_open_menu">Open menu</string>
+    <string name="nav_new_chat">New chat</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_back">Back</string>
+    <string name="nav_close">Close</string>
+    <string name="nav_drawer_title">Chats</string>
+
+    
+    <string name="empty_heading">What can I help with?</string>
+    <!-- removed M5.2: empty_suggestion_summarize -->
+    <string name="empty_suggestion_summarize">Summarize</string>
+    <!-- removed M5.2: empty_suggestion_draft -->
+    <string name="empty_suggestion_draft">Draft</string>
+    <!-- removed M5.2: empty_suggestion_code -->
+    <string name="empty_suggestion_code">Write code</string>
+    <!-- removed M5.2: empty_suggestion_explain -->
+    <string name="empty_suggestion_explain">Explain</string>
+    <!-- removed M5.2: empty_suggestion_learn_english -->
+    <string name="empty_suggestion_learn_english">Learn English</string>
+    <!-- removed M5.2: empty_suggestion_interview_prep -->
+    <string name="empty_suggestion_interview_prep">Interview prep</string>
+    <!-- removed M5.2: empty_suggestion_study -->
+    <string name="empty_suggestion_study">Study</string>
+
+    
+    <string name="preset_general">General</string>
+    <string name="preset_general_short">General</string>
+    <string name="preset_english_tutor">English Tutor</string>
+    <string name="preset_english_tutor_short">Tutor</string>
+    <string name="preset_cabin_crew">Cabin Crew Interview</string>
+    <string name="preset_cabin_crew_short">Crew</string>
+    <string name="preset_study">Study Assistant</string>
+    <string name="preset_study_short">Study</string>
+
+    
+    <string name="search_label">Web search</string>
+    <string name="search_behavior">Search behaviour</string>
+    <string name="search_behavior_auto">Automatic</string>
+    <string name="search_behavior_search">Always search</string>
+    <string name="search_behavior_off">Off</string>
+    <string name="search_status_searching">Searching the web</string>
+    <string name="search_status_reading">Reading sources</string>
+    <string name="search_status_preparing">Preparing response</string>
+    <string name="search_sources_header">Sources</string>
+    <string name="search_sources_empty">No sources retrieved</string>
+    <string name="search_unavailable">Web search is not configured</string>
+    <string name="search_configure">Configure search</string>
+
+    
+    <string name="tts_speak">Speak</string>
+    <string name="tts_stop">Stop speaking</string>
+    <string name="tts_voice_label">Pronunciation voice</string>
+    <string name="tts_speed_label">Speech speed</string>
+    <string name="tts_speed_normal">Normal</string>
+    <string name="tts_speed_slower">Slower</string>
+    <string name="tts_voice_unavailable">Voice not available on this device</string>
+    <string name="tts_voice_requested">A requested voice language isn\'t installed on this device.</string>
+
+    
+    <string name="settings_section_learning">Learning</string>
+    <string name="settings_explanation_language">Explanation language</string>
+    <string name="settings_english_difficulty">English difficulty</string>
+    <string name="settings_difficulty_beginner">Beginner</string>
+    <string name="settings_difficulty_intermediate">Intermediate</string>
+    <string name="settings_difficulty_advanced">Advanced</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">Hindi</string>
+    <string name="settings_language_punjabi">Punjabi</string>
+
+    
+    <string name="privacy_disclosure_title">Privacy</string>
+    <string name="privacy_disclosure">Your chat history and files are stored on this device. Submitted messages and document content are sent to online services to generate responses. When web search is enabled, search queries and retrieved content are processed by the search provider. No credentials are ever stored in the open or sent beyond what each service requires.</string>
+
+    
+    <string name="composer_placeholder">Message Anox</string>
+    <string name="composer_attach">Attach</string>
+    <string name="composer_send">Send</string>
+    <string name="composer_stop">Stop generating</string>
+    <string name="composer_paste_text">Paste text</string>
+    <string name="composer_remove_attachment">Remove attachment</string>
+    <string name="composer_attachment_too_large">File too large (20 MB limit)</string>
+
+    
+    <string name="action_copy">Copy</string>
+    <string name="action_regenerate">Regenerate</string>
+    <string name="action_share">Share</string>
+    <string name="action_more">More</string>
+    <string name="action_delete_from_here">Delete from here</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_continue">Continue</string>
+
+    
+    <string name="drawer_today">Today</string>
+    <string name="drawer_yesterday">Yesterday</string>
+    <string name="drawer_last_week">Last 7 days</string>
+    <string name="drawer_older">Older</string>
+    <string name="drawer_rename">Rename</string>
+    <string name="drawer_delete">Delete</string>
+    <string name="drawer_empty_title">No conversations yet</string>
+
+    
+    <string name="state_waiting">Waiting for response</string>
+    <string name="state_streaming">Responding</string>
+    <string name="state_interrupted">Response interrupted</string>
+    <string name="state_offline_title">You\'re offline</string>
+    <string name="state_offline_description">Connect to Wi-Fi or mobile data to continue.</string>
+    <string name="state_action_try_again">Try again</string>
+
+    
+    <string name="error_no_internet_title">You\'re offline</string>
+    <string name="error_no_internet_desc">Connect to Wi-Fi or mobile data to continue.</string>
+    <string name="error_interrupted_title">Connection interrupted</string>
+    <string name="error_interrupted_desc">The response stopped before it finished. Your messages are still here.</string>
+    <string name="error_invalid_key_title">Invalid API key</string>
+    <string name="error_invalid_key_desc">Check your Arena API key and try again.</string>
+    <string name="error_update_key">Update key</string>
+    <string name="error_credits_title">Insufficient credits</string>
+    <string name="error_credits_desc">Your Arena balance is too low for this request.</string>
+    <string name="error_manage_credits">Manage credits</string>
+    <string name="error_rate_title">Rate limited</string>
+    <string name="error_rate_desc">Too many requests. Try again in %1$d s.</string>
+    <string name="error_rate_now">Try again now</string>
+    <string name="error_server_title">Server unavailable</string>
+    <string name="error_server_desc">Arena didn\'t respond. Please try again shortly.</string>
+    <string name="error_doc_unsupported_title">Unsupported document</string>
+    <string name="error_doc_unsupported_desc">This file type can\'t be read. Try PDF, DOCX, TXT or MD.</string>
+    <string name="error_doc_too_large_title">Document too large</string>
+    <string name="error_doc_too_large_desc">Files must be 20 MB or smaller.</string>
+    <string name="error_doc_extract_title">Extraction failed</string>
+    <string name="error_doc_extract_desc">We couldn\'t read this file\'s contents.</string>
+    <string name="error_generic_title">Something went wrong</string>
+    <string name="error_generic_desc">Please try again.</string>
+
+
+    
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_connection">Connection</string>
+    <string name="settings_section_data">Data &amp; storage</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_clear_history">Clear chat history</string>
+    <string name="settings_clear_caches">Clear caches</string>
+    <string name="settings_about">About Anox</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_clear_history_confirm">Delete all conversations on this device? This can\'t be undone.</string>
+    <string name="settings_clear">Clear</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_cleared">Chat history cleared</string>
+    <string name="settings_caches_cleared">Caches cleared</string>
+
+    
+    <string name="key_screen_title">Arena API key</string>
+    <string name="key_saved">Key saved</string>
+    <string name="key_invalid">That key doesn\'t look right. Check and paste it again.</string>
+    <string name="key_save">Save key</string>
+
+    
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="license_inter">Inter — SIL Open Font License 1.1</string>
+    <string name="license_jetbrains">JetBrains Mono — SIL Open Font License 1.1</string>
+    <string name="license_lottie">Lottie (Airbnb) — Apache License 2.0</string>
+    <string name="license_okhttp">OkHttp / Okio — Apache License 2.0</string>
+    <string name="license_kotlinx">kotlinx.serialization — Apache License 2.0</string>
+
+    
+    <string name="attachment_picker_title">Add an attachment</string>
+    <string name="attachment_pick_file">Choose a file</string>
+    <string name="attachment_paste_text">Paste text</string>
+    <string name="attachment_paste_hint">Paste or type text to attach</string>
+    <string name="attachment_paste_add">Add</string>
+    <string name="attachment_preview_title">Document preview</string>
+    <string name="attachment_remove">Remove</string>
+    <string name="attachment_preview_unsupported">Preview not available for this file type</string>
+
+    
+    <string name="preview_title">UI Preview</string>
+    <string name="preview_disclaimer">Preview build — mock content only. Responses are canned and use no Arena credits.</string>
+<string name="tts_settings_section">Speech</string><string name="tts_voice_auto">Automatic</string><string name="tts_voice_india">India</string><string name="tts_voice_uk">United Kingdom</string><string name="tts_voice_us">United States</string><string name="tts_listening">Listening…</string><string name="tts_listening_hint">Speak now. Recognised text will be added to the message for editing.</string><string name="tts_permission_required">Microphone permission is required for voice input.</string><string name="tts_permission_denied">Microphone permission was denied. Grant it in system settings to use voice input.</string><string name="tts_not_available">Voice input is not available on this device.</string><string name="tts_remote_disclosure">The speech recognition service on this device may process speech remotely. Your audio is not stored by Anox.</string><string name="tts_read_response">Read response aloud</string><string name="tts_stop_reading">Stop reading</string><string name="tts_read_sample">Read sample answer</string><string name="tts_unavailable_toast">Voice playback is not available on this device</string><string name="settings_export_conversations">Export conversations</string><string name="settings_export_success">Conversations exported</string><string name="settings_export_failed">Export failed</string><string name="settings_storage_info">Local storage</string><string name="settings_storage_info_desc">All conversations and attachments stay on this device.</string><string name="search_config_title">Web search setup</string><string name="search_config_subtitle">Optional. Add a Tavily API key to let Anox look up current information.</string><string name="search_config_token_hint">Tavily API key</string><string name="search_config_save">Save Tavily key</string><string name="search_config_remove">Remove key</string><string name="search_config_saved">Tavily key saved</string><string name="search_config_invalid">That API key doesn\'t look right. Check and paste it again.</string><string name="search_config_get_token">Get a free Tavily API key</string><string name="search_config_disclosure">Your Tavily API key is encrypted on this device and sent only to Tavily for search queries. Arena remains the sole AI inference provider.</string><string name="search_config_configured">Web search is configured</string><string name="search_config_not_configured">Web search is not configured</string><string name="search_config_learn_more">Learn more about Tavily</string><string name="settings_search_configure">Configure search</string><string name="search_phase_searching">Searching the web</string><string name="search_phase_reading">Reading sources</string><string name="search_config_invalid_key">Tavily rejected this key. Verify it and try again.</string><string name="search_config_quota_exhausted">Tavily free credits are exhausted. Live search is temporarily unavailable.</string><string name="search_config_rate_limited">Tavily rate limit reached. Please try again shortly.</string><string name="voice_error_no_match">No speech detected. Try speaking again.</string><string name="voice_error_timeout">Speech recognition timed out. Try again.</string><string name="voice_error_audio">Microphone is unavailable. Check your device.</string><string name="voice_error_busy">Speech recognizer is busy. Try again shortly.</string><string name="voice_error_unknown">Voice input failed. Please try again.</string>    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_extra_large">Extra large</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_section_voice">Voice</string>
+    <string name="search_automatic">Automatic search</string>
+    <string name="tts_speed_slow">Slow</string>
+    <string name="tts_speed_fast">Fast</string>
+</resources>

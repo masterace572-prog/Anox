@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.hprof
+*.keystore
+*.jks
+!debug.keystore
+.kotlin/
+# Developer-only credential configuration (never committed)
+app/credentials.properties
+app/build/generated/source/releaseCredentials/
