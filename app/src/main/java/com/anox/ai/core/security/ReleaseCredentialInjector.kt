@@ -1,5 +1,6 @@
 package com.anox.ai.core.security
 
+import android.util.Log
 import com.anox.ai.core.search.SearchCredentialStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,6 +31,9 @@ import kotlinx.coroutines.runBlocking
  * Provisioning is **synchronous** ([runBlocking]) so credentials are ready
  * before the user can send the first message — no race condition where the
  * API key is still null when a chat request fires.
+ *
+ * Diagnostics are logged to Logcat (tag "AnoxCredentials") so provisioning
+ * failures can be diagnosed without a user-facing config screen.
  */
 @Singleton
 class ReleaseCredentialInjector @Inject constructor(
@@ -51,21 +55,36 @@ class ReleaseCredentialInjector @Inject constructor(
                 // Only provision if not already stored (preserves existing
                 // credentials and conversations across updates).
                 if (!apiKeyStore.hasKey()) {
-                    val arenaKey = deobfuscate(ReleaseCredentials.ARENA_KEY_OBFUSCATED)
+                    val obfuscatedArena = ReleaseCredentials.ARENA_KEY_OBFUSCATED
+                    val arenaKey = deobfuscate(obfuscatedArena)
+                    Log.i(TAG, "Arena key obfuscated length=${obfuscatedArena.length}, " +
+                        "deobfuscated length=${arenaKey.length}, " +
+                        "nonEmpty=${arenaKey.isNotEmpty()}")
                     if (arenaKey.isNotEmpty()) {
                         apiKeyStore.save(arenaKey)
+                        Log.i(TAG, "Arena key provisioned successfully")
+                    } else {
+                        Log.e(TAG, "Arena key is EMPTY — check app/credentials.properties " +
+                            "or GitHub Secrets ANOX_ARENA_KEY. The build did not embed a key.")
                     }
+                } else {
+                    Log.i(TAG, "Arena key already stored — skipping provisioning")
                 }
+
                 if (!searchCredentialStore.hasKey()) {
-                    val tavilyKey = deobfuscate(ReleaseCredentials.TAVILY_KEY_OBFUSCATED)
+                    val obfuscatedTavily = ReleaseCredentials.TAVILY_KEY_OBFUSCATED
+                    val tavilyKey = deobfuscate(obfuscatedTavily)
                     if (tavilyKey.isNotEmpty()) {
                         searchCredentialStore.save(tavilyKey)
+                        Log.i(TAG, "Tavily key provisioned successfully")
+                    } else {
+                        Log.i(TAG, "Tavily key is empty — web search will be unavailable")
                     }
                 }
             } catch (e: Exception) {
                 // Never crash the app on credential provisioning failure.
-                // The user can still use the app; AI/search will report
-                // unavailability with appropriate error messages.
+                // Log the full exception so it can be diagnosed via Logcat.
+                Log.e(TAG, "Credential provisioning FAILED: ${e.message}", e)
             }
         }
     }
@@ -86,6 +105,8 @@ class ReleaseCredentialInjector @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "AnoxCredentials"
+
         /** Must match the XOR key in build.gradle.kts generateReleaseCredentials.
          * 0x5A ^ 0x3F = 0x65 (101). */
         private val OBF_KEY: Int = 0x65
