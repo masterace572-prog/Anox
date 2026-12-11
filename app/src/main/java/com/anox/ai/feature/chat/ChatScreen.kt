@@ -29,6 +29,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
@@ -177,7 +178,6 @@ private fun ChatBody(
     // Smooth auto-scroll to the newest message when content changes.
     // Only scrolls if the user is already near the bottom (not fighting
     // a manual scroll-up to read history).
-    val motion = LocalMotionSettings.current
     LaunchedEffect(state.messages.size, state.generation) {
         if (!state.isEmptyConversation && listState.layoutInfo.totalItemsCount > 0) {
             // If user is near the bottom (or at the top of a reversed list),

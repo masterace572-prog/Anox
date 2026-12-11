@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -170,12 +171,14 @@ private fun MessageRow(
             animationSpec = enterSpec,
         ),
     ) {
-        when (message.role) {
-            ChatRole.USER -> UserBubble(message, onOpenAttachment)
-            ChatRole.ASSISTANT -> AssistantBlock(
-                message, isLastAssistant, onRegenerate, onRetry,
-                onSpeak, onStopSpeak, speakingId,
-            )
+        Column {
+            when (message.role) {
+                ChatRole.USER -> UserBubble(message, onOpenAttachment)
+                ChatRole.ASSISTANT -> AssistantBlock(
+                    message, isLastAssistant, onRegenerate, onRetry,
+                    onSpeak, onStopSpeak, speakingId,
+                )
+            }
         }
     }
 }
