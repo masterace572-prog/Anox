@@ -25,9 +25,6 @@ class AnoxApplication : Application() {
     lateinit var ttsController: com.anox.ai.feature.chat.TtsController
 
     @Inject
-    lateinit var voiceInputController: com.anox.ai.feature.chat.VoiceInputController
-
-    @Inject
     lateinit var releaseCredentialInjector: com.anox.ai.core.security.ReleaseCredentialInjector
 
     override fun onCreate() {

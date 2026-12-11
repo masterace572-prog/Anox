@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!--
+      Anox launcher icon (M6 final): a bold filled "A" letterform.
+      Black background, white text. Drawn as a filled triangle with a
+      triangular counter (hole) using even-odd fill, giving clean bold
+      legs with a clear counter — reads as a strong, simple "A" at
+      every launcher size.
+    -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,18 L22,88 L86,88 Z M40,88 L54,52 L68,88 Z" />
+</vector>

@@ -1,24 +1,18 @@
 package com.anox.ai.feature.chat
 
-import android.Manifest
-import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -31,7 +25,6 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,12 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
 import com.anox.ai.core.designsystem.components.AnoxIcon
-import com.anox.ai.core.designsystem.components.AnoxWordmark
 import com.anox.ai.core.designsystem.components.FloatingIconButton
 import com.anox.ai.core.designsystem.components.InlineBanner
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
-import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.search.SearchSource
 import com.anox.ai.core.tts.TtsService
@@ -71,14 +62,12 @@ fun ChatScreen(
     onOpenSettings: () -> Unit,
     onOpenAttachment: (EngineAttachment) -> Unit,
     ttsController: TtsController,
-    voiceInputController: VoiceInputController,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val speakingId by ttsController.speakingId.collectAsState()
-    val isListening by voiceInputController.listening.collectAsState()
 
     BackHandler(enabled = drawerState.isOpen) {
         scope.launchClose(drawerState)
@@ -114,9 +103,7 @@ fun ChatScreen(
             onOpenAttachment = onOpenAttachment,
             ttsController = ttsController,
             onStopSpeak = { ttsController.stop() },
-            voiceInputController = voiceInputController,
             speakingId = speakingId,
-            isListening = isListening,
         )
     }
 }
@@ -139,26 +126,12 @@ private fun ChatBody(
     onOpenAttachment: (EngineAttachment) -> Unit,
     ttsController: TtsController,
     onStopSpeak: () -> Unit,
-    voiceInputController: VoiceInputController,
     speakingId: String? = null,
-    isListening: Boolean = false,
 ) {
     val palette = LocalAnoxPalette.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var showAttachmentSheet by rememberSaveable { mutableStateOf(false) }
-    val voiceError by voiceInputController.error.collectAsState()
-    val voicePartial by voiceInputController.partial.collectAsState()
-
-    // Runtime RECORD_AUDIO permission launcher (requirements §14).
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val permissionLauncher = rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-    ) { _ -> }
-    val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
-        context, android.Manifest.permission.RECORD_AUDIO,
-    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.anox.ai.core.debug.CrashReporter.note("chat.first_frame")
     }
@@ -166,10 +139,6 @@ private fun ChatBody(
     // Stop TTS when switching conversations or leaving the screen.
     androidx.compose.runtime.LaunchedEffect(state.activeId) {
         ttsController.stop()
-    }
-    // Stop voice input when switching conversations.
-    androidx.compose.runtime.LaunchedEffect(state.activeId) {
-        voiceInputController.stopListening()
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         com.anox.ai.core.debug.CrashReporter.note("chat.tts_wired")
@@ -272,34 +241,6 @@ private fun ChatBody(
             )
         }
 
-        // Voice input error feedback (requirements §14: every interaction
-        // must produce visible feedback).
-        if (voiceError != null) {
-            val errorTitle = when (voiceError) {
-                "permission_required" -> stringResource(R.string.tts_permission_required)
-                "permission_denied" -> stringResource(R.string.tts_permission_denied)
-                "not_available" -> stringResource(R.string.tts_not_available)
-                "no_match" -> stringResource(R.string.voice_error_no_match)
-                "timeout" -> stringResource(R.string.voice_error_timeout)
-                "audio_error" -> stringResource(R.string.voice_error_audio)
-                "busy" -> stringResource(R.string.voice_error_busy)
-                else -> stringResource(R.string.voice_error_unknown)
-            }
-            InlineBanner(
-                title = errorTitle,
-                description = "",
-                iconRes = R.drawable.ic_mic,
-                modifier = Modifier.padding(
-                    horizontal = AnoxSpacing.md,
-                    vertical = AnoxSpacing.xs,
-                ),
-            )
-            androidx.compose.runtime.LaunchedEffect(voiceError) {
-                delay(4000)
-                voiceInputController.clearError()
-            }
-        }
-
         Composer(
             draft = state.draft,
             onDraftChange = viewModel::onDraftChange,
@@ -309,26 +250,6 @@ private fun ChatBody(
             generation = state.generation,
             onSend = viewModel::send,
             onStop = viewModel::stopGeneration,
-            onVoiceInput = {
-                if (isListening) {
-                    voiceInputController.stopListening()
-                } else {
-                    if (!hasMicPermission) {
-                        permissionLauncher.launch(
-                            android.Manifest.permission.RECORD_AUDIO,
-                        )
-                    } else {
-                        voiceInputController.startListening { text ->
-                            val current = state.draft
-                            val newDraft = if (current.isBlank()) text
-                            else "$current $text"
-                            viewModel.onDraftChange(newDraft)
-                        }
-                    }
-                }
-            },
-            isListening = isListening,
-            voicePartial = voicePartial,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = AnoxSpacing.md)
@@ -376,12 +297,7 @@ private fun ChatHeader(
                 icon = { AnoxIcon(R.drawable.ic_menu, size = 20.dp, tint = palette.inkPrimary) },
             )
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (isEmpty || title.isNullOrBlank()) {
-                    AnoxWordmark(
-                        color = palette.inkPrimary,
-                        fontSize = AnoxTypography.titleMedium.fontSize,
-                    )
-                } else {
+                if (!isEmpty && !title.isNullOrBlank()) {
                     Text(
                         text = title,
                         style = AnoxTypography.titleMedium,
@@ -494,12 +410,6 @@ private fun EmptyChatState() {
                 ),
             ),
         ) {
-            com.anox.ai.core.designsystem.components.AnoxMark(
-                size = 44.dp,
-                color = palette.inkPrimary,
-                contentDescription = "Anox",
-            )
-            Spacer(Modifier.height(AnoxSpacing.lg))
             Text(
                 text = stringResourceEmptyHeading(),
                 style = AnoxTypography.headlineMedium,

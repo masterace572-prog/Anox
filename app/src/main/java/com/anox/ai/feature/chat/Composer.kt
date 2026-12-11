@@ -2,10 +2,6 @@ package com.anox.ai.feature.chat
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -85,9 +81,6 @@ fun Composer(
     generation: GenerationState,
     onSend: () -> Unit,
     onStop: () -> Unit,
-    onVoiceInput: (() -> Unit)? = null,
-    isListening: Boolean = false,
-    voicePartial: String = "",
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
@@ -135,40 +128,6 @@ fun Composer(
             }
         }
 
-        // Listening indicator (requirements §14: premium listening UI)
-        if (isListening) {
-            val motion = LocalMotionSettings.current
-            val listeningTransition = rememberInfiniteTransition(label = "listening")
-            val listeningPulse by listeningTransition.animateFloat(
-                initialValue = 0.6f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(800),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-                label = "listeningPulse",
-            )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = AnoxSpacing.xs, end = AnoxSpacing.xs, bottom = AnoxSpacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(palette.inkPrimary.copy(alpha = if (motion.animationsEnabled) listeningPulse else 1f)),
-                )
-                Spacer(Modifier.size(AnoxSpacing.xs))
-                Text(
-                    text = "Listening…",
-                    style = AnoxTypography.labelMedium,
-                    color = palette.inkSecondary,
-                )
-            }
-        }
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -191,25 +150,9 @@ fun Composer(
                 )
             }
 
-            // Voice input (requirements §14): compact mic, only shown when
-            // the device supports recognition and permission is granted.
-            if (onVoiceInput != null) {
-                ComposerIconBtn(
-                    onClick = onVoiceInput,
-                    contentDescription = if (isListening) "Stop voice input" else "Voice input",
-                    enabled = !generating && !isListening,
-                ) {
-                    AnoxIcon(
-                        R.drawable.ic_mic,
-                        size = 20.dp,
-                        tint = if (isListening) palette.inkPrimary else palette.inkSecondary,
-                    )
-                }
-            }
-
             // Input
             BasicTextField(
-                value = if (isListening && draft.isEmpty()) voicePartial else draft,
+                value = draft,
                 onValueChange = onDraftChange,
                 enabled = !generating,
                 textStyle = AnoxTypography.titleLarge.copy(color = palette.inkPrimary),
@@ -228,7 +171,7 @@ fun Composer(
                     .heightIn(min = 36.dp, max = 160.dp),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (draft.isEmpty() && voicePartial.isEmpty()) {
+                        if (draft.isEmpty()) {
                             Text(
                                 text = "Message Anox",
                                 style = AnoxTypography.titleLarge,

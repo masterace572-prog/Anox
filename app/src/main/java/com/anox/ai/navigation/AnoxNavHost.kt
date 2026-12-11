@@ -66,7 +66,6 @@ fun AnoxNavHost(
                     }
                 },
                 ttsController = entryPoint.ttsController,
-                voiceInputController = entryPoint.voiceInputController,
             )
         }
 
