@@ -137,7 +137,7 @@ fun Composer(
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Attachment control
+            // Attachment control — circular button, same style as send
             ComposerIconBtn(
                 onClick = onAttach,
                 contentDescription = "Attach",
@@ -277,8 +277,22 @@ private fun ComposerIconBtn(
             .scale(if (pressed && enabled) 0.94f else 1f)
             .clip(CircleShape)
             .background(
-                if (pressed && enabled) palette.surfaceContainerHighest
-                else palette.surfaceContainer,
+                when {
+                    pressed && enabled -> palette.surfaceContainerHighest
+                    enabled -> palette.surfaceContainerHighest
+                    else -> palette.surfaceContainer,
+                },
+            )
+            .then(
+                if (!enabled) {
+                    Modifier.border(
+                        AnoxBorder.thin,
+                        palette.border,
+                        CircleShape,
+                    )
+                } else {
+                    Modifier
+                },
             )
             .clickable(
                 interactionSource = interactionSource,

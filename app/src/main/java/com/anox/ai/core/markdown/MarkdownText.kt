@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -82,10 +83,10 @@ private fun MarkdownBlock(
 ) {
     when (block) {
         is MdBlock.Heading -> HeadingBlock(block)
-        is MdBlock.Paragraph -> ParagraphBlock(block)
-        is MdBlock.BulletItem -> ListItemBlock(block)
-        is MdBlock.NumberedItem -> ListItemBlock(block)
-        is MdBlock.TaskItem -> TaskItemBlock(block)
+        is MdBlock.Paragraph -> ParagraphBlock(block, onLinkClick)
+        is MdBlock.BulletItem -> ListItemBlock(block, onLinkClick)
+        is MdBlock.NumberedItem -> ListItemBlock(block, onLinkClick)
+        is MdBlock.TaskItem -> TaskItemBlock(block, onLinkClick)
         is MdBlock.CodeBlock -> CodeBlockView(block, copyCode)
         is MdBlock.Table -> TableView(block)
         is MdBlock.ThematicBreak -> ThematicBreakView()
@@ -120,34 +121,28 @@ private fun HeadingBlock(block: MdBlock.Heading) {
 }
 
 @Composable
-private fun ParagraphBlock(block: MdBlock.Paragraph) {
+private fun ParagraphBlock(block: MdBlock.Paragraph, onLinkClick: ((String) -> Unit)?) {
     val palette = LocalAnoxPalette.current
     val base = AnoxTypography.bodyLarge
+    val content = @Composable {
+        FlowingSpans(
+            spans = block.spans,
+            baseColor = palette.inkPrimary,
+            baseStyle = base,
+            onLinkClick = onLinkClick,
+        )
+    }
     if (block.quoteDepth > 0) {
         QuoteRow(depth = block.quoteDepth) {
-            Text(
-                text = buildSpans(block.spans, palette.inkPrimary, base),
-                style = base,
-                color = palette.inkPrimary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = AnoxSpacing.sm),
-            )
+            Column(Modifier.fillMaxWidth().padding(vertical = AnoxSpacing.sm)) { content() }
         }
     } else {
-        Text(
-            text = buildSpans(block.spans, palette.inkPrimary, base),
-            style = base,
-            color = palette.inkPrimary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = AnoxSpacing.sm),
-        )
+        Column(Modifier.fillMaxWidth().padding(vertical = AnoxSpacing.sm)) { content() }
     }
 }
 
 @Composable
-private fun ListItemBlock(block: MdBlock) {
+private fun ListItemBlock(block: MdBlock, onLinkClick: ((String) -> Unit)?) {
     val palette = LocalAnoxPalette.current
     val base = AnoxTypography.bodyLarge
 
@@ -186,12 +181,14 @@ private fun ListItemBlock(block: MdBlock) {
                     end = AnoxSpacing.xs,
                 ),
             )
-            Text(
-                text = buildSpans(spans, palette.inkPrimary, base),
-                style = base,
-                color = palette.inkPrimary,
-                modifier = Modifier.weight(1f),
-            )
+            Box(Modifier.weight(1f)) {
+                FlowingSpans(
+                    spans = spans,
+                    baseColor = palette.inkPrimary,
+                    baseStyle = base,
+                    onLinkClick = onLinkClick,
+                )
+            }
         }
     }
 
@@ -203,7 +200,7 @@ private fun ListItemBlock(block: MdBlock) {
  * (☑/☐) instead of the raw `[x]` / `[ ]` marker text.
  */
 @Composable
-private fun TaskItemBlock(block: MdBlock.TaskItem) {
+private fun TaskItemBlock(block: MdBlock.TaskItem, onLinkClick: ((String) -> Unit)?) {
     val palette = LocalAnoxPalette.current
     val base = AnoxTypography.bodyLarge
     val row = @Composable {
@@ -222,12 +219,14 @@ private fun TaskItemBlock(block: MdBlock.TaskItem) {
                     end = AnoxSpacing.xs,
                 ),
             )
-            Text(
-                text = buildSpans(block.spans, palette.inkPrimary, base),
-                style = base,
-                color = if (block.checked) palette.inkMuted else palette.inkPrimary,
-                modifier = Modifier.weight(1f),
-            )
+            Box(Modifier.weight(1f)) {
+                FlowingSpans(
+                    spans = block.spans,
+                    baseColor = if (block.checked) palette.inkMuted else palette.inkPrimary,
+                    baseStyle = base,
+                    onLinkClick = onLinkClick,
+                )
+            }
         }
     }
     if (block.quoteDepth > 0) QuoteRow(depth = block.quoteDepth) { row() } else row()
@@ -507,6 +506,49 @@ fun buildSpans(
                 background = if (span.code) palette.surfaceElevated else Color.Unspecified,
             )
             withStyle(style) { append(span.text) }
+        }
+    }
+}
+
+/**
+ * Renders a list of spans as flowing text, where link spans are rendered
+ * as separate clickable Text elements. Uses FlowRow so text wraps naturally
+ * and links can be tapped to open in the browser.
+ */
+@Composable
+private fun FlowingSpans(
+    spans: List<MdSpan>,
+    baseColor: Color,
+    baseStyle: androidx.compose.ui.text.TextStyle,
+    onLinkClick: ((String) -> Unit)?,
+) {
+    val palette = LocalAnoxPalette.current
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        spans.forEach { span ->
+            val isLink = span.link != null
+            Text(
+                text = span.text,
+                style = baseStyle.copy(
+                    color = if (span.code || isLink) palette.inkPrimary else baseColor,
+                    fontWeight = if (span.bold) FontWeight.SemiBold else null,
+                    fontStyle = if (span.italic) FontStyle.Italic else null,
+                    textDecoration = when {
+                        isLink -> TextDecoration.Underline
+                        span.strike -> TextDecoration.LineThrough
+                        else -> null
+                    },
+                    fontFamily = if (span.code) AnoxFonts.Mono else null,
+                    fontSize = if (span.code) AnoxTypeScale.code else TextUnit.Unspecified,
+                ),
+                modifier = if (isLink && onLinkClick != null) {
+                    Modifier.clickable { onLinkClick(span.link!!) }
+                } else {
+                    Modifier
+                },
+            )
         }
     }
 }

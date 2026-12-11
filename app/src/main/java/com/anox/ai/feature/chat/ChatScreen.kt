@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -284,38 +286,46 @@ private fun ChatHeader(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        Row(
+        // Semi-transparent bar with a soft bottom shadow for a premium look.
+        Box(
             Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = AnoxSpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
+                .shadow(2.dp)
+                .background(palette.background.copy(alpha = 0.85f)),
         ) {
-            FloatingIconButton(
-                onClick = onMenu,
-                contentDescription = stringResourceMenu(),
-                icon = { AnoxIcon(R.drawable.ic_menu, size = 20.dp, tint = palette.inkPrimary) },
-            )
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (!isEmpty && !title.isNullOrBlank()) {
-                    Text(
-                        text = title,
-                        style = AnoxTypography.titleMedium,
-                        color = palette.inkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = AnoxSpacing.sm),
-                    )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(horizontal = AnoxSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FloatingIconButton(
+                    onClick = onMenu,
+                    contentDescription = stringResourceMenu(),
+                    icon = { AnoxIcon(R.drawable.ic_menu, size = 20.dp, tint = palette.inkPrimary) },
+                )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (!isEmpty && !title.isNullOrBlank()) {
+                        Text(
+                            text = title,
+                            style = AnoxTypography.titleMedium,
+                            color = palette.inkPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AnoxSpacing.sm),
+                        )
+                    }
                 }
+                FloatingIconButton(
+                    onClick = onNewChat,
+                    contentDescription = stringResourceNewChat(),
+                    icon = { AnoxIcon(R.drawable.ic_square_pen, size = 20.dp, tint = palette.inkPrimary) },
+                )
             }
-            FloatingIconButton(
-                onClick = onNewChat,
-                contentDescription = stringResourceNewChat(),
-                icon = { AnoxIcon(R.drawable.ic_square_pen, size = 20.dp, tint = palette.inkPrimary) },
-            )
         }
     }
 }

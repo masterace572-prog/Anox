@@ -160,14 +160,14 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_section_data))
 
             SettingsRow(
-                iconRes = R.drawable.ic_database,
-                title = stringResource(R.string.settings_storage_info),
-                subtitle = stringResource(R.string.settings_storage_info_desc),
-                onClick = { /* Storage info is informational */ },
+                iconRes = R.drawable.ic_trash,
+                title = stringResource(R.string.settings_clear_history),
+                onClick = { showClearDialog = true },
             )
             SettingsRow(
                 iconRes = R.drawable.ic_share,
                 title = stringResource(R.string.settings_export_conversations),
+                showDivider = false,
                 onClick = {
                     viewModel.exportConversations {
                         if (it) {
@@ -184,23 +184,6 @@ fun SettingsScreen(
                             ).show()
                         }
                     }
-                },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_trash,
-                title = stringResource(R.string.settings_clear_history),
-                onClick = { showClearDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_database,
-                title = stringResource(R.string.settings_clear_caches),
-                showDivider = false,
-                onClick = {
-                    android.widget.Toast.makeText(
-                        context,
-                        context.getString(R.string.settings_caches_cleared),
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
                 },
             )
 

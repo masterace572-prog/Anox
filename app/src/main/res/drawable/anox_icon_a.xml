@@ -4,14 +4,29 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <!--
-      Anox launcher icon (M6 final): a bold filled "A" letterform.
-      Black background, white text. Drawn as a filled triangle with a
-      triangular counter (hole) using even-odd fill, giving clean bold
-      legs with a clear counter — reads as a strong, simple "A" at
-      every launcher size.
+      Anox launcher icon (M6): bold "ANOX" text in white.
+      Clean, premium letterforms on a pure black background
+      (background color provided by adaptive icon XML).
     -->
     <path
+        android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M21,34 L12,74 L30,74 Z M21,46 L17,60 L25,60 Z" />
+    <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M54,18 L22,88 L86,88 Z M40,88 L54,52 L68,88 Z" />
+        android:pathData="M34,74 L34,34 L38,34 L38,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,34 L42,34 L52,74 L48,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,74 L48,34 L52,34 L52,74 Z" />
+    <path
+        android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M65,34 A11,20 0 1,0 65,74 A11,20 0 1,0 65,34 Z M65,38 A7,14 0 1,0 65,70 A7,14 0 1,0 65,38 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,34 L82,34 L96,74 L92,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M92,34 L96,34 L78,74 L82,74 Z" />
 </vector>

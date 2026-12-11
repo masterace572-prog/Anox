@@ -262,6 +262,17 @@ private fun AssistantBlock(
             MarkdownText(
                 content = message.content,
                 copyCode = true,
+                onLinkClick = { url ->
+                    runCatching {
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        ctx.startActivity(
+                            android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(url),
+                            ),
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (message.status == MessageStatus.STREAMING) {
