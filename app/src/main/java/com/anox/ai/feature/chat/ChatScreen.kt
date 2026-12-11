@@ -241,20 +241,16 @@ private fun ChatBody(
             }
 
             // Scroll-to-bottom control (PRD 8.2): appears only when the
-            // user has scrolled away from the newest message. The align
-            // modifier lives on the outer Box (BoxScope) — putting it on
-            // AnimatedVisibility itself fails to compile because the
-            // AnimatedVisibilityScope lambda is a different receiver.
+            // user has scrolled away from the newest message.
+            // NOTE: plain `if` (not AnimatedVisibility) — nesting
+            // AnimatedVisibility inside Box inside Column fails to compile
+            // with this Compose version's receiver rules.
             val fabVisible = !state.isEmptyConversation && !isAtBottom
-            Box(
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
-            ) {
-                AnimatedVisibility(
-                    visible = fabVisible,
-                    enter = fadeIn(tween(AnoxMotion.iconTransition)),
-                    exit = fadeOut(tween(AnoxMotion.iconTransition)),
+            if (fabVisible) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = AnoxSpacing.md, bottom = AnoxSpacing.sm),
                 ) {
                     FloatingIconButton(
                         onClick = { scope.launch { listState.animateScrollToItem(0) } },
