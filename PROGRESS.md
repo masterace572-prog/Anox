@@ -787,7 +787,18 @@ are not reachable from this dev sandbox).
   prior sessions). Verification is CI-only: push triggers the Android CI
   workflow (unit tests + debug APK + instrumentation on emulator).
 - New JVM tests: `CitationCleanerTest` (12 cases). Existing suites
-  untouched and expected green.
+  untouched.
+- **CI is green** (run `48888884330`, commit `043a1c8`): unit tests +
+  debug APK ✓ (`anox-debug-apk` artifact produced), instrumentation smoke
+  test on emulator ✓. Two earlier runs failed to compile and were fixed
+  in `ca790c8`/`043a1c8`:
+  1. `MarkdownText.kt` — `withAnnotation`/`ClickableText` needed
+     `@OptIn(ExperimentalTextApi, ExperimentalFoundationApi)`.
+  2. `ChatScreen.kt` — scroll-to-bottom FAB used `AnimatedVisibility`
+     inside `Box` inside `Column`; this Compose version resolves the call
+     to the `ColumnScope` extension (implicit-receiver error). Replaced
+     with a plain `if` (instant show/hide, same as the original code);
+     all other animations untouched.
 
 ### Known issues / follow-ups
 
