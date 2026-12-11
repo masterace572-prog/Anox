@@ -280,7 +280,7 @@ private fun ComposerIconBtn(
                 when {
                     pressed && enabled -> palette.surfaceContainerHighest
                     enabled -> palette.surfaceContainerHighest
-                    else -> palette.surfaceContainer,
+                    else -> palette.surfaceContainer
                 },
             )
             .then(
