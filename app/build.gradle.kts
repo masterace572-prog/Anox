@@ -53,34 +53,30 @@ tasks.register("generateReleaseCredentials") {
         outDir.mkdirs()
         val outFile = File(outDir, "ReleaseCredentials.kt")
 
-        if (!credentialsFile.exists()) {
-            // No credentials file: generate an empty placeholder so the
-            // build succeeds. The app will show a clear error if no
-            // credentials are available.
-            outFile.writeText(
-                """package com.anox.ai.core.security
+        // Primary source: GitHub Actions Secrets (environment variables).
+        // Secondary source: app/credentials.properties (local builds).
+        // The developer adds repo secrets; CI passes them as env vars.
+        // No credentials file or env vars → empty placeholder (build succeeds,
+        // but the app cannot reach Arena/Tavily until credentials are provided).
+        val arenaKey = System.getenv("ANOX_ARENA_KEY")?.trim()
+            ?: run {
+                credentialsFile.takeIf { it.exists() }?.let { f ->
+                    val props = Properties()
+                    f.inputStream().use { props.load(it) }
+                    props.getProperty("ANOX_ARENA_KEY", "").trim()
+                }
+            }
+            ?.orEmpty()
 
-/**
- * Developer-provisioned release credentials (M6).
- *
- * No credentials.properties file was found at build time.
- * The app will not be able to reach Arena or Tavily until the
- * developer provides credentials and rebuilds.
- */
-internal object ReleaseCredentials {
-    const val ARENA_KEY_OBFUSCATED: String = ""
-    const val TAVILY_KEY_OBFUSCATED: String = ""
-}
-"""
-            )
-            logger.warn("No credentials.properties found — release will have no credentials.")
-            return@doLast
-        }
-
-        val props = Properties()
-        credentialsFile.inputStream().use { props.load(it) }
-        val arenaKey = props.getProperty("ANOX_ARENA_KEY", "").trim()
-        val tavilyKey = props.getProperty("ANOX_TAVILY_KEY", "").trim()
+        val tavilyKey = System.getenv("ANOX_TAVILY_KEY")?.trim()
+            ?: run {
+                credentialsFile.takeIf { it.exists() }?.let { f ->
+                    val props = Properties()
+                    f.inputStream().use { props.load(it) }
+                    props.getProperty("ANOX_TAVILY_KEY", "").trim()
+                }
+            }
+            ?.orEmpty()
 
         fun obfuscate(s: String): String {
             if (s.isEmpty()) return ""
@@ -89,14 +85,19 @@ internal object ReleaseCredentials {
             return obf.joinToString(",") { it.toString() }
         }
 
+        val sourceLabel = if (System.getenv("ANOX_ARENA_KEY") != null) "GitHub Secrets"
+        else if (credentialsFile.exists()) "credentials.properties"
+        else "none"
+
         val content = """package com.anox.ai.core.security
 
 /**
  * Developer-provisioned release credentials (M6).
  *
- * Generated at build time from app/credentials.properties (gitignored).
- * Credentials are XOR-obfuscated in this generated source. The app
- * de-obfuscates them on first launch and stores them in Android Keystore.
+ * Generated at build time from GitHub Actions Secrets (primary) or
+ * app/credentials.properties (local builds). Credentials are
+ * XOR-obfuscated in this generated source. The app de-obfuscates them
+ * on first launch and stores them in Android Keystore.
  *
  * NOTE: Obfuscation + signing reduces casual extraction but does NOT
  * make credentials embedded in an APK impossible to extract.
@@ -107,7 +108,7 @@ internal object ReleaseCredentials {
 }
 """
         outFile.writeText(content)
-        logger.lifecycle("Generated release credentials (arena: ${if (arenaKey.isNotEmpty()) "present" else "missing"}, tavily: ${if (tavilyKey.isNotEmpty()) "present" else "missing"})")
+        logger.lifecycle("Generated release credentials from $sourceLabel (arena: ${if (arenaKey.isNotEmpty()) "present" else "missing"}, tavily: ${if (tavilyKey.isNotEmpty()) "present" else "missing"})")
     }
 }
 

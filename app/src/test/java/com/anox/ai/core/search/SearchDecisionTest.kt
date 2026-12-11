@@ -67,4 +67,23 @@ class SearchDecisionTest {
         // — the skip list wins.
         assertFalse(SearchDecision.shouldSearch("Translate the latest news to Hindi"))
     }
+
+    @Test
+    fun `research phrasing with factual query triggers search`() {
+        // "tell me about X" + factual "what is" → searches for trusted info.
+        assertTrue(SearchDecision.shouldSearch("Tell me about what is the capital of Japan"))
+        assertTrue(SearchDecision.shouldSearch("Tell me about the history of aviation"))
+    }
+
+    @Test
+    fun `research phrasing alone does not trigger without factual signal`() {
+        // "tell me about yourself" — research phrasing, but not factual.
+        assertFalse(SearchDecision.shouldSearch("Tell me about yourself"))
+    }
+
+    @Test
+    fun `exam and result queries trigger search`() {
+        assertTrue(SearchDecision.shouldSearch("When is the SSB interview exam date?"))
+        assertTrue(SearchDecision.shouldSearch("What are the cutoff marks for the exam?"))
+    }
 }

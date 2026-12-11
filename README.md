@@ -90,21 +90,28 @@ Credentials are provisioned by the developer before build time. The
 final app has no user-facing configuration screens — users install and
 start chatting immediately.
 
-### Arena API Key (developer)
+### Arena API Key (developer — GitHub Secrets)
 
 1. Create a key at `https://platform.arena.ai/dashboard/keys`.
-2. Copy `app/credentials.properties.template` to
-   `app/credentials.properties` (this file is gitignored).
-3. Fill in `ANOX_ARENA_KEY` with your Arena API key.
-4. Build the release APK. The key is XOR-obfuscated at build time and
-   auto-provisioned into Android Keystore on first launch.
+2. Add a repository secret: **Settings → Secrets → Actions → New
+   repository secret** → name `ANOX_ARENA_KEY` → value = your Arena key.
+3. The Release workflow reads this secret at build time and
+   XOR-obfuscates it into the APK. The app auto-provisions it into
+   Android Keystore on first launch — no user input needed.
 
-### Tavily Search Token (developer)
+### Tavily Search Token (developer — GitHub Secrets)
 
 1. Create a subscription token at `https://app.tavily.com/`.
-2. In `app/credentials.properties`, fill in `ANOX_TAVILY_KEY`.
-3. Build the release APK. The token is XOR-obfuscated at build time and
-   auto-provisioned into Android Keystore on first launch.
+2. Add a repository secret: **Settings → Secrets → Actions → New
+   repository secret** → name `ANOX_TAVILY_KEY` → value = your Tavily
+   token.
+3. The Release workflow reads this secret at build time and
+   XOR-obfuscates it into the APK. The app auto-provisions it into
+   Android Keystore on first launch.
+
+> **Local builds**: For local `./gradlew assembleRelease`, copy
+> `app/credentials.properties.template` to `app/credentials.properties`
+> (gitignored) and fill in the keys. CI builds use GitHub Secrets only.
 
 > **Security note**: Obfuscation and signing reduce casual extraction
 > but do NOT make credentials embedded in an APK impossible to extract.

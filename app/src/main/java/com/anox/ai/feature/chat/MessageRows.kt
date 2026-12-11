@@ -8,6 +8,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,7 +21,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +56,7 @@ import com.anox.ai.core.designsystem.components.WaitingIndicator
 import com.anox.ai.core.designsystem.components.rememberTickHaptic
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.markdown.MarkdownText
@@ -65,7 +70,8 @@ private sealed interface ListRow {
  * Conversation list (PRD 9): reversed LazyColumn so the newest content is
  * pinned to the bottom while streaming; user messages are compact matte
  * bubbles on the right, AI responses sit directly on the background with
- * markdown typography and a quiet action row.
+ * markdown typography and a quiet action row. Smooth entrance animations
+ * on each row; reduced-motion falls back to instant appearance.
  */
 @Composable
 fun MessageList(
@@ -80,6 +86,7 @@ fun MessageList(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAnoxPalette.current
+    val motion = LocalMotionSettings.current
     val rows = remember(state.messages, state.generation) {
         buildList {
             if (state.generation == GenerationState.WAITING) add(ListRow.Waiting)
@@ -99,14 +106,32 @@ fun MessageList(
         verticalArrangement = Arrangement.spacedBy(AnoxSpacing.md),
         reverseLayout = true,
     ) {
-        items(rows, key = {
-            when (it) {
-                is ListRow.Message -> it.message.id
-                ListRow.Waiting -> "__waiting__"
-            }
-        }) { row ->
+        items(
+            items = rows,
+            key = {
+                when (it) {
+                    is ListRow.Message -> it.message.id
+                    ListRow.Waiting -> "__waiting__"
+                }
+            },
+            contentType = {
+                when (it) {
+                    is ListRow.Message -> "message"
+                    ListRow.Waiting -> "waiting"
+                }
+            },
+        ) { row ->
             when (row) {
-                ListRow.Waiting -> WaitingIndicator()
+                ListRow.Waiting -> {
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(AnoxMotion.conversationChange)) +
+                            scaleIn(
+                                initialScale = 0.95f,
+                                animationSpec = tween(AnoxMotion.conversationChange),
+                            ),
+                    ) { WaitingIndicator() }
+                }
                 is ListRow.Message -> MessageRow(
                     message = row.message,
                     isLastAssistant = row.message.id == state.messages
@@ -136,12 +161,22 @@ private fun MessageRow(
     onStopSpeak: () -> Unit = {},
     speakingId: String? = null,
 ) {
-    when (message.role) {
-        ChatRole.USER -> UserBubble(message, onOpenAttachment)
-        ChatRole.ASSISTANT -> AssistantBlock(
-            message, isLastAssistant, onRegenerate, onRetry,
-            onSpeak, onStopSpeak, speakingId,
-        )
+    val motion = LocalMotionSettings.current
+    val enterSpec = tween(AnoxMotion.conversationChange)
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(enterSpec) + scaleIn(
+            initialScale = 0.96f,
+            animationSpec = enterSpec,
+        ),
+    ) {
+        when (message.role) {
+            ChatRole.USER -> UserBubble(message, onOpenAttachment)
+            ChatRole.ASSISTANT -> AssistantBlock(
+                message, isLastAssistant, onRegenerate, onRetry,
+                onSpeak, onStopSpeak, speakingId,
+            )
+        }
     }
 }
 

@@ -174,6 +174,25 @@ private fun ChatBody(
         com.anox.ai.core.debug.CrashReporter.note("chat.tts_wired")
     }
 
+    // Smooth auto-scroll to the newest message when content changes.
+    // Only scrolls if the user is already near the bottom (not fighting
+    // a manual scroll-up to read history).
+    val motion = LocalMotionSettings.current
+    LaunchedEffect(state.messages.size, state.generation) {
+        if (!state.isEmptyConversation && listState.layoutInfo.totalItemsCount > 0) {
+            // If user is near the bottom (or at the top of a reversed list),
+            // smoothly scroll to the newest item.
+            val lastVisibleIndex = listState.layoutInfo
+                .visibleItemsInfo
+                .lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            val nearBottom = lastVisibleIndex >= total - 2
+            if (nearBottom) {
+                listState.animateScrollToItem(0)
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize().background(palette.background)) {
         ChatHeader(
             title = state.conversations.find { it.id == state.activeId }?.title,
@@ -462,18 +481,32 @@ private fun EmptyChatState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        com.anox.ai.core.designsystem.components.AnoxMark(
-            size = 44.dp,
-            color = palette.inkPrimary,
-            contentDescription = "Anox",
-        )
-        Spacer(Modifier.height(AnoxSpacing.lg))
-        Text(
-            text = stringResourceEmptyHeading(),
-            style = AnoxTypography.headlineMedium,
-            color = palette.inkPrimary,
-            textAlign = TextAlign.Center,
-        )
+        androidx.compose.animation.AnimatedVisibility(
+            visible = true,
+            enter = androidx.compose.animation.fadeIn(
+                androidx.compose.animation.core.tween(
+                    com.anox.ai.core.designsystem.tokens.AnoxMotion.conversationChange,
+                ),
+            ) + androidx.compose.animation.scaleIn(
+                initialScale = 0.92f,
+                animationSpec = androidx.compose.animation.core.tween(
+                    com.anox.ai.core.designsystem.tokens.AnoxMotion.conversationChange,
+                ),
+            ),
+        ) {
+            com.anox.ai.core.designsystem.components.AnoxMark(
+                size = 44.dp,
+                color = palette.inkPrimary,
+                contentDescription = "Anox",
+            )
+            Spacer(Modifier.height(AnoxSpacing.lg))
+            Text(
+                text = stringResourceEmptyHeading(),
+                style = AnoxTypography.headlineMedium,
+                color = palette.inkPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

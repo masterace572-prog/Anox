@@ -103,6 +103,12 @@ jobs:
           echo "${{ secrets.ANOX_KEYSTORE_B64 }}" | base64 -d > app/keystore/anox-release.jks
 
       - name: Build release APK
+        env:
+          # Arena + Tavily credentials are read from GitHub Actions Secrets
+          # at build time and XOR-obfuscated into the generated source.
+          # The app auto-provisions them on first launch — no user input.
+          ANOX_ARENA_KEY: ${{ secrets.ANOX_ARENA_KEY }}
+          ANOX_TAVILY_KEY: ${{ secrets.ANOX_TAVILY_KEY }}
         run: |
           ./gradlew assembleRelease --no-daemon \
             -PANOX_KEYSTORE_PATH=${{ github.workspace }}/app/keystore/anox-release.jks \
