@@ -152,14 +152,17 @@ class UiComponentRegressionTest {
     }
 
     @Test
-    fun emptyChatScreenShowsLogoAndHeadingWithoutSuggestions() {
+    fun emptyChatScreenShowsHeadingWithoutSuggestions() {
         connectToChat()
         openFreshChat()
         captureScreen("chat_empty")
         // Heading present.
         composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
-        // Logo present (content description "Anox").
-        composeRule.onNodeWithContentDescription("Anox").assertIsDisplayed()
+        // No app icon in chat screen (removed per user request).
+        assertTrue(
+            "empty screen must not show app icon",
+            composeRule.onAllNodesWithContentDescription("Anox").fetchSemanticsNodes().isEmpty(),
+        )
         // Suggestion chips removed in M5.2.
         assertTrue(
             "empty screen must not show 'Learn English' suggestion",
