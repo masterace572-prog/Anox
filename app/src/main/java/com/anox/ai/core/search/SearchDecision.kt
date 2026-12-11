@@ -62,7 +62,7 @@ object SearchDecision {
         "translate", "translation", "grammar", "grammar correction",
         "correct my", "spelling", "vocabulary", "practice", "roleplay",
         "summarize", "summarise", "summary", "rewrite", "draft", "essay",
-        "story", "poem", "joke", "brainstorm", "ideas for",
+        "write a story", "tell a story", "poem", "joke", "brainstorm", "ideas for",
         "code", "coding", "function", "class", "method", "debug",
     )
 
