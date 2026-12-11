@@ -78,7 +78,7 @@ class ApiKeyStore @Inject constructor(
             }
         }
         // Fallback: plain storage (Keystore was unavailable at save time).
-        return prefs[PLAIN_BLOB]
+        return prefs[PLAIN_BLOB] as? String
     }
 
     suspend fun clear() {
