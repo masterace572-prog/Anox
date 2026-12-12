@@ -220,13 +220,13 @@ jobs:
             echo "::notice::GRADLE_STATUS=$status"
             echo "::notice::LOGEXISTS=$(test -f instrumentation.log && echo yes || echo no)"
             mkdir -p screenshots
-            # Screenshots live in the app's INTERNAL files dir (the
-            # tests write there). The shell cannot read
-            # /sdcard/Android/data on API 30+, and `adb exec-out` exits
-            # 0 even when the remote command fails — that combination
-            # used to leave 0-byte files in the artifact. Pull with
-            # run-as, keep only real PNGs (magic bytes), and fall back
-            # to the external path through run-as just in case.
+            echo "::group::Screenshot source diagnostics"
+            adb shell pm path com.anox.ai 2>&1 || true
+            adb shell run-as com.anox.ai ls -laR files 2>&1 | head -100 || true
+            adb shell run-as com.anox.ai ls -laR /sdcard/Android/data/com.anox.ai/files 2>&1 | head -60 || true
+            echo "::endgroup::"
+            # Screenshots live in the app's INTERNAL files dir. Validate
+            # PNG magic bytes; adb exec-out may exit 0 on a remote error.
             for n in chat chat_empty chat_with_reply drawer; do
               adb exec-out run-as com.anox.ai cat files/screenshots/$n.png > screenshots/$n.png || true
               if [ "$(head -c 4 screenshots/$n.png 2>/dev/null | od -An -tx1 | tr -d ' \n')" != "89504e47" ]; then
