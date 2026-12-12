@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -46,8 +47,10 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
 import com.anox.ai.core.designsystem.animation.LocalMotionSettings
@@ -61,18 +64,35 @@ import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.markdown.MarkdownText
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 private sealed interface ListRow {
-    data class Message(val message: UiMessage) : ListRow
+    /**
+     * [topPadding] is the gap between this row and the row directly
+     * below it (the newer neighbour): 6dp inside a same-role group,
+     * 16dp at group/day boundaries, 16dp under the waiting row.
+     */
+    data class Message(val message: UiMessage, val topPadding: Dp) : ListRow
+    /** Day pill: [topPadding] is the gap below it (newer side, 10dp). */
+    data class Day(val epochDay: Long, val topPadding: Dp) : ListRow
     data object Waiting : ListRow
 }
+
+/** Calendar day (epoch-day) of a message timestamp, system time zone. */
+private fun dayEpoch(createdAt: Long): Long =
+    Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
 /**
  * Conversation list (PRD 9): reversed LazyColumn so the newest content is
  * pinned to the bottom while streaming; user messages are compact matte
  * bubbles on the right, AI responses sit directly on the background with
- * markdown typography and a quiet action row. Smooth entrance animations
- * on each row; reduced-motion falls back to instant appearance.
+ * markdown typography and a quiet action row. Rows are grouped (consecutive
+ * same-role messages tighten to 6dp) with locale-aware day dividers, and
+ * the first row starts below the floating header.
  */
 @Composable
 fun MessageList(
@@ -88,9 +108,40 @@ fun MessageList(
 ) {
     val palette = LocalAnoxPalette.current
     val rows = remember(state.messages, state.generation) {
+        val gapTight = 6.dp
+        val gapNormal = 16.dp
+        val gapPillBelow = 10.dp
         buildList {
             if (state.generation == GenerationState.WAITING) add(ListRow.Waiting)
-            state.messages.asReversed().forEach { add(ListRow.Message(it)) }
+            // Walking newest → oldest; `below*` describes the row added
+            // last (the visually newer neighbour of the next message).
+            var belowIsMessage = false
+            var belowDay: Long? = null
+            var belowRole: ChatRole? = null
+            state.messages.asReversed().forEach { m ->
+                val day = if (m.createdAt > 0) dayEpoch(m.createdAt) else null
+                // Day change: insert the pill announcing the newer day
+                // (the messages below the pill) between the two days.
+                // Local copy keeps the smart cast legal (captured var).
+                val newerDay = belowDay
+                if (belowIsMessage && day != null && newerDay != null && day != newerDay) {
+                    add(ListRow.Day(epochDay = newerDay, topPadding = gapPillBelow))
+                    belowIsMessage = false
+                    belowDay = null
+                }
+                val topPadding = if (
+                    belowIsMessage && belowRole == m.role &&
+                    day != null && day == belowDay
+                ) {
+                    gapTight
+                } else {
+                    gapNormal
+                }
+                add(ListRow.Message(m, topPadding))
+                belowIsMessage = true
+                belowDay = day
+                belowRole = m.role
+            }
         }
     }
 
@@ -100,10 +151,13 @@ fun MessageList(
         contentPadding = PaddingValues(
             start = AnoxSpacing.messageGutter,
             end = AnoxSpacing.messageGutter,
-            top = 8.dp,
+            // Content begins under the floating header (56dp) plus a
+            // small breathing gap; afterwards it scrolls underneath.
+            top = ChatHeaderHeight + 8.dp,
             bottom = 8.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        // No Arrangement.spacedBy: gaps are per-row (tight groups vs.
+        // day boundaries) and carried by each row's topPadding.
         reverseLayout = true,
     ) {
         items(
@@ -111,12 +165,14 @@ fun MessageList(
             key = {
                 when (it) {
                     is ListRow.Message -> it.message.id
+                    is ListRow.Day -> "day_${it.epochDay}"
                     ListRow.Waiting -> "__waiting__"
                 }
             },
             contentType = {
                 when (it) {
                     is ListRow.Message -> "message"
+                    is ListRow.Day -> "day"
                     ListRow.Waiting -> "waiting"
                 }
             },
@@ -130,18 +186,73 @@ fun MessageList(
                         enter = fadeIn(tween(AnoxMotion.conversationChange)),
                     ) { WaitingIndicator() }
                 }
-                is ListRow.Message -> MessageRow(
-                    message = row.message,
-                    isLastAssistant = row.message.id == state.messages
-                        .lastOrNull { m -> m.role == ChatRole.ASSISTANT }?.id,
-                    onRegenerate = onRegenerate,
-                    onRetry = onRetry,
-                    onOpenAttachment = onOpenAttachment,
-                    onSpeak = onSpeak,
-                    onStopSpeak = onStopSpeak,
-                    speakingId = speakingId,
+                is ListRow.Day -> DayRow(
+                    epochDay = row.epochDay,
+                    topPadding = row.topPadding,
                 )
+                is ListRow.Message -> Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = row.topPadding),
+                ) {
+                    MessageRow(
+                        message = row.message,
+                        isLastAssistant = row.message.id == state.messages
+                            .lastOrNull { m -> m.role == ChatRole.ASSISTANT }?.id,
+                        onRegenerate = onRegenerate,
+                        onRetry = onRetry,
+                        onOpenAttachment = onOpenAttachment,
+                        onSpeak = onSpeak,
+                        onStopSpeak = onStopSpeak,
+                        speakingId = speakingId,
+                    )
+                }
             }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+
+/**
+ * Centered day pill between calendar days ("Today" / "Yesterday" /
+ * locale-formatted date). Solid surface — no translucency, no lines —
+ * so it stays legible while scrolling under the floating header.
+ */
+@Composable
+private fun DayRow(epochDay: Long, topPadding: Dp) {
+    val palette = LocalAnoxPalette.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = topPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(AnoxShape.radiusSm))
+                .background(palette.surfaceContainer)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        ) {
+            Text(
+                text = dayLabel(epochDay),
+                style = AnoxTypography.labelSmall,
+                color = palette.inkMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun dayLabel(epochDay: Long): String {
+    val todayEpoch = remember { LocalDate.now().toEpochDay() }
+    return when (epochDay) {
+        todayEpoch -> stringResource(R.string.day_today)
+        todayEpoch - 1 -> stringResource(R.string.day_yesterday)
+        else -> remember(epochDay) {
+            LocalDate.ofEpochDay(epochDay).format(
+                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM),
+            )
         }
     }
 }
@@ -196,11 +307,15 @@ private fun UserBubble(
                     .background(palette.userMessage)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
-                Text(
-                    text = message.content,
-                    style = AnoxTypography.bodyMedium,
-                    color = palette.inkPrimary,
-                )
+                // Long-press selects the text (copy comes from the
+                // selection toolbar — standard top-app behaviour).
+                SelectionContainer {
+                    Text(
+                        text = message.content,
+                        style = AnoxTypography.bodyMedium,
+                        color = palette.inkPrimary,
+                    )
+                }
             }
         }
     }
@@ -272,24 +387,31 @@ private fun AssistantBlock(
         } else if (hasContent) {
             val linkContext = androidx.compose.ui.platform.LocalContext.current
             val clipboard = LocalClipboardManager.current
-            MarkdownText(
-                content = displayContent,
-                copyCode = true,
-                onLinkClick = { url ->
-                    val opened = runCatching {
-                        linkContext.startActivity(
-                            android.content.Intent(
-                                android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse(url),
-                            ),
-                        )
-                    }.isSuccess
-                    // No browser available: copy the link instead of failing
-                    // silently, so the tap still does something useful.
-                    if (!opened) clipboard.setText(AnnotatedString(url))
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // SelectionContainer: long-press selects assistant text for
+            // copy (the action row now only sits under the newest reply).
+            // Link taps inside still work — ClickableText keeps its own
+            // pointer handling within the selection host.
+            SelectionContainer {
+                MarkdownText(
+                    content = displayContent,
+                    copyCode = true,
+                    onLinkClick = { url ->
+                        val opened = runCatching {
+                            linkContext.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(url),
+                                ),
+                            )
+                        }.isSuccess
+                        // No browser available: copy the link instead of
+                        // failing silently, so the tap still does
+                        // something useful.
+                        if (!opened) clipboard.setText(AnnotatedString(url))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (message.status == MessageStatus.STREAMING) {
                 StreamingCaret()
             }
@@ -315,7 +437,9 @@ private fun AssistantBlock(
             )
         }
 
-        if (message.status == MessageStatus.COMPLETE && hasContent) {
+        // Action row only under the newest reply — older messages stay
+        // clean (copy/share there comes from text selection instead).
+        if (message.status == MessageStatus.COMPLETE && hasContent && isLastAssistant) {
             Spacer(Modifier.height(4.dp))
             MessageActions(
                 content = message.content,

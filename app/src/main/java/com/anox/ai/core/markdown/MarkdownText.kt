@@ -22,11 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -401,6 +403,14 @@ private fun CodeBlockView(block: MdBlock.CodeBlock, copyCode: Boolean) {
     val clipboard = LocalClipboardManager.current
     val tick = rememberTickHaptic()
     var copied by remember { mutableStateOf(false) }
+    // Revert "Copied" after a beat so the feedback reads as a receipt,
+    // not a permanent state (the old code never reset it).
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1_600)
+            copied = false
+        }
+    }
     val shape = RoundedCornerShape(AnoxShape.radiusXs)
     val mono = AnoxTypography.labelLarge
 

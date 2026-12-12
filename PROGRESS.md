@@ -806,3 +806,87 @@ are not reachable from this dev sandbox).
   streaming follow vs. manual scroll-up, new launcher icon under different
   masks, and composer with keyboard open.
 - "Delete from here" in the message "More" menu is still inert (pre-existing).
+
+## Session 2026-12-11 (part 2) — Floating header + modern UI pass
+
+Scope approved by the user before implementation: floating header variant
+**B (fade-on-scroll title)** plus suggestions **2–9**, all in one pass.
+
+### Completed
+
+1. **Floating transparent header (chat)** — solid bar + hairline divider
+   removed; the header is now a transparent overlay inside the message
+   Box. Menu / new-chat became circular controls (`FloatingIconButton`,
+   40dp matte disc + hairline border — the "circle covered" icons the
+   user asked for). Status-bar inset moved to the outer Column; list
+   content padding starts at `ChatHeaderHeight (56dp) + 8dp` so nothing
+   rests under the header, and content scrolls underneath afterwards.
+2. **Title fade (variant B)** — `snapshotFlow { listState.isScrollInProgress }`
+   drives `titleAlpha`: the title fades out while the list scrolls and
+   returns when scrolling stops; icon discs never fade. Same wiring on
+   the Settings header.
+3. **Date separators (2)** — `UiMessage.createdAt` plumbed from
+   `EngineMessage`; `ListRow.Day` inserts a centered solid-surface pill
+   ("Today" / "Yesterday" / locale-formatted date via `DateTimeFormatter.ofLocalizedDate`,
+   API 26 = minSdk). Pill labels the newer day (the messages below it).
+   Guards `createdAt > 0` so test fakes without timestamps never render
+   a 1970 divider.
+4. **Message grouping (3)** — per-row `topPadding` replaced
+   `Arrangement.spacedBy(16)`: consecutive same-role, same-day messages
+   tighten to 6dp; 16dp at role/day boundaries; 10dp under a day pill.
+5. **Empty state (4)** — Anox mark (no content description, so the
+   regression test's "no Anox icon semantics" assertion stays true) +
+   heading + capability subline + three outlined starter chips wired to
+   new `ChatViewModel.sendPrompt()` (real send, engine creates the
+   conversation exactly like typing + send).
+6. **Text selection (5)** — `SelectionContainer` wraps user-bubble text
+   and assistant markdown; long-press select + copy toolbar everywhere.
+7. **Actions only under the newest reply (6)** — `MessageActions` now
+   requires `isLastAssistant`; older messages stay clean (copy/share
+   available via selection).
+8. **Settings floating header (7)** — Settings restructured to the same
+   overlay pattern (scroll content gets a 56dp top spacer, header floats,
+   title fades on `ScrollState.isScrollInProgress`). `SettingsHeader`
+   gained defaulted `titleAlpha`/`modifier` params — Licenses and Doc
+   preview call sites compile unchanged.
+9. **Completion haptic (8)** — one tick when generation returns to IDLE
+   with the last message a non-blank COMPLETE assistant reply (never on
+   stop/error); respects the vibration setting.
+10. **Code-block "Copied" reset (9)** — the label now reverts after
+    1.6s (`LaunchedEffect(copied) + delay`); previously it stuck
+    permanently.
+
+### Decisions
+
+- Fade is scroll-activity based (not position based): at rest the title
+  is visible, during any scroll it is hidden — exactly the approved
+  variant-B wording, and correct for a reversed list where "at bottom"
+  still shows older messages under the header.
+- Day pills use a solid `surfaceContainer` fill (no lines, no
+  translucency) so they stay legible while passing under the header.
+- The search-phase banner stays above the message Box (it shifts header
+  and content together, keeping them aligned).
+- Instrumentation test `emptyChatScreenShowsHeadingWithoutSuggestions`
+  renamed to `...AndStarterPrompts` with positive assertions for the new
+  chips; its negative assertions (old M5.2 fake suggestions, no "Anox"
+  semantics) are kept.
+- Workspace note: the local branch had been reset to `4852f85` between
+  sessions while the remote still held `c481198`; recovered with
+  `git reset origin/arena/66a323a7-anox` (working tree preserved — only
+  this session's 7 files differ).
+
+### Build & test results
+
+- Sandbox has no JDK/Android SDK: verification is CI-only again. Push
+  triggers Android CI (unit tests + debug APK + emulator instrumentation
+  with screenshots: `chat_empty`, `chat_with_reply`, `drawer`).
+- Visual review target: `chat_empty.png` must show mark/heading/subline/
+  three chips below a background-less header; `chat_with_reply.png` must
+  show action row under the reply only.
+
+### Known issues / follow-ups
+
+- On-device checks: title fade feel during fling, day pill across a
+  midnight boundary, selection toolbar vs. link taps (ClickableText
+  inside SelectionContainer), starter chip → engine send on a cold start.
+- "Delete from here" remains inert (pre-existing, needs an engine method).

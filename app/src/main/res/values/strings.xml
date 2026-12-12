@@ -13,6 +13,15 @@
 
     
     <string name="empty_heading">What can I help with?</string>
+    <string name="empty_subline">Search the web, write code, or just ask.</string>
+    <!-- Real starter prompts: tapping one sends that exact prompt. -->
+    <string name="starter_explain">Explain this code</string>
+    <string name="starter_tests">Write unit tests</string>
+    <string name="starter_refactor">Refactor for readability</string>
+    <!-- Day dividers in the message list (locale-formatted dates use
+         DateFormat; only these relative labels are resources). -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
     <!-- removed M5.2: empty_suggestion_summarize -->
     <string name="empty_suggestion_summarize">Summarize</string>
     <!-- removed M5.2: empty_suggestion_draft -->

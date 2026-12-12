@@ -19,6 +19,7 @@ data class UiMessage(
     val role: ChatRole,
     val content: String,
     val status: MessageStatus,
+    val createdAt: Long = 0L,
     val attachments: List<EngineAttachment> = emptyList(),
     val sources: List<SearchSource> = emptyList(),
     val errorKind: com.anox.ai.core.designsystem.components.AnoxErrorKind? = null,
@@ -78,6 +79,7 @@ class ChatViewModel @Inject constructor(
                 role = m.role,
                 content = m.content,
                 status = m.status,
+                createdAt = m.createdAt,
                 attachments = m.attachments,
                 sources = m.sources,
                 errorKind = m.errorKind,
@@ -145,6 +147,19 @@ class ChatViewModel @Inject constructor(
         if (state.draft.isBlank() && state.pendingAttachments.isEmpty()) return
         if (state.generation != GenerationState.IDLE) return
         engine.send(state.draft, state.pendingAttachments)
+        bootstrapDraft.value = ""
+        pendingAttachments.value = emptyList()
+    }
+
+    /**
+     * Sends a starter prompt from the empty state directly (no draft
+     * round-trip): the chip tap must work even before a conversation
+     * exists, exactly like typing the same text and pressing send.
+     */
+    fun sendPrompt(prompt: String) {
+        if (prompt.isBlank()) return
+        if (uiState.value.generation != GenerationState.IDLE) return
+        engine.send(prompt, emptyList())
         bootstrapDraft.value = ""
         pendingAttachments.value = emptyList()
     }

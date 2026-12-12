@@ -9,13 +9,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,11 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -52,11 +54,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.anox.ai.R
+import com.anox.ai.core.designsystem.animation.LocalMotionSettings
 import com.anox.ai.core.designsystem.components.AnoxIcon
+import com.anox.ai.core.designsystem.components.AnoxMark
 import com.anox.ai.core.designsystem.components.FloatingIconButton
 import com.anox.ai.core.designsystem.components.InlineBanner
+import com.anox.ai.core.designsystem.components.rememberTickHaptic
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxBorder
 import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
@@ -65,10 +71,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Chat screen (PRD 8/9): floating circular header controls over a solid
- * mask, empty state, conversation with markdown AI responses, offline
- * banner and the floating composer. The drawer wraps the screen so the
- * menu button owns it.
+ * Height of the floating chat header. The message list and the empty
+ * state pad their content by this much so nothing starts underneath the
+ * header, while still allowing content to scroll *under* it afterwards.
+ */
+internal val ChatHeaderHeight = 56.dp
+
+/**
+ * Chat screen (PRD 8/9): a floating header (no bar, no background — two
+ * circular controls flanking a title that fades while the list scrolls),
+ * empty state with real starter prompts, conversation with markdown AI
+ * responses, day dividers, offline banner and the floating composer. The
+ * drawer wraps the screen so the menu button owns it.
  */
 @Composable
 fun ChatScreen(
@@ -199,14 +213,51 @@ private fun ChatBody(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(palette.background)) {
-        ChatHeader(
-            title = state.conversations.find { it.id == state.activeId }?.title,
-            isEmpty = state.isEmptyConversation,
-            onMenu = onOpenMenu,
-            onNewChat = { viewModel.newChat() },
-        )
+    // --- Floating header title fade (approved variant B) -----------------
+    // The title fades out while the list is scrolling — so moving text
+    // never sits under it — and fades back the moment the scroll stops.
+    // The circular icon controls never fade; their solid disc keeps them
+    // legible over anything passing beneath.
+    var titleVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }
+            .collect { scrolling -> titleVisible = !scrolling }
+    }
+    val titleAlpha by animateFloatAsState(
+        targetValue = if (titleVisible) 1f else 0f,
+        animationSpec = tween(AnoxMotion.iconTransition),
+        label = "headerTitleAlpha",
+    )
 
+    // Completion haptic: one light tick the moment a reply finishes
+    // naturally (never on stop/error — those statuses never pass the
+    // check below). Respects the settings vibration toggle.
+    val motion = LocalMotionSettings.current
+    val tick = rememberTickHaptic()
+    var prevGeneration by remember { mutableStateOf(state.generation) }
+    LaunchedEffect(state.generation) {
+        val previous = prevGeneration
+        prevGeneration = state.generation
+        if (previous != GenerationState.IDLE &&
+            state.generation == GenerationState.IDLE &&
+            motion.hapticsEnabled
+        ) {
+            val last = state.messages.lastOrNull()
+            if (last?.role == ChatRole.ASSISTANT &&
+                last.status == MessageStatus.COMPLETE &&
+                last.content.isNotBlank()
+            ) {
+                tick()
+            }
+        }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(palette.background)
+            .statusBarsPadding(),
+    ) {
         // Web search progress (requirements §10): genuine progress states
         // shown while search/reading is in progress.
         if (state.searchPhase != null) {
@@ -226,7 +277,7 @@ private fun ChatBody(
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.isEmptyConversation && state.generation == GenerationState.IDLE) {
-                EmptyChatState()
+                EmptyChatState(onSendPrompt = viewModel::sendPrompt)
             } else {
                 MessageList(
                     state = state,
@@ -239,6 +290,16 @@ private fun ChatBody(
                     speakingId = speakingId,
                 )
             }
+
+            // Floating header: no bar, no background, no divider — drawn
+            // over the conversation so content scrolls underneath it.
+            ChatHeader(
+                title = state.conversations.find { it.id == state.activeId }?.title,
+                isEmpty = state.isEmptyConversation,
+                titleAlpha = titleAlpha,
+                onMenu = onOpenMenu,
+                onNewChat = { viewModel.newChat() },
+            )
 
             // Scroll-to-bottom control (PRD 8.2): appears only when the
             // user has scrolled away from the newest message.
@@ -314,99 +375,60 @@ private fun ChatBody(
 private fun ChatHeader(
     title: String?,
     isEmpty: Boolean,
+    titleAlpha: Float,
     onMenu: () -> Unit,
     onNewChat: () -> Unit,
 ) {
     val palette = LocalAnoxPalette.current
-    Column(
+    // No Column background, no divider: the header is a transparent
+    // overlay. Both controls are circular (solid matte disc + hairline
+    // border) so they stay readable while messages scroll underneath,
+    // and the title fades with [titleAlpha] so it never overlaps moving
+    // text. Anox Mono: borders, not elevation.
+    Row(
         Modifier
             .fillMaxWidth()
-            .background(palette.background)
-            .statusBarsPadding(),
+            .height(ChatHeaderHeight)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Solid bar with a hairline divider — no translucency (scrolling
-        // text never bleeds through) and no shadow (Anox Mono uses borders,
-        // not elevation). Plain icon buttons like ChatGPT/Grok instead of
-        // circled controls, for a cleaner top bar.
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HeaderIconButton(
-                onClick = onMenu,
-                contentDescription = stringResourceMenu(),
-                iconRes = R.drawable.ic_menu,
-            )
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (!isEmpty && !title.isNullOrBlank()) {
-                    Text(
-                        text = title,
-                        style = AnoxTypography.titleMedium,
-                        color = palette.inkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = AnoxSpacing.sm),
-                    )
-                }
-            }
-            HeaderIconButton(
-                onClick = onNewChat,
-                contentDescription = stringResourceNewChat(),
-                iconRes = R.drawable.ic_square_pen,
-            )
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.border),
+        FloatingIconButton(
+            onClick = onMenu,
+            contentDescription = stringResourceMenu(),
+            icon = {
+                AnoxIcon(
+                    R.drawable.ic_menu,
+                    size = 20.dp,
+                    tint = palette.inkPrimary,
+                )
+            },
         )
-    }
-}
-
-/**
- * Plain header icon button: 44dp touch target, 22dp glyph, press scale —
- * no disc, no border. Keeps the top bar light like the apps Anox is
- * measured against.
- */
-@Composable
-private fun HeaderIconButton(
-    onClick: () -> Unit,
-    contentDescription: String,
-    iconRes: Int,
-) {
-    val palette = LocalAnoxPalette.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = tween(AnoxMotion.buttonPress),
-        label = "headerIconScale",
-    )
-    Box(
-        Modifier
-            .size(44.dp)
-            .scale(scale)
-            .clip(RoundedCornerShape(AnoxShape.radiusSm))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        AnoxIcon(
-            iconRes,
-            size = 22.dp,
-            tint = palette.inkPrimary,
-            contentDescription = contentDescription,
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (!isEmpty && !title.isNullOrBlank()) {
+                Text(
+                    text = title,
+                    style = AnoxTypography.titleMedium,
+                    color = palette.inkPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AnoxSpacing.sm)
+                        .graphicsLayer { alpha = titleAlpha },
+                )
+            }
+        }
+        FloatingIconButton(
+            onClick = onNewChat,
+            contentDescription = stringResourceNewChat(),
+            icon = {
+                AnoxIcon(
+                    R.drawable.ic_square_pen,
+                    size = 20.dp,
+                    tint = palette.inkPrimary,
+                )
+            },
         )
     }
 }
@@ -582,12 +604,22 @@ private fun domainOf(url: String): String = runCatching {
 
 // -----------------------------------------------------------------------------
 
+/**
+ * Empty state: Anox mark, heading, one line of real capability copy and
+ * three starter prompts. Each chip sends exactly its label through
+ * [onSendPrompt] — a real send, never a decorative button. Content is
+ * pushed below the floating header and centered in the remaining space.
+ */
 @Composable
-private fun EmptyChatState() {
+private fun EmptyChatState(onSendPrompt: (String) -> Unit) {
     val palette = LocalAnoxPalette.current
+    val starterExplain = stringResource(R.string.starter_explain)
+    val starterTests = stringResource(R.string.starter_tests)
+    val starterRefactor = stringResource(R.string.starter_refactor)
     Column(
         Modifier
             .fillMaxSize()
+            .padding(top = ChatHeaderHeight)
             .padding(horizontal = AnoxSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -605,13 +637,58 @@ private fun EmptyChatState() {
                 ),
             ),
         ) {
-            Text(
-                text = stringResourceEmptyHeading(),
-                style = AnoxTypography.headlineMedium,
-                color = palette.inkPrimary,
-                textAlign = TextAlign.Center,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                AnoxMark(
+                    size = 44.dp,
+                    color = palette.inkPrimary,
+                )
+                Spacer(Modifier.height(AnoxSpacing.lg))
+                Text(
+                    text = stringResourceEmptyHeading(),
+                    style = AnoxTypography.headlineMedium,
+                    color = palette.inkPrimary,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(AnoxSpacing.sm))
+                Text(
+                    text = stringResource(R.string.empty_subline),
+                    style = AnoxTypography.bodyMedium,
+                    color = palette.inkMuted,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(AnoxSpacing.xl))
+                StarterChip(label = starterExplain) { onSendPrompt(starterExplain) }
+                Spacer(Modifier.height(AnoxSpacing.sm))
+                StarterChip(label = starterTests) { onSendPrompt(starterTests) }
+                Spacer(Modifier.height(AnoxSpacing.sm))
+                StarterChip(label = starterRefactor) { onSendPrompt(starterRefactor) }
+            }
         }
+    }
+}
+
+/** Outlined monochrome chip that sends a starter prompt (empty state). */
+@Composable
+private fun StarterChip(label: String, onClick: () -> Unit) {
+    val palette = LocalAnoxPalette.current
+    val shape = RoundedCornerShape(AnoxShape.radiusSm)
+    Box(
+        Modifier
+            .clip(shape)
+            .border(AnoxBorder.thin, palette.border, shape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = AnoxSpacing.lg, vertical = AnoxSpacing.sm),
+    ) {
+        Text(
+            text = label,
+            style = AnoxTypography.titleSmall,
+            color = palette.inkSecondary,
+        )
     }
 }
 

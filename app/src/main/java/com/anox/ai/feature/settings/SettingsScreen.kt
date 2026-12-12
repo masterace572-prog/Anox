@@ -1,9 +1,12 @@
 package com.anox.ai.feature.settings
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,13 +20,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,6 +42,7 @@ import com.anox.ai.core.designsystem.components.SectionHeader
 import com.anox.ai.core.designsystem.components.SettingsRow
 import com.anox.ai.core.designsystem.theme.AnoxTypography
 import com.anox.ai.core.designsystem.theme.LocalAnoxPalette
+import com.anox.ai.core.designsystem.tokens.AnoxMotion
 import com.anox.ai.core.designsystem.tokens.AnoxShape
 import com.anox.ai.core.designsystem.tokens.AnoxSpacing
 import com.anox.ai.core.search.SearchBehavior
@@ -76,139 +83,166 @@ fun SettingsScreen(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        SettingsHeader(title = stringResource(R.string.settings_title), onBack = onBack)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val scrollState = rememberScrollState()
 
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            SectionHeader(stringResource(R.string.settings_section_appearance))
-
-            SettingsRow(
-                iconRes = R.drawable.ic_sun,
-                title = stringResource(R.string.settings_theme),
-                value = when (settings.themeMode) {
-                    ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                    ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                    ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
-                    ThemeMode.AMOLED -> stringResource(R.string.settings_theme_amoled)
-                },
-                onClick = { showThemeDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_type,
-                title = stringResource(R.string.settings_text_size),
-                value = textSizeLabel(settings.textScale),
-                onClick = { showTextDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_vibrate,
-                title = stringResource(R.string.settings_vibration),
-                showDivider = false,
-                trailing = {
-                    AnoxSwitch(
-                        checked = settings.hapticsEnabled,
-                        onCheckedChange = viewModel::setHapticsEnabled,
-                    )
-                },
+            // Floating header title fade (same behaviour as chat): the
+            // title hides while rows scroll so text never sits under it,
+            // and returns the moment scrolling stops.
+            var titleVisible by remember { mutableStateOf(true) }
+            LaunchedEffect(scrollState) {
+                snapshotFlow { scrollState.isScrollInProgress }
+                    .collect { scrolling -> titleVisible = !scrolling }
+            }
+            val titleAlpha by animateFloatAsState(
+                targetValue = if (titleVisible) 1f else 0f,
+                animationSpec = tween(AnoxMotion.iconTransition),
+                label = "settingsTitleAlpha",
             )
 
-            SectionHeader(stringResource(R.string.settings_section_voice))
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState),
+            ) {
+                // Part of the scroll content: clears the floating header
+                // at rest, then scrolls underneath it like the chat list.
+                Spacer(Modifier.height(56.dp))
 
-            SettingsRow(
-                iconRes = R.drawable.ic_volume,
-                title = stringResource(R.string.tts_voice_label),
-                value = when (settings.ttsVoice) {
-                    TtsVoice.AUTO -> stringResource(R.string.tts_voice_auto)
-                    TtsVoice.INDIA -> stringResource(R.string.tts_voice_india)
-                    TtsVoice.UK -> stringResource(R.string.tts_voice_uk)
-                    TtsVoice.US -> stringResource(R.string.tts_voice_us)
-                },
-                onClick = { showTtsVoiceDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_volume,
-                title = stringResource(R.string.tts_speed_label),
-                value = when (settings.ttsSpeed) {
-                    TtsSpeed.SLOW -> stringResource(R.string.tts_speed_slow)
-                    TtsSpeed.NORMAL -> stringResource(R.string.tts_speed_normal)
-                    TtsSpeed.FAST -> stringResource(R.string.tts_speed_fast)
-                },
-                showDivider = false,
-                onClick = { showTtsSpeedDialog = true },
-            )
+                SectionHeader(stringResource(R.string.settings_section_appearance))
 
-            SectionHeader(stringResource(R.string.search_label))
+                SettingsRow(
+                    iconRes = R.drawable.ic_sun,
+                    title = stringResource(R.string.settings_theme),
+                    value = when (settings.themeMode) {
+                        ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
+                        ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
+                        ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
+                        ThemeMode.AMOLED -> stringResource(R.string.settings_theme_amoled)
+                    },
+                    onClick = { showThemeDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_type,
+                    title = stringResource(R.string.settings_text_size),
+                    value = textSizeLabel(settings.textScale),
+                    onClick = { showTextDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_vibrate,
+                    title = stringResource(R.string.settings_vibration),
+                    showDivider = false,
+                    trailing = {
+                        AnoxSwitch(
+                            checked = settings.hapticsEnabled,
+                            onCheckedChange = viewModel::setHapticsEnabled,
+                        )
+                    },
+                )
 
-            SettingsRow(
-                iconRes = R.drawable.ic_search,
-                title = stringResource(R.string.search_automatic),
-                showDivider = false,
-                trailing = {
-                    AnoxSwitch(
-                        checked = settings.searchBehavior == SearchBehavior.AUTO,
-                        onCheckedChange = { enabled ->
-                            viewModel.setSearchBehavior(
-                                if (enabled) SearchBehavior.AUTO else SearchBehavior.OFF,
-                            )
-                        },
-                    )
-                },
-            )
+                SectionHeader(stringResource(R.string.settings_section_voice))
 
-            SectionHeader(stringResource(R.string.settings_section_data))
+                SettingsRow(
+                    iconRes = R.drawable.ic_volume,
+                    title = stringResource(R.string.tts_voice_label),
+                    value = when (settings.ttsVoice) {
+                        TtsVoice.AUTO -> stringResource(R.string.tts_voice_auto)
+                        TtsVoice.INDIA -> stringResource(R.string.tts_voice_india)
+                        TtsVoice.UK -> stringResource(R.string.tts_voice_uk)
+                        TtsVoice.US -> stringResource(R.string.tts_voice_us)
+                    },
+                    onClick = { showTtsVoiceDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_volume,
+                    title = stringResource(R.string.tts_speed_label),
+                    value = when (settings.ttsSpeed) {
+                        TtsSpeed.SLOW -> stringResource(R.string.tts_speed_slow)
+                        TtsSpeed.NORMAL -> stringResource(R.string.tts_speed_normal)
+                        TtsSpeed.FAST -> stringResource(R.string.tts_speed_fast)
+                    },
+                    showDivider = false,
+                    onClick = { showTtsSpeedDialog = true },
+                )
 
-            SettingsRow(
-                iconRes = R.drawable.ic_trash,
-                title = stringResource(R.string.settings_clear_history),
-                onClick = { showClearDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_share,
-                title = stringResource(R.string.settings_export_conversations),
-                showDivider = false,
-                onClick = {
-                    viewModel.exportConversations {
-                        if (it) {
-                            android.widget.Toast.makeText(
-                                context,
-                                context.getString(R.string.settings_export_success),
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
-                        } else {
-                            android.widget.Toast.makeText(
-                                context,
-                                context.getString(R.string.settings_export_failed),
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
+                SectionHeader(stringResource(R.string.search_label))
+
+                SettingsRow(
+                    iconRes = R.drawable.ic_search,
+                    title = stringResource(R.string.search_automatic),
+                    showDivider = false,
+                    trailing = {
+                        AnoxSwitch(
+                            checked = settings.searchBehavior == SearchBehavior.AUTO,
+                            onCheckedChange = { enabled ->
+                                viewModel.setSearchBehavior(
+                                    if (enabled) SearchBehavior.AUTO else SearchBehavior.OFF,
+                                )
+                            },
+                        )
+                    },
+                )
+
+                SectionHeader(stringResource(R.string.settings_section_data))
+
+                SettingsRow(
+                    iconRes = R.drawable.ic_trash,
+                    title = stringResource(R.string.settings_clear_history),
+                    onClick = { showClearDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_share,
+                    title = stringResource(R.string.settings_export_conversations),
+                    showDivider = false,
+                    onClick = {
+                        viewModel.exportConversations {
+                            if (it) {
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(R.string.settings_export_success),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(R.string.settings_export_failed),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
 
-            SectionHeader(stringResource(R.string.settings_section_about))
+                SectionHeader(stringResource(R.string.settings_section_about))
 
-            SettingsRow(
-                iconRes = R.drawable.ic_info,
-                title = stringResource(R.string.settings_about),
-                value = "1.0.0",
-                showDivider = false,
-                onClick = { showPrivacyDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_lock,
-                title = stringResource(R.string.settings_privacy),
-                onClick = { showPrivacyDialog = true },
-            )
-            SettingsRow(
-                iconRes = R.drawable.ic_book_open,
-                title = stringResource(R.string.settings_licenses),
-                showDivider = false,
-                onClick = onOpenLicenses,
-            )
+                SettingsRow(
+                    iconRes = R.drawable.ic_info,
+                    title = stringResource(R.string.settings_about),
+                    value = "1.0.0",
+                    showDivider = false,
+                    onClick = { showPrivacyDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_lock,
+                    title = stringResource(R.string.settings_privacy),
+                    onClick = { showPrivacyDialog = true },
+                )
+                SettingsRow(
+                    iconRes = R.drawable.ic_book_open,
+                    title = stringResource(R.string.settings_licenses),
+                    showDivider = false,
+                    onClick = onOpenLicenses,
+                )
 
-            Spacer(Modifier.height(AnoxSpacing.xxxl))
+                Spacer(Modifier.height(AnoxSpacing.xxxl))
+            }
+
+            SettingsHeader(
+                title = stringResource(R.string.settings_title),
+                onBack = onBack,
+                titleAlpha = titleAlpha,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
         }
     }
 
@@ -308,10 +342,21 @@ private fun stringResourceLocal(res: Int): String =
     androidx.compose.ui.res.stringResource(res)
 
 @Composable
-fun SettingsHeader(title: String, onBack: () -> Unit) {
+/**
+ * Floating header shared by Settings / Licenses / Doc preview: circular
+ * back control + title with no bar or background. [titleAlpha] fades the
+ * title while the content underneath scrolls (callers wire it to their
+ * scroll state); defaults to fully visible for screens that pass nothing.
+ */
+fun SettingsHeader(
+    title: String,
+    onBack: () -> Unit,
+    titleAlpha: Float = 1f,
+    modifier: Modifier = Modifier,
+) {
     val palette = LocalAnoxPalette.current
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(56.dp)
             .padding(horizontal = AnoxSpacing.xs),
@@ -327,7 +372,9 @@ fun SettingsHeader(title: String, onBack: () -> Unit) {
             text = title,
             style = AnoxTypography.titleMedium,
             color = palette.inkPrimary,
-            modifier = Modifier.padding(start = AnoxSpacing.xs),
+            modifier = Modifier
+                .padding(start = AnoxSpacing.xs)
+                .graphicsLayer { alpha = titleAlpha },
         )
     }
 }

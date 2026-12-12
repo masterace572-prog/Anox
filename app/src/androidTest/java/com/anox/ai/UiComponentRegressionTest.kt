@@ -40,8 +40,10 @@ import java.io.File
  *   for the loading indicator). Tested via an isolated test composable.
  * - Floating header / drawer: search field present.
  * - Message actions: icon-only with accessible content descriptions and
- *   no visible labels.
- * - Empty chat screen: logo and heading present, no suggestion chips.
+ *   no visible labels (shown under the newest reply).
+ * - Empty chat screen: mark, heading, subline and the three real starter
+ *   prompts (each chip sends exactly its label); the long-removed M5.2
+ *   fake suggestions ("Learn English", "Interview prep") stay gone.
  */
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
@@ -152,18 +154,28 @@ class UiComponentRegressionTest {
     }
 
     @Test
-    fun emptyChatScreenShowsHeadingWithoutSuggestions() {
+    fun emptyChatScreenShowsHeadingAndStarterPrompts() {
         connectToChat()
         openFreshChat()
         captureScreen("chat_empty")
         // Heading present.
         composeRule.onNodeWithText("What can I help with?").assertIsDisplayed()
-        // No app icon in chat screen (removed per user request).
+        // Capability subline under the heading.
+        composeRule
+            .onNodeWithText("Search the web, write code, or just ask.")
+            .assertIsDisplayed()
+        // Real starter prompts: each chip must be present (tapping one
+        // sends exactly that text through the engine).
+        composeRule.onNodeWithText("Explain this code").assertIsDisplayed()
+        composeRule.onNodeWithText("Write unit tests").assertIsDisplayed()
+        composeRule.onNodeWithText("Refactor for readability").assertIsDisplayed()
+        // No app icon in chat screen (removed per user request): the
+        // decorative Anox mark must not expose an "Anox" description.
         assertTrue(
             "empty screen must not show app icon",
             composeRule.onAllNodesWithContentDescription("Anox").fetchSemanticsNodes().isEmpty(),
         )
-        // Suggestion chips removed in M5.2.
+        // The old M5.2 fake suggestions must stay gone.
         assertTrue(
             "empty screen must not show 'Learn English' suggestion",
             composeRule.onAllNodesWithText("Learn English").fetchSemanticsNodes().isEmpty(),
