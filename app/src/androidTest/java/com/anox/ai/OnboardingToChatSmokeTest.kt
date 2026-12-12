@@ -50,13 +50,15 @@ class OnboardingToChatSmokeTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     /**
-     * Captures the current window as a PNG in the app's external files dir
-     * so the CI emulator step can pull it as an artifact.
+     * Captures the current window as a PNG in the app's *internal* files
+     * dir so the CI emulator step can pull it via
+     * `adb exec-out run-as com.anox.ai cat files/screenshots/…` (the
+     * shell cannot read /sdcard/Android/data on API 30+).
      */
     private fun captureScreen(name: String) {
         composeRule.waitForIdle()
         val view = composeRule.activity.findViewById<android.view.View>(android.R.id.content)
-        val dir = File(composeRule.activity.getExternalFilesDir(null), "screenshots").apply {
+        val dir = File(composeRule.activity.filesDir, "screenshots").apply {
             mkdirs()
         }
         val bitmap = android.graphics.Bitmap.createBitmap(

@@ -71,15 +71,18 @@ class UiComponentRegressionTest {
     }
 
     /**
-     * Captures the current window as a PNG inside the app's external
-     * files dir. The CI emulator step pulls these with `adb exec-out`
-     * (readable without `adb run-as`) and uploads them as artifacts for
+     * Captures the current window as a PNG inside the app's *internal*
+     * files dir. The CI emulator step pulls these with
+     * `adb exec-out run-as com.anox.ai cat files/screenshots/…` — the
+     * shell cannot read /sdcard/Android/data on API 30+ (that path
+     * produced 0-byte artifacts), while run-as reads the internal dir
+     * of the debuggable build directly. Uploaded as artifacts for
      * visual review.
      */
     private fun captureScreen(name: String) {
         composeRule.waitForIdle()
         val view = composeRule.activity.findViewById<android.view.View>(android.R.id.content)
-        val dir = File(composeRule.activity.getExternalFilesDir(null), "screenshots").apply {
+        val dir = File(composeRule.activity.filesDir, "screenshots").apply {
             mkdirs()
         }
         val bitmap = android.graphics.Bitmap.createBitmap(

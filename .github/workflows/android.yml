@@ -220,17 +220,26 @@ jobs:
             echo "::notice::GRADLE_STATUS=$status"
             echo "::notice::LOGEXISTS=$(test -f instrumentation.log && echo yes || echo no)"
             mkdir -p screenshots
-            # /sdcard/Android/data is not readable by the shell on
-            # API 30+ (scoped storage), which produced 0-byte artifacts
-            # before. The debug build is debuggable, so read the files
-            # through run-as instead, and drop anything empty.
-            for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do
-              adb exec-out run-as com.anox.ai cat files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || true
-              if [ ! -s screenshots/$n.png ]; then rm -f screenshots/$n.png; fi
+            # Screenshots live in the app's INTERNAL files dir (the
+            # tests write there). The shell cannot read
+            # /sdcard/Android/data on API 30+, and `adb exec-out` exits
+            # 0 even when the remote command fails — that combination
+            # used to leave 0-byte files in the artifact. Pull with
+            # run-as, keep only real PNGs (magic bytes), and fall back
+            # to the external path through run-as just in case.
+            for n in chat chat_empty chat_with_reply drawer; do
+              adb exec-out run-as com.anox.ai cat files/screenshots/$n.png > screenshots/$n.png || true
+              if [ "$(head -c 4 screenshots/$n.png 2>/dev/null | od -An -tx1 | tr -d ' \n')" != "89504e47" ]; then
+                adb exec-out run-as com.anox.ai cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png || true
+              fi
+              if [ "$(head -c 4 screenshots/$n.png 2>/dev/null | od -An -tx1 | tr -d ' \n')" != "89504e47" ]; then
+                rm -f screenshots/$n.png
+              fi
             done
             echo "::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\n' '|')"
             echo "::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\n' '|')"
             echo "::notice::SHOTSIZES=$(ls -la screenshots/ 2>&1 | tr '\n' '|')"
+            echo "::notice::SHOTSHEAD=$(head -c 8 screenshots/chat_empty.png 2>/dev/null | od -An -tx1 | tr -d ' \n')"
             exit $status
           SCRIPT
           chmod +x run-instrumentation.sh
