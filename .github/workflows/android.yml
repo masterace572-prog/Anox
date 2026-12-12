@@ -220,11 +220,17 @@ jobs:
             echo "::notice::GRADLE_STATUS=$status"
             echo "::notice::LOGEXISTS=$(test -f instrumentation.log && echo yes || echo no)"
             mkdir -p screenshots
+            # /sdcard/Android/data is not readable by the shell on
+            # API 30+ (scoped storage), which produced 0-byte artifacts
+            # before. The debug build is debuggable, so read the files
+            # through run-as instead, and drop anything empty.
             for n in onboarding chat_empty preview_buttons drawer chat_with_reply; do
-              adb exec-out cat /sdcard/Android/data/com.anox.ai/files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || rm -f screenshots/$n.png
+              adb exec-out run-as com.anox.ai cat files/screenshots/$n.png > screenshots/$n.png 2>/dev/null || true
+              if [ ! -s screenshots/$n.png ]; then rm -f screenshots/$n.png; fi
             done
             echo "::notice::XMLDIR=$(ls app/build/outputs/androidTest-results/ 2>&1 | tr '\n' '|')"
             echo "::notice::SHOTS=$(ls screenshots/ 2>&1 | tr '\n' '|')"
+            echo "::notice::SHOTSIZES=$(ls -la screenshots/ 2>&1 | tr '\n' '|')"
             exit $status
           SCRIPT
           chmod +x run-instrumentation.sh

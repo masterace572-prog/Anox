@@ -890,3 +890,13 @@ Scope approved by the user before implementation: floating header variant
   midnight boundary, selection toolbar vs. link taps (ClickableText
   inside SelectionContainer), starter chip → engine send on a cold start.
 - "Delete from here" remains inert (pre-existing, needs an engine method).
+
+### Follow-up commit — real emulator screenshots
+
+- The `emulator-screenshots` artifact was a constant 1068 bytes on every
+  run (including green ones): `adb exec-out cat /sdcard/Android/data/...`
+  returns empty on API 30+ scoped storage, so all five PNGs were 0 bytes
+  and visual review was impossible. The pull now uses
+  `adb exec-out run-as com.anox.ai cat files/screenshots/...` (the
+  connected test installs the debuggable build), drops empty files, and
+  logs `SHOTSIZES` for verification.
